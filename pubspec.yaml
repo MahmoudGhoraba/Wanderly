@@ -1,0 +1,83 @@
+name: wanderly
+description: A Flutter tourism and discovery app — explore, discover, and share hidden gems.
+version: 1.0.0+1
+publish_to: 'none'
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+  flutter: '>=3.22.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  flutter_dotenv: ^5.1.0
+  supabase_flutter: ^2.0.0
+  # Firebase
+  firebase_core: ^3.6.0
+  firebase_auth: ^5.3.1
+  cloud_firestore: ^5.4.4
+  firebase_storage: ^12.3.2
+  firebase_messaging: ^15.1.3
+  cloud_functions: ^5.1.3
+
+  # Maps & Location
+  google_maps_flutter: ^2.9.0
+  geolocator: ^13.0.1
+  geocoding: ^3.0.0
+
+  # AI (Gemini)
+  google_generative_ai: ^0.4.6
+
+  # State Management
+  flutter_riverpod: ^2.6.1
+  riverpod_annotation: ^2.6.1
+
+  # Navigation
+  go_router: ^14.6.1
+
+  # Fonts (Manrope + Inter from Stitch design system)
+  google_fonts: ^6.2.1
+
+  # Data & Serialization
+  freezed_annotation: ^3.0.0
+  json_annotation: ^4.9.0
+
+  # Auth
+  google_sign_in: ^6.2.1
+
+  # Notifications
+  flutter_local_notifications: ^17.0.0
+
+  # UI Utilities
+  smooth_page_indicator: ^1.2.0
+  url_launcher: ^6.3.1
+  shimmer: ^3.0.0
+
+  # Utilities
+  equatable: ^2.0.5
+  intl: ^0.19.0
+  cached_network_image: ^3.4.1
+  image_picker: ^1.1.2
+  permission_handler: ^11.3.1
+  shared_preferences: ^2.3.2
+  connectivity_plus: ^6.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  build_runner: ^2.4.13
+  riverpod_generator: ^2.6.3
+  freezed: ^3.0.0
+  json_serializable: ^6.8.0
+  custom_lint: ^0.7.3
+  riverpod_lint: ^2.6.5
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/icons/
+    - .env

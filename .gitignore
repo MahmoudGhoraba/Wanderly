@@ -1,0 +1,166 @@
+# --- Flutter/Dart ---
+build/
+.dart_tool/
+.flutter-plugins-dependencies
+
+# --- Flutter/Dart ---
+build/
+.dart_tool/
+.flutter-plugins-dependencies
+
+# --- iOS ---
+ios/Pods/
+ios/Flutter/ephemeral/
+ios/Flutter/AppFrameworkInfo.plist
+ios/Flutter/Generated.xcconfig
+ios/Flutter/Debug.xcconfig
+ios/Flutter/Release.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Runner.xcworkspace/
+ios/Runner.xcodeproj/project.xcworkspace/
+ios/Runner.xcodeproj/xcshareddata/
+ios/Runner.xcworkspace/xcshareddata/
+ios/RunnerTests/
+# Xcode user data and workspace state
+*.xcuserstate
+*.xcuserdata/
+*.xcuserdatad/
+*.mode1v3
+*.mode2v3
+*.pbxuser
+
+# --- Android ---
+*.iml
+.gradle/
+local.properties
+
+# --- Editor/IDE ---
+.idea/
+.vscode/
+*.sublime-workspace
+*.sublime-project
+
+# --- OS Junk ---
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Icon?
+.Spotlight-V100
+.Trashes
+__MACOSX/
+
+# --- Logs, temp, coverage ---
+*.log
+*.tmp
+*.swp
+*.swo
+*.bak
+*.orig
+*.rej
+coverage/
+
+# --- Binaries ---
+*.apk
+*.ipa
+*.aab
+*.app
+*.dSYM
+*.so
+*.dll
+*.exe
+*.zip
+*.tar.gz
+*.7z
+*.bin
+*.obj
+*.class
+*.jar
+*.war
+*.ear
+
+# --- Node.js (if used in future) ---
+node_modules/
+
+# --- Claude AI / Local settings ---
+.claude/
+*.local.json
+
+# --- Environment files & secrets ---
+
+# --- iOS ---
+ios/Pods/
+ios/Flutter/ephemeral/
+ios/Flutter/AppFrameworkInfo.plist
+ios/Flutter/Generated.xcconfig
+ios/Flutter/Debug.xcconfig
+ios/Flutter/Release.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Runner.xcworkspace/
+ios/Runner.xcodeproj/project.xcworkspace/
+ios/Runner.xcodeproj/xcshareddata/
+ios/Runner.xcworkspace/xcshareddata/
+ios/RunnerTests/
+# Xcode user data and workspace state
+*.xcuserstate
+*.xcuserdata/
+*.xcuserdatad/
+*.mode1v3
+*.mode2v3
+*.pbxuser
+
+# --- Android (if present) ---
+*.iml
+.gradle/
+local.properties
+
+# --- Editor/IDE ---
+.idea/
+.vscode/
+*.sublime-workspace
+*.sublime-project
+
+# --- OS Junk ---
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Icon?
+.Spotlight-V100
+.Trashes
+__MACOSX/
+
+# --- Logs, temp, coverage ---
+*.log
+*.tmp
+*.swp
+*.swo
+*.bak
+*.orig
+*.rej
+coverage/
+
+# --- Binaries ---
+*.apk
+*.ipa
+*.aab
+*.app
+*.dSYM
+*.so
+*.dll
+*.exe
+*.zip
+*.tar.gz
+*.7z
+*.bin
+*.obj
+*.class
+*.jar
+*.war
+*.ear
+
+# --- Node.js (if used in future) ---
+node_modules/
+
+# --- Misc ---
+# Uncomment if you use environment files for secrets
+# .env
+# .env.*
