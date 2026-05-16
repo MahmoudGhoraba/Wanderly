@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
+import 'package:wanderly/features/maps/data/place_repository.dart';
 import 'package:wanderly/features/maps/presentation/providers/category_filter_provider.dart';
 import 'package:wanderly/features/maps/presentation/providers/map_interaction_provider.dart';
 import 'package:wanderly/features/maps/presentation/screens/add_place_screen.dart';
@@ -19,7 +22,12 @@ class ExploreScreen extends ConsumerStatefulWidget {
 class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   GoogleMapController? _mapController;
   LatLng? _userLocation;
-  bool _isOffCenter = false;
+  LatLng? _cameraTarget;
+  double _cameraZoom = _defaultCamera.zoom;
+  Timer? _loadAreaTimer;
+  bool _showLoadArea = false;
+
+  static const double _loadAreaMinZoom = 14.5;
 
   // Shown before the user's real location arrives (Cairo city centre).
   static const _defaultCamera = CameraPosition(
@@ -30,16 +38,17 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   @override
   void initState() {
     super.initState();
-    _initLocation();
+    _setNearMe();
   }
 
   @override
   void dispose() {
+    _loadAreaTimer?.cancel();
     _mapController?.dispose();
     super.dispose();
   }
 
-  Future<void> _initLocation() async {
+  Future<void> _setNearMe() async {
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
@@ -53,8 +62,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     if (!mounted) return;
 
     final loc = LatLng(pos.latitude, pos.longitude);
-    setState(() => _userLocation = loc);
-    _mapController?.animateCamera(CameraUpdate.newLatLngZoom(loc, 14));
+    _loadAreaAt(loc, zoomTo: true);
   }
 
   void _onMapCreated(GoogleMapController controller) {
@@ -67,24 +75,46 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   }
 
   void _onCameraMove(CameraPosition position) {
-    if (_userLocation == null) return;
-    final distance = Geolocator.distanceBetween(
-      _userLocation!.latitude,
-      _userLocation!.longitude,
-      position.target.latitude,
-      position.target.longitude,
-    );
-    final offCenter = distance > 300;
-    if (offCenter != _isOffCenter) {
-      setState(() => _isOffCenter = offCenter);
-    }
+    _cameraTarget = position.target;
+    _cameraZoom = position.zoom;
   }
 
-  Future<void> _recenter() async {
-    if (_userLocation == null || _mapController == null) return;
-    await _mapController!.animateCamera(
-      CameraUpdate.newLatLngZoom(_userLocation!, 14),
-    );
+  void _onCameraIdle() {
+    _loadAreaTimer?.cancel();
+    _loadAreaTimer = Timer(const Duration(milliseconds: 900), () {
+      final target = _cameraTarget;
+      if (target == null || !mounted) return;
+      final center = ref.read(nearbyCenterProvider);
+      if (center == null) return;
+      if (_cameraZoom < _loadAreaMinZoom) {
+        if (_showLoadArea) setState(() => _showLoadArea = false);
+        return;
+      }
+      final distance = Geolocator.distanceBetween(
+        center.latitude,
+        center.longitude,
+        target.latitude,
+        target.longitude,
+      );
+      if (distance > 400) {
+        setState(() => _showLoadArea = true);
+      }
+    });
+  }
+
+  Future<void> _recenter() async => _setNearMe();
+
+  Future<void> _loadAreaAt(LatLng target, {bool zoomTo = false}) async {
+    setState(() {
+      _userLocation = target;
+      _showLoadArea = false;
+    });
+    ref.read(nearbyCenterProvider.notifier).state = target;
+    if (zoomTo && _mapController != null) {
+      await _mapController!.animateCamera(
+        CameraUpdate.newLatLngZoom(target, 16),
+      );
+    }
   }
 
   void _onMarkerTapped(PlaceModel place) {
@@ -144,6 +174,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             zoomControlsEnabled: false,
             onMapCreated: _onMapCreated,
             onCameraMove: _onCameraMove,
+            onCameraIdle: _onCameraIdle,
             markers: placesAsync.maybeWhen(
               data: _buildMarkers,
               orElse: () => const {},
@@ -186,26 +217,39 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             ),
           ),
 
-          // ── Recenter FAB — fades in when user pans > 300 m away ──────
+          // ── Near me FAB — centers map + reloads nearby places ────────
           Positioned(
             bottom: WanderlySpacing.xxl,
             right: WanderlySpacing.lg,
-            child: IgnorePointer(
-              ignoring: !_isOffCenter,
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 200),
-                opacity: _isOffCenter ? 1.0 : 0.0,
-                child: FloatingActionButton.small(
-                  heroTag: 'recenter',
-                  onPressed: _recenter,
-                  backgroundColor: cs.surface,
-                  foregroundColor: cs.primary,
-                  elevation: 2,
-                  child: const Icon(Icons.my_location_rounded),
+            child: FloatingActionButton.extended(
+              heroTag: 'near_me',
+              onPressed: _recenter,
+              backgroundColor: cs.primary,
+              foregroundColor: cs.onPrimary,
+              elevation: 2,
+              icon: const Icon(Icons.near_me_rounded, size: 18),
+              label: const Text('Near Me'),
+            ),
+          ),
+
+          if (_showLoadArea)
+            Positioned(
+              bottom: WanderlySpacing.xxxl + WanderlySpacing.lg,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: FilledButton.icon(
+                  onPressed: () {
+                    final target = _cameraTarget ?? _userLocation;
+                    if (target != null) {
+                      _loadAreaAt(target);
+                    }
+                  },
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  label: const Text('Load this area'),
                 ),
               ),
             ),
-          ),
 
           // ── Add place FAB ─────────────────────────────────────────────
           Positioned(

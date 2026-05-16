@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:wanderly/core/services/location_service.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
 import 'package:wanderly/features/home/presentation/providers/shell_providers.dart';
@@ -81,6 +82,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final query = ref.watch(searchQueryProvider);
     final selectedCategory = ref.watch(categoryFilterProvider);
     final position = ref.watch(userLocationProvider).valueOrNull;
+
+    ref.listen<AsyncValue<Position?>>(userLocationProvider, (_, next) {
+      final pos = next.valueOrNull;
+      if (pos == null) return;
+      final current = ref.read(nearbyCenterProvider);
+      if (current == null) {
+        ref.read(nearbyCenterProvider.notifier).state =
+            LatLng(pos.latitude, pos.longitude);
+      }
+    });
 
     return Scaffold(
       backgroundColor: cs.surface,

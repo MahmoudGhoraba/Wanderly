@@ -19,6 +19,7 @@ mixin _$PlaceModel {
   String get description;
   double get lat;
   double get lng;
+  String get geohash;
   String get category;
   double get rating;
   String? get imageUrl;
@@ -47,6 +48,7 @@ mixin _$PlaceModel {
                 other.description == description) &&
             (identical(other.lat, lat) || other.lat == lat) &&
             (identical(other.lng, lng) || other.lng == lng) &&
+            (identical(other.geohash, geohash) || other.geohash == geohash) &&
             (identical(other.category, category) ||
                 other.category == category) &&
             (identical(other.rating, rating) || other.rating == rating) &&
@@ -68,6 +70,7 @@ mixin _$PlaceModel {
       description,
       lat,
       lng,
+      geohash,
       category,
       rating,
       imageUrl,
@@ -77,7 +80,7 @@ mixin _$PlaceModel {
 
   @override
   String toString() {
-    return 'PlaceModel(id: $id, name: $name, description: $description, lat: $lat, lng: $lng, category: $category, rating: $rating, imageUrl: $imageUrl, creatorUid: $creatorUid, budgetRange: $budgetRange, tips: $tips)';
+    return 'PlaceModel(id: $id, name: $name, description: $description, lat: $lat, lng: $lng, geohash: $geohash, category: $category, rating: $rating, imageUrl: $imageUrl, creatorUid: $creatorUid, budgetRange: $budgetRange, tips: $tips)';
   }
 }
 
@@ -93,6 +96,7 @@ abstract mixin class $PlaceModelCopyWith<$Res> {
       String description,
       double lat,
       double lng,
+      String geohash,
       String category,
       double rating,
       String? imageUrl,
@@ -118,6 +122,7 @@ class _$PlaceModelCopyWithImpl<$Res> implements $PlaceModelCopyWith<$Res> {
     Object? description = null,
     Object? lat = null,
     Object? lng = null,
+    Object? geohash = null,
     Object? category = null,
     Object? rating = null,
     Object? imageUrl = freezed,
@@ -146,6 +151,10 @@ class _$PlaceModelCopyWithImpl<$Res> implements $PlaceModelCopyWith<$Res> {
           ? _self.lng
           : lng // ignore: cast_nullable_to_non_nullable
               as double,
+      geohash: null == geohash
+          ? _self.geohash
+          : geohash // ignore: cast_nullable_to_non_nullable
+              as String,
       category: null == category
           ? _self.category
           : category // ignore: cast_nullable_to_non_nullable
@@ -271,6 +280,7 @@ extension PlaceModelPatterns on PlaceModel {
             String description,
             double lat,
             double lng,
+            String geohash,
             String category,
             double rating,
             String? imageUrl,
@@ -289,6 +299,7 @@ extension PlaceModelPatterns on PlaceModel {
             _that.description,
             _that.lat,
             _that.lng,
+            _that.geohash,
             _that.category,
             _that.rating,
             _that.imageUrl,
@@ -321,6 +332,7 @@ extension PlaceModelPatterns on PlaceModel {
             String description,
             double lat,
             double lng,
+            String geohash,
             String category,
             double rating,
             String? imageUrl,
@@ -338,6 +350,7 @@ extension PlaceModelPatterns on PlaceModel {
             _that.description,
             _that.lat,
             _that.lng,
+            _that.geohash,
             _that.category,
             _that.rating,
             _that.imageUrl,
@@ -367,6 +380,7 @@ extension PlaceModelPatterns on PlaceModel {
             String description,
             double lat,
             double lng,
+            String geohash,
             String category,
             double rating,
             String? imageUrl,
@@ -384,6 +398,7 @@ extension PlaceModelPatterns on PlaceModel {
             _that.description,
             _that.lat,
             _that.lng,
+            _that.geohash,
             _that.category,
             _that.rating,
             _that.imageUrl,
@@ -405,6 +420,7 @@ class _PlaceModel extends PlaceModel {
       required this.description,
       required this.lat,
       required this.lng,
+      this.geohash = '',
       required this.category,
       this.rating = 0.0,
       this.imageUrl,
@@ -426,6 +442,9 @@ class _PlaceModel extends PlaceModel {
   final double lat;
   @override
   final double lng;
+  @override
+  @JsonKey()
+  final String geohash;
   @override
   final String category;
   @override
@@ -473,6 +492,7 @@ class _PlaceModel extends PlaceModel {
                 other.description == description) &&
             (identical(other.lat, lat) || other.lat == lat) &&
             (identical(other.lng, lng) || other.lng == lng) &&
+            (identical(other.geohash, geohash) || other.geohash == geohash) &&
             (identical(other.category, category) ||
                 other.category == category) &&
             (identical(other.rating, rating) || other.rating == rating) &&
@@ -494,6 +514,7 @@ class _PlaceModel extends PlaceModel {
       description,
       lat,
       lng,
+      geohash,
       category,
       rating,
       imageUrl,
@@ -503,7 +524,7 @@ class _PlaceModel extends PlaceModel {
 
   @override
   String toString() {
-    return 'PlaceModel(id: $id, name: $name, description: $description, lat: $lat, lng: $lng, category: $category, rating: $rating, imageUrl: $imageUrl, creatorUid: $creatorUid, budgetRange: $budgetRange, tips: $tips)';
+    return 'PlaceModel(id: $id, name: $name, description: $description, lat: $lat, lng: $lng, geohash: $geohash, category: $category, rating: $rating, imageUrl: $imageUrl, creatorUid: $creatorUid, budgetRange: $budgetRange, tips: $tips)';
   }
 }
 
@@ -521,6 +542,7 @@ abstract mixin class _$PlaceModelCopyWith<$Res>
       String description,
       double lat,
       double lng,
+      String geohash,
       String category,
       double rating,
       String? imageUrl,
@@ -546,6 +568,7 @@ class __$PlaceModelCopyWithImpl<$Res> implements _$PlaceModelCopyWith<$Res> {
     Object? description = null,
     Object? lat = null,
     Object? lng = null,
+    Object? geohash = null,
     Object? category = null,
     Object? rating = null,
     Object? imageUrl = freezed,
@@ -574,6 +597,10 @@ class __$PlaceModelCopyWithImpl<$Res> implements _$PlaceModelCopyWith<$Res> {
           ? _self.lng
           : lng // ignore: cast_nullable_to_non_nullable
               as double,
+      geohash: null == geohash
+          ? _self.geohash
+          : geohash // ignore: cast_nullable_to_non_nullable
+              as String,
       category: null == category
           ? _self.category
           : category // ignore: cast_nullable_to_non_nullable

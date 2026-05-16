@@ -59,31 +59,28 @@ class SearchQuery extends _$SearchQuery {
   }
 }
 
-/// Derives from [rawPlacesProvider] — neither the category filter nor the
+/// Derives from [nearbyPlacesProvider] — neither the category filter nor the
 /// search query ever reopens the Firestore socket; they re-filter the cache.
 /// Results are sorted by creator [contributionScore] descending so Super User
 /// content surfaces first.
 @riverpod
 AsyncValue<List<PlaceModel>> places(PlacesRef ref) {
-  final raw = ref.watch(rawPlacesProvider);
+  final raw = ref.watch(placesCacheProvider);
   final category = ref.watch(categoryFilterProvider);
   final query = ref.watch(searchQueryProvider);
   final scores = ref.watch(userScoresProvider).valueOrNull ?? {};
 
-  return raw.whenData((list) {
-    var result = category == 'All'
-        ? list
-        : list.where((p) => p.category == category).toList();
-    if (query.isNotEmpty) {
-      final lower = query.toLowerCase();
-      result =
-          result.where((p) => p.name.toLowerCase().contains(lower)).toList();
-    }
-    result.sort((a, b) {
-      final scoreA = scores[a.creatorUid] ?? 0;
-      final scoreB = scores[b.creatorUid] ?? 0;
-      return scoreB.compareTo(scoreA);
-    });
-    return result;
+  var result = category == 'All'
+      ? raw
+      : raw.where((p) => p.category == category).toList();
+  if (query.isNotEmpty) {
+    final lower = query.toLowerCase();
+    result = result.where((p) => p.name.toLowerCase().contains(lower)).toList();
+  }
+  result.sort((a, b) {
+    final scoreA = scores[a.creatorUid] ?? 0;
+    final scoreB = scores[b.creatorUid] ?? 0;
+    return scoreB.compareTo(scoreA);
   });
+  return AsyncData(result);
 }

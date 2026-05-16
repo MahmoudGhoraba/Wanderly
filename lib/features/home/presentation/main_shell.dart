@@ -18,6 +18,7 @@ import 'package:wanderly/features/maps/presentation/providers/map_interaction_pr
 import 'package:wanderly/features/maps/presentation/screens/search_screen.dart';
 import 'package:wanderly/features/notifications/data/proximity_service.dart';
 import 'package:wanderly/features/profile/presentation/screens/profile_screen.dart';
+import 'package:wanderly/core/utils/geohash_utils.dart';
 import 'package:wanderly/shared/models/place_model.dart';
 
 class MainShell extends ConsumerStatefulWidget {
@@ -29,6 +30,7 @@ class MainShell extends ConsumerStatefulWidget {
 
 class _MainShellState extends ConsumerState<MainShell> {
   StreamSubscription<String>? _tapSub;
+  final Set<String> _geohashBackfilled = {};
 
   /// Tracks the last-known `lastMessageAt` per chatId so we can detect
   /// genuinely new incoming messages without re-notifying on app resume.
@@ -145,6 +147,18 @@ class _MainShellState extends ConsumerState<MainShell> {
       final places = next.valueOrNull;
       if (places != null) {
         ref.read(proximityServiceProvider).updatePlaces(places);
+        for (final place in places) {
+          if (place.geohash.isNotEmpty) continue;
+          if (!_geohashBackfilled.add(place.id)) continue;
+          final hash = GeoHashUtils.encode(
+            place.lat,
+            place.lng,
+            precision: 5,
+          );
+          ref
+              .read(placeRepositoryProvider)
+              .updatePlaceGeohash(placeId: place.id, geohash: hash);
+        }
       }
     });
 
@@ -177,7 +191,7 @@ class _MainShellState extends ConsumerState<MainShell> {
         destinations: _destinations,
       ),
       floatingActionButton: _ChatbotBall(onTap: () => _openChatbot(context)),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
     );
   }
 }

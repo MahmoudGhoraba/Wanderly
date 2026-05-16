@@ -6,9 +6,9 @@ part of 'category_filter_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$placesHash() => r'b0a2de040a20350e9ac51ee7642203aa785e329e';
+String _$placesHash() => r'059952c23e79d3494e6b3e05243830ebe43a6405';
 
-/// Derives from [rawPlacesProvider] — neither the category filter nor the
+/// Derives from [nearbyPlacesProvider] — neither the category filter nor the
 /// search query ever reopens the Firestore socket; they re-filter the cache.
 /// Results are sorted by creator [contributionScore] descending so Super User
 /// content surfaces first.

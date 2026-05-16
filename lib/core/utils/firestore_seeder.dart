@@ -1,8 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:wanderly/core/utils/geohash_utils.dart';
 
 class FirestoreSeeder {
   static const String _collectionPath = 'places';
+  static const int _batchLimit = 400;
 
   static Future<void> seedCairoPlaces() async {
     final firestore = FirebaseFirestore.instance;
@@ -89,6 +91,11 @@ class FirestoreSeeder {
     ];
 
     for (var place in cairoPlaces) {
+      place['geohash'] = GeoHashUtils.encode(
+        place['lat'] as double,
+        place['lng'] as double,
+        precision: 5,
+      );
       // Check for duplicate by name before adding
       final existing = await collection.where('name', isEqualTo: place['name']).get();
       if (existing.docs.isEmpty) {
@@ -99,5 +106,50 @@ class FirestoreSeeder {
 
     await batch.commit();
     debugPrint("🎯 Successfully seeded ${cairoPlaces.length} places to Cairo!");
+  }
+
+  static Future<void> backfillPlaceGeohashes() async {
+    final firestore = FirebaseFirestore.instance;
+    final collection = firestore.collection(_collectionPath);
+
+    final snapshots = <QuerySnapshot<Map<String, dynamic>>>[
+      await collection.where('geohash', isNull: true).get(),
+      await collection.where('geohash', isEqualTo: '').get(),
+    ];
+
+    final docs = <QueryDocumentSnapshot<Map<String, dynamic>>>{};
+    for (final snap in snapshots) {
+      for (final doc in snap.docs) {
+        docs.add(doc);
+      }
+    }
+
+    if (docs.isEmpty) {
+      debugPrint('No places missing geohash.');
+      return;
+    }
+
+    var batch = firestore.batch();
+    var count = 0;
+
+    for (final doc in docs) {
+      final data = doc.data();
+      final lat = (data['lat'] as num?)?.toDouble();
+      final lng = (data['lng'] as num?)?.toDouble();
+      if (lat == null || lng == null) continue;
+
+      batch.update(doc.reference, {
+        'geohash': GeoHashUtils.encode(lat, lng, precision: 5),
+      });
+      count++;
+
+      if (count % _batchLimit == 0) {
+        await batch.commit();
+        batch = firestore.batch();
+      }
+    }
+
+    await batch.commit();
+    debugPrint('Backfilled geohash for $count places.');
   }
 }

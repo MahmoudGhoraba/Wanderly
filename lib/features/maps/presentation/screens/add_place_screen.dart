@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:wanderly/core/services/ranking_service.dart';
 import 'package:wanderly/core/services/supabase_storage_service.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
+import 'package:wanderly/core/utils/geohash_utils.dart';
 import 'package:wanderly/features/maps/data/place_repository.dart';
 import 'package:wanderly/features/monetization/presentation/screens/premium_upgrade_screen.dart';
 import 'package:wanderly/features/profile/presentation/providers/user_provider.dart';
@@ -191,12 +192,18 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
             .uploadPlaceImage(_pickedImage!);
       }
 
+      final geohash = GeoHashUtils.encode(
+        _lat!,
+        _lng!,
+        precision: 5,
+      );
       final place = PlaceModel(
         id: widget.place?.id ?? '',
         name: _nameController.text.trim(),
         description: _descriptionController.text.trim(),
         lat: _lat!,
         lng: _lng!,
+        geohash: geohash,
         category: _category,
         rating: _rating,
         imageUrl: imageUrl,
