@@ -52,3 +52,27 @@ class FavoritesNotifier extends _$FavoritesNotifier {
         );
   }
 }
+
+@riverpod
+class ProfileNotifier extends _$ProfileNotifier {
+  @override
+  Future<void> build() async {}
+
+  Future<void> updateProfile({
+    String? displayName,
+    String? photoUrl,
+    List<String>? preferredCategories,
+    String? budgetRange,
+  }) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    await ref.read(userRepositoryProvider).updateProfile(
+          uid: user.uid,
+          displayName: displayName,
+          photoUrl: photoUrl,
+          preferredCategories: preferredCategories,
+          budgetRange: budgetRange,
+        );
+  }
+}

@@ -27,6 +27,26 @@ class UserRepository {
     }
   }
 
+  Future<void> updateProfile({
+    required String uid,
+    String? displayName,
+    String? photoUrl,
+    List<String>? preferredCategories,
+    String? budgetRange,
+  }) async {
+    final updates = <String, dynamic>{};
+    if (displayName != null) updates['displayName'] = displayName;
+    if (photoUrl != null) updates['photoUrl'] = photoUrl;
+    if (preferredCategories != null) {
+      updates['preferredCategories'] = preferredCategories;
+    }
+    if (budgetRange != null) updates['budgetRange'] = budgetRange;
+
+    if (updates.isNotEmpty) {
+      await _users.doc(uid).update(updates);
+    }
+  }
+
   Stream<UserModel?> watchCurrentUser(String uid) {
     return _users.doc(uid).snapshots().map((doc) {
       if (!doc.exists) return null;

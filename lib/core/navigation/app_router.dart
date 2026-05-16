@@ -7,6 +7,7 @@ import 'package:wanderly/features/auth/presentation/onboarding_screen.dart';
 import 'package:wanderly/features/auth/presentation/providers/auth_provider.dart';
 import 'package:wanderly/features/auth/presentation/signup_screen.dart';
 import 'package:wanderly/features/home/presentation/main_shell.dart';
+import 'package:wanderly/features/profile/presentation/screens/edit_profile_screen.dart';
 
 part 'app_router.g.dart';
 
@@ -78,6 +79,10 @@ GoRouter appRouter(AppRouterRef ref) {
       GoRoute(
         path: '/home',
         builder: (_, __) => const MainShell(),
+      ),
+      GoRoute(
+        path: '/edit-profile',
+        builder: (_, __) => const EditProfileScreen(),
       ),
     ],
   );
