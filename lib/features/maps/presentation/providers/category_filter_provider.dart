@@ -7,7 +7,24 @@ import 'package:wanderly/shared/models/place_model.dart';
 
 part 'category_filter_provider.g.dart';
 
-const kCategories = ['All', 'Parks', 'Historic', 'Food'];
+const kCategories = [
+  'All',
+  'Outdoor',
+  'Parks',
+  'Historic',
+  'Museums',
+  'Food',
+  'Cafes',
+  'Restaurants',
+  'Shopping',
+  'Nightlife',
+  'Beaches',
+  'Nature',
+  'Landmarks',
+  'Viewpoints',
+  'Adventure',
+  'Family',
+];
 
 @riverpod
 class CategoryFilter extends _$CategoryFilter {

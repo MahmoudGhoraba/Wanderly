@@ -19,6 +19,13 @@ class PlaceRepository {
   Future<void> addPlace(PlaceModel place) async {
     await _firestore.collection('places').add(place.toFirestore());
   }
+
+  Future<void> updatePlace(PlaceModel place) async {
+    await _firestore
+        .collection('places')
+        .doc(place.id)
+        .update(place.toFirestore());
+  }
 }
 
 @Riverpod(keepAlive: true)

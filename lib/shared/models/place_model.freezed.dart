@@ -23,6 +23,8 @@ mixin _$PlaceModel {
   double get rating;
   String? get imageUrl;
   String? get creatorUid;
+  String get budgetRange;
+  List<String> get tips;
 
   /// Create a copy of PlaceModel
   /// with the given fields replaced by the non-null parameter values.
@@ -51,17 +53,31 @@ mixin _$PlaceModel {
             (identical(other.imageUrl, imageUrl) ||
                 other.imageUrl == imageUrl) &&
             (identical(other.creatorUid, creatorUid) ||
-                other.creatorUid == creatorUid));
+                other.creatorUid == creatorUid) &&
+            (identical(other.budgetRange, budgetRange) ||
+                other.budgetRange == budgetRange) &&
+            const DeepCollectionEquality().equals(other.tips, tips));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, name, description, lat, lng,
-      category, rating, imageUrl, creatorUid);
+  int get hashCode => Object.hash(
+      runtimeType,
+      id,
+      name,
+      description,
+      lat,
+      lng,
+      category,
+      rating,
+      imageUrl,
+      creatorUid,
+      budgetRange,
+      const DeepCollectionEquality().hash(tips));
 
   @override
   String toString() {
-    return 'PlaceModel(id: $id, name: $name, description: $description, lat: $lat, lng: $lng, category: $category, rating: $rating, imageUrl: $imageUrl, creatorUid: $creatorUid)';
+    return 'PlaceModel(id: $id, name: $name, description: $description, lat: $lat, lng: $lng, category: $category, rating: $rating, imageUrl: $imageUrl, creatorUid: $creatorUid, budgetRange: $budgetRange, tips: $tips)';
   }
 }
 
@@ -80,7 +96,9 @@ abstract mixin class $PlaceModelCopyWith<$Res> {
       String category,
       double rating,
       String? imageUrl,
-      String? creatorUid});
+      String? creatorUid,
+      String budgetRange,
+      List<String> tips});
 }
 
 /// @nodoc
@@ -104,6 +122,8 @@ class _$PlaceModelCopyWithImpl<$Res> implements $PlaceModelCopyWith<$Res> {
     Object? rating = null,
     Object? imageUrl = freezed,
     Object? creatorUid = freezed,
+    Object? budgetRange = null,
+    Object? tips = null,
   }) {
     return _then(_self.copyWith(
       id: null == id
@@ -142,6 +162,14 @@ class _$PlaceModelCopyWithImpl<$Res> implements $PlaceModelCopyWith<$Res> {
           ? _self.creatorUid
           : creatorUid // ignore: cast_nullable_to_non_nullable
               as String?,
+      budgetRange: null == budgetRange
+          ? _self.budgetRange
+          : budgetRange // ignore: cast_nullable_to_non_nullable
+              as String,
+      tips: null == tips
+          ? _self.tips
+          : tips // ignore: cast_nullable_to_non_nullable
+              as List<String>,
     ));
   }
 }
@@ -246,7 +274,9 @@ extension PlaceModelPatterns on PlaceModel {
             String category,
             double rating,
             String? imageUrl,
-            String? creatorUid)?
+            String? creatorUid,
+            String budgetRange,
+            List<String> tips)?
         $default, {
     required TResult orElse(),
   }) {
@@ -262,7 +292,9 @@ extension PlaceModelPatterns on PlaceModel {
             _that.category,
             _that.rating,
             _that.imageUrl,
-            _that.creatorUid);
+            _that.creatorUid,
+            _that.budgetRange,
+            _that.tips);
       case _:
         return orElse();
     }
@@ -292,7 +324,9 @@ extension PlaceModelPatterns on PlaceModel {
             String category,
             double rating,
             String? imageUrl,
-            String? creatorUid)
+            String? creatorUid,
+            String budgetRange,
+            List<String> tips)
         $default,
   ) {
     final _that = this;
@@ -307,7 +341,9 @@ extension PlaceModelPatterns on PlaceModel {
             _that.category,
             _that.rating,
             _that.imageUrl,
-            _that.creatorUid);
+            _that.creatorUid,
+            _that.budgetRange,
+            _that.tips);
     }
   }
 
@@ -334,7 +370,9 @@ extension PlaceModelPatterns on PlaceModel {
             String category,
             double rating,
             String? imageUrl,
-            String? creatorUid)?
+            String? creatorUid,
+            String budgetRange,
+            List<String> tips)?
         $default,
   ) {
     final _that = this;
@@ -349,7 +387,9 @@ extension PlaceModelPatterns on PlaceModel {
             _that.category,
             _that.rating,
             _that.imageUrl,
-            _that.creatorUid);
+            _that.creatorUid,
+            _that.budgetRange,
+            _that.tips);
       case _:
         return null;
     }
@@ -368,8 +408,11 @@ class _PlaceModel extends PlaceModel {
       required this.category,
       this.rating = 0.0,
       this.imageUrl,
-      this.creatorUid})
-      : super._();
+      this.creatorUid,
+      this.budgetRange = '',
+      final List<String> tips = const []})
+      : _tips = tips,
+        super._();
   factory _PlaceModel.fromJson(Map<String, dynamic> json) =>
       _$PlaceModelFromJson(json);
 
@@ -392,6 +435,17 @@ class _PlaceModel extends PlaceModel {
   final String? imageUrl;
   @override
   final String? creatorUid;
+  @override
+  @JsonKey()
+  final String budgetRange;
+  final List<String> _tips;
+  @override
+  @JsonKey()
+  List<String> get tips {
+    if (_tips is EqualUnmodifiableListView) return _tips;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_tips);
+  }
 
   /// Create a copy of PlaceModel
   /// with the given fields replaced by the non-null parameter values.
@@ -425,17 +479,31 @@ class _PlaceModel extends PlaceModel {
             (identical(other.imageUrl, imageUrl) ||
                 other.imageUrl == imageUrl) &&
             (identical(other.creatorUid, creatorUid) ||
-                other.creatorUid == creatorUid));
+                other.creatorUid == creatorUid) &&
+            (identical(other.budgetRange, budgetRange) ||
+                other.budgetRange == budgetRange) &&
+            const DeepCollectionEquality().equals(other._tips, _tips));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, name, description, lat, lng,
-      category, rating, imageUrl, creatorUid);
+  int get hashCode => Object.hash(
+      runtimeType,
+      id,
+      name,
+      description,
+      lat,
+      lng,
+      category,
+      rating,
+      imageUrl,
+      creatorUid,
+      budgetRange,
+      const DeepCollectionEquality().hash(_tips));
 
   @override
   String toString() {
-    return 'PlaceModel(id: $id, name: $name, description: $description, lat: $lat, lng: $lng, category: $category, rating: $rating, imageUrl: $imageUrl, creatorUid: $creatorUid)';
+    return 'PlaceModel(id: $id, name: $name, description: $description, lat: $lat, lng: $lng, category: $category, rating: $rating, imageUrl: $imageUrl, creatorUid: $creatorUid, budgetRange: $budgetRange, tips: $tips)';
   }
 }
 
@@ -456,7 +524,9 @@ abstract mixin class _$PlaceModelCopyWith<$Res>
       String category,
       double rating,
       String? imageUrl,
-      String? creatorUid});
+      String? creatorUid,
+      String budgetRange,
+      List<String> tips});
 }
 
 /// @nodoc
@@ -480,6 +550,8 @@ class __$PlaceModelCopyWithImpl<$Res> implements _$PlaceModelCopyWith<$Res> {
     Object? rating = null,
     Object? imageUrl = freezed,
     Object? creatorUid = freezed,
+    Object? budgetRange = null,
+    Object? tips = null,
   }) {
     return _then(_PlaceModel(
       id: null == id
@@ -518,6 +590,14 @@ class __$PlaceModelCopyWithImpl<$Res> implements _$PlaceModelCopyWith<$Res> {
           ? _self.creatorUid
           : creatorUid // ignore: cast_nullable_to_non_nullable
               as String?,
+      budgetRange: null == budgetRange
+          ? _self.budgetRange
+          : budgetRange // ignore: cast_nullable_to_non_nullable
+              as String,
+      tips: null == tips
+          ? _self._tips
+          : tips // ignore: cast_nullable_to_non_nullable
+              as List<String>,
     ));
   }
 }

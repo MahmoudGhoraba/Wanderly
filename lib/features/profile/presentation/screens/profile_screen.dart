@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
 import 'package:wanderly/features/auth/presentation/providers/auth_provider.dart';
+import 'package:wanderly/features/maps/data/place_repository.dart';
+import 'package:wanderly/features/maps/presentation/screens/add_place_screen.dart';
 import 'package:wanderly/features/profile/presentation/providers/user_provider.dart';
 import 'package:wanderly/shared/models/place_model.dart';
 import 'package:wanderly/shared/models/user_model.dart';
@@ -20,6 +22,7 @@ class ProfileScreen extends ConsumerWidget {
     final tt = Theme.of(context).textTheme;
     final userAsync = ref.watch(currentUserProvider);
     final favoritesAsync = ref.watch(favoritePlacesProvider);
+    final placesAsync = ref.watch(rawPlacesProvider);
 
     return Scaffold(
       backgroundColor: cs.surface,
@@ -79,6 +82,36 @@ class ProfileScreen extends ConsumerWidget {
                           separatorBuilder: (_, __) => const SizedBox(height: WanderlySpacing.sm),
                           itemBuilder: (_, i) => _FavoriteTile(place: places[i]),
                         ),
+                  loading: () => const PlaceListShimmer(count: 2),
+                  error: (_, __) => const SizedBox(),
+                ),
+                const SizedBox(height: WanderlySpacing.lg),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: WanderlySpacing.lg),
+                  child: Text('My Places', style: tt.titleMedium),
+                ),
+                const SizedBox(height: WanderlySpacing.sm),
+                placesAsync.when(
+                  data: (places) {
+                    final mine = places.where((p) => p.creatorUid == user.uid).toList();
+                    if (mine.isEmpty) {
+                      return Padding(
+                        padding: const EdgeInsets.all(WanderlySpacing.xl),
+                        child: Center(
+                          child: Text('No places added yet',
+                              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+                        ),
+                      );
+                    }
+                    return ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(horizontal: WanderlySpacing.lg),
+                      itemCount: mine.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: WanderlySpacing.sm),
+                      itemBuilder: (_, i) => _MyPlaceTile(place: mine[i]),
+                    );
+                  },
                   loading: () => const PlaceListShimmer(count: 2),
                   error: (_, __) => const SizedBox(),
                 ),
@@ -339,6 +372,59 @@ class _FavoriteTile extends ConsumerWidget {
             onPressed: () => ref
                 .read(favoritesNotifierProvider.notifier)
                 .toggle(place.id, currentlyFavorited: true),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MyPlaceTile extends StatelessWidget {
+  const _MyPlaceTile({required this.place});
+  final PlaceModel place;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerLow,
+        borderRadius: WanderlyRadius.large,
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.horizontal(left: Radius.circular(WanderlyRadius.lg)),
+            child: place.imageUrl != null && place.imageUrl!.isNotEmpty
+                ? CachedNetworkImage(
+                    imageUrl: place.imageUrl!,
+                    width: 80,
+                    height: 80,
+                    fit: BoxFit.cover,
+                  )
+                : Container(width: 80, height: 80, color: cs.surfaceContainerHigh),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: WanderlySpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(place.name, style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                  Text(place.category, style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+                ],
+              ),
+            ),
+          ),
+          IconButton(
+            icon: Icon(Icons.edit_rounded, color: cs.primary),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => AddPlaceScreen(place: place),
+              ),
+            ),
           ),
         ],
       ),

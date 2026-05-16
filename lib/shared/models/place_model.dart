@@ -18,6 +18,8 @@ sealed class PlaceModel with _$PlaceModel {
     @Default(0.0) double rating,
     String? imageUrl,
     String? creatorUid,
+    @Default('') String budgetRange,
+    @Default([]) List<String> tips,
   }) = _PlaceModel;
 
   factory PlaceModel.fromJson(Map<String, dynamic> json) =>
@@ -37,6 +39,8 @@ sealed class PlaceModel with _$PlaceModel {
       rating: (data['rating'] as num?)?.toDouble() ?? 0.0,
       imageUrl: data['imageUrl'] as String?,
       creatorUid: data['creatorUid'] as String?,
+      budgetRange: (data['budgetRange'] as String?) ?? '',
+      tips: List<String>.from(data['tips'] ?? []),
     );
   }
 
@@ -49,5 +53,7 @@ sealed class PlaceModel with _$PlaceModel {
         'rating': rating,
         if (imageUrl != null) 'imageUrl': imageUrl,
         if (creatorUid != null) 'creatorUid': creatorUid,
+        'budgetRange': budgetRange,
+        'tips': tips,
       };
 }

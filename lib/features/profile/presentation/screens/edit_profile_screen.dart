@@ -8,7 +8,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
 import 'package:wanderly/features/profile/presentation/providers/user_provider.dart';
-import 'package:wanderly/shared/models/user_model.dart';
 import 'package:wanderly/shared/widgets/wanderly_button.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {

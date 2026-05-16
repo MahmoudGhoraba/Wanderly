@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
 import 'package:wanderly/features/chat/data/chat_repository.dart';
 import 'package:wanderly/features/chat/presentation/screens/conversation_screen.dart';
+import 'package:wanderly/features/maps/presentation/screens/add_place_screen.dart';
 import 'package:wanderly/features/profile/presentation/providers/user_provider.dart';
 import 'package:wanderly/features/reviews/presentation/providers/review_provider.dart';
 import 'package:wanderly/shared/models/place_model.dart';
@@ -103,6 +104,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
     final user = userAsync.valueOrNull;
     final isFavorited = user?.favoriteIds.contains(widget.place.id) ?? false;
     final reviewsAsync = ref.watch(reviewsProvider(widget.place.id));
+    final isOwner = user != null && widget.place.creatorUid == user.uid;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -223,6 +225,24 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
                         style: tt.bodyMedium
                             ?.copyWith(fontWeight: FontWeight.w600),
                       ),
+                      if (widget.place.budgetRange.isNotEmpty) ...[
+                        const SizedBox(width: WanderlySpacing.sm),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: WanderlySpacing.xs,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: cs.surfaceContainerHigh,
+                            borderRadius: WanderlyRadius.extraSmall,
+                          ),
+                          child: Text(
+                            widget.place.budgetRange,
+                            style: tt.labelSmall
+                                ?.copyWith(color: cs.onSurfaceVariant),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                   if (widget.place.description.isNotEmpty) ...[
@@ -243,6 +263,21 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
                     leadingIcon:
                         const Icon(Icons.directions_rounded, size: 18),
                   ),
+                  if (isOwner) ...[
+                    const SizedBox(height: WanderlySpacing.sm),
+                    WanderlyButton(
+                      label: 'Edit Place',
+                      variant: WanderlyButtonVariant.secondary,
+                      width: double.infinity,
+                      leadingIcon:
+                          const Icon(Icons.edit_rounded, size: 18),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => AddPlaceScreen(place: widget.place),
+                        ),
+                      ),
+                    ),
+                  ],
                   if (widget.place.creatorUid != null &&
                       user != null &&
                       widget.place.creatorUid != user.uid) ...[
@@ -261,6 +296,44 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
                 ],
               ),
             ),
+
+              if (widget.place.tips.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    WanderlySpacing.lg,
+                    0,
+                    WanderlySpacing.lg,
+                    WanderlySpacing.lg,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Local Tips', style: tt.titleMedium),
+                      const SizedBox(height: WanderlySpacing.sm),
+                      for (final tip in widget.place.tips)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: WanderlySpacing.xs,
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(Icons.check_circle_rounded,
+                                  size: 16, color: cs.primary),
+                              const SizedBox(width: WanderlySpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  tip,
+                                  style: tt.bodyMedium
+                                      ?.copyWith(color: cs.onSurfaceVariant),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
 
             // ── Reviews ──────────────────────────────────────────────────
             Padding(
