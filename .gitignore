@@ -83,6 +83,10 @@ node_modules/
 
 # --- Claude AI / Local settings ---
 .claude/
+AGENTS.md
+
+# --- Claude AI / Local settings ---
+.codex/
 *.local.json
 
 # --- Environment files & secrets ---
