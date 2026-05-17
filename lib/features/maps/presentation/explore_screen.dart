@@ -9,6 +9,7 @@ import 'package:wanderly/features/maps/data/place_repository.dart';
 import 'package:wanderly/features/maps/presentation/providers/category_filter_provider.dart';
 import 'package:wanderly/features/maps/presentation/providers/map_interaction_provider.dart';
 import 'package:wanderly/features/maps/presentation/screens/add_place_screen.dart';
+import 'package:wanderly/features/maps/presentation/screens/search_screen.dart';
 import 'package:wanderly/features/maps/presentation/widgets/place_details_sheet.dart';
 import 'package:wanderly/shared/models/place_model.dart';
 
@@ -181,38 +182,89 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             ),
           ),
 
-          // ── Category filter bar ───────────────────────────────────────
+          // ── Search bar + Category filter bar ─────────────────────────
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: WanderlySpacing.sm,
-                ),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: WanderlySpacing.lg,
-                  ),
-                  child: Row(
-                    children: [
-                      for (final cat in kCategories)
-                        Padding(
-                          padding:
-                              const EdgeInsets.only(right: WanderlySpacing.sm),
-                          child: _CategoryPill(
-                            label: cat,
-                            selected: cat == selectedCategory,
-                            onTap: () => ref
-                                .read(categoryFilterProvider.notifier)
-                                .set(cat),
-                          ),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      WanderlySpacing.lg,
+                      WanderlySpacing.sm,
+                      WanderlySpacing.lg,
+                      WanderlySpacing.sm,
+                    ),
+                    child: InkWell(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const SearchScreen(),
                         ),
-                    ],
+                      ),
+                      borderRadius: WanderlyRadius.large,
+                      child: Ink(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: WanderlySpacing.lg,
+                          vertical: WanderlySpacing.md,
+                        ),
+                        decoration: BoxDecoration(
+                          color: cs.surfaceContainerLowest,
+                          borderRadius: WanderlyRadius.large,
+                          boxShadow: [
+                            BoxShadow(
+                              color: WanderlyColors.shadow.withAlpha(20),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.search_rounded,
+                                size: 20, color: cs.onSurfaceVariant),
+                            const SizedBox(width: WanderlySpacing.sm),
+                            Text(
+                              'Search places...',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(color: cs.onSurfaceVariant),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: WanderlySpacing.sm,
+                    ),
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: WanderlySpacing.lg,
+                      ),
+                      child: Row(
+                        children: [
+                          for (final cat in kCategories)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                  right: WanderlySpacing.sm),
+                              child: _CategoryPill(
+                                label: cat,
+                                selected: cat == selectedCategory,
+                                onTap: () => ref
+                                    .read(categoryFilterProvider.notifier)
+                                    .set(cat),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

@@ -6,7 +6,7 @@ part of 'category_filter_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$placesHash() => r'059952c23e79d3494e6b3e05243830ebe43a6405';
+String _$placesHash() => r'd6d4320e5c5efe02b1fa47d5ab7dfcbc6a4a753c';
 
 /// Derives from [nearbyPlacesProvider] — neither the category filter nor the
 /// search query ever reopens the Firestore socket; they re-filter the cache.

@@ -11,6 +11,9 @@ import 'package:wanderly/features/chat/presentation/screens/conversation_screen.
 import 'package:wanderly/features/maps/data/place_repository.dart';
 import 'package:wanderly/features/maps/presentation/providers/category_filter_provider.dart';
 import 'package:wanderly/features/maps/presentation/providers/map_interaction_provider.dart';
+import 'package:wanderly/features/maps/presentation/providers/search_filters_provider.dart';
+import 'package:wanderly/features/maps/presentation/providers/search_recommendations_provider.dart';
+import 'package:wanderly/features/maps/presentation/providers/search_results_provider.dart';
 import 'package:wanderly/features/profile/presentation/providers/user_provider.dart';
 import 'package:wanderly/shared/models/place_model.dart';
 import 'package:wanderly/shared/widgets/wanderly_empty_state.dart';
@@ -51,37 +54,285 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     ref.read(searchQueryProvider.notifier).clear();
   }
 
-  /// Sorts [places] by distance from [position], falling back to alphabetical.
-  List<PlaceModel> _sortByNearest(List<PlaceModel> places, Position? position) {
-    final sorted = [...places];
-    if (position != null) {
-      sorted.sort((a, b) {
-        final da = Geolocator.distanceBetween(
-            position.latitude, position.longitude, a.lat, a.lng);
-        final db = Geolocator.distanceBetween(
-            position.latitude, position.longitude, b.lat, b.lng);
-        return da.compareTo(db);
-      });
-    } else {
-      sorted.sort((a, b) => a.name.compareTo(b.name));
-    }
-    return sorted;
-  }
-
   double? _distanceTo(PlaceModel place, Position? position) {
     if (position == null) return null;
     return Geolocator.distanceBetween(
         position.latitude, position.longitude, place.lat, place.lng);
   }
 
+  void _openFiltersSheet() {
+    final currentFilters = ref.read(searchFiltersProvider);
+    final currentCategory = ref.read(categoryFilterProvider);
+
+    var budget = currentFilters.budgetRange;
+    var minRating = currentFilters.minRating;
+    var maxDistanceKm = currentFilters.maxDistanceKm;
+    var category = currentCategory;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(WanderlyRadius.xl),
+        ),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) {
+          final cs = Theme.of(ctx).colorScheme;
+          final tt = Theme.of(ctx).textTheme;
+          final clampedDistance = maxDistanceKm.clamp(0.5, 5.0);
+
+          return SafeArea(
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: WanderlySpacing.lg,
+                right: WanderlySpacing.lg,
+                top: WanderlySpacing.lg,
+                bottom: MediaQuery.of(ctx).viewInsets.bottom +
+                    WanderlySpacing.lg,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Filters', style: tt.titleMedium),
+                      IconButton(
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () => Navigator.of(ctx).pop(),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: WanderlySpacing.sm),
+                  Text('Category', style: tt.labelLarge),
+                  const SizedBox(height: WanderlySpacing.sm),
+                  Wrap(
+                    spacing: WanderlySpacing.sm,
+                    runSpacing: WanderlySpacing.sm,
+                    children: [
+                      for (final cat in kCategories)
+                        _FilterChip(
+                          label: cat,
+                          selected: cat == category,
+                          onTap: () => setModalState(() => category = cat),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: WanderlySpacing.lg),
+                  Text('Budget', style: tt.labelLarge),
+                  const SizedBox(height: WanderlySpacing.sm),
+                  Row(
+                    children: [
+                      _BudgetChip(
+                        label: '€',
+                        selected: budget == '€',
+                        onTap: () =>
+                            setModalState(() => budget = budget == '€' ? '' : '€'),
+                      ),
+                      const SizedBox(width: WanderlySpacing.sm),
+                      _BudgetChip(
+                        label: '€€',
+                        selected: budget == '€€',
+                        onTap: () =>
+                            setModalState(() => budget = budget == '€€' ? '' : '€€'),
+                      ),
+                      const SizedBox(width: WanderlySpacing.sm),
+                      _BudgetChip(
+                        label: '€€€',
+                        selected: budget == '€€€',
+                        onTap: () => setModalState(
+                            () => budget = budget == '€€€' ? '' : '€€€'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: WanderlySpacing.lg),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Minimum Rating', style: tt.labelLarge),
+                      Text(
+                        minRating <= 0 ? 'Any' : '${minRating.toStringAsFixed(1)}+',
+                        style: tt.labelSmall?.copyWith(color: cs.primary),
+                      ),
+                    ],
+                  ),
+                  Slider(
+                    value: minRating.clamp(0, 5),
+                    min: 0,
+                    max: 5,
+                    divisions: 10,
+                    label: minRating <= 0
+                        ? 'Any'
+                        : '${minRating.toStringAsFixed(1)}+',
+                    onChanged: (value) =>
+                        setModalState(() => minRating = value),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Maximum Distance', style: tt.labelLarge),
+                      Text(
+                        '${clampedDistance.toStringAsFixed(1)} km',
+                        style: tt.labelSmall?.copyWith(color: cs.primary),
+                      ),
+                    ],
+                  ),
+                  Slider(
+                    value: clampedDistance,
+                    min: 0.5,
+                    max: 5,
+                    divisions: 9,
+                    label: '${clampedDistance.toStringAsFixed(1)} km',
+                    onChanged: (value) =>
+                        setModalState(() => maxDistanceKm = value),
+                  ),
+                  const SizedBox(height: WanderlySpacing.lg),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => setModalState(() {
+                            budget = '';
+                            minRating = 0;
+                            maxDistanceKm = 5;
+                            category = 'All';
+                          }),
+                          child: const Text('Reset'),
+                        ),
+                      ),
+                      const SizedBox(width: WanderlySpacing.sm),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () async {
+                            ref
+                                .read(searchFiltersProvider.notifier)
+                                .setBudgetRange(budget);
+                            ref
+                                .read(searchFiltersProvider.notifier)
+                                .setMinRating(minRating);
+                            ref
+                                .read(searchFiltersProvider.notifier)
+                                .setMaxDistanceKm(maxDistanceKm);
+                            ref
+                                .read(categoryFilterProvider.notifier)
+                                .set(category);
+
+                            await ref
+                                .read(profileNotifierProvider.notifier)
+                                .updateProfile(
+                                  budgetRange: budget,
+                                  preferredCategories:
+                                      category == 'All' ? [] : [category],
+                                  minRating: minRating,
+                                  maxDistanceKm: maxDistanceKm,
+                                );
+                            if (!mounted) return;
+                            Navigator.of(ctx).pop();
+                          },
+                          child: const Text('Apply Filters'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _openSortSheet() {
+    final current = ref.read(searchFiltersProvider).sortOption;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(WanderlyRadius.xl),
+        ),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(WanderlySpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Sort By', style: Theme.of(ctx).textTheme.titleMedium),
+                const SizedBox(height: WanderlySpacing.sm),
+                _SortOptionTile(
+                  title: 'Nearest',
+                  subtitle: 'Show closest places first',
+                  selected: current == SearchSortOption.nearest,
+                  onTap: () {
+                    ref
+                        .read(searchFiltersProvider.notifier)
+                        .setSortOption(SearchSortOption.nearest);
+                    Navigator.of(ctx).pop();
+                  },
+                ),
+                _SortOptionTile(
+                  title: 'Highest Rated',
+                  subtitle: 'Show top-rated places first',
+                  selected: current == SearchSortOption.highestRated,
+                  onTap: () {
+                    ref
+                        .read(searchFiltersProvider.notifier)
+                        .setSortOption(SearchSortOption.highestRated);
+                    Navigator.of(ctx).pop();
+                  },
+                ),
+                _SortOptionTile(
+                  title: 'Most Popular',
+                  subtitle: 'Show popular places first',
+                  selected: current == SearchSortOption.mostPopular,
+                  onTap: () {
+                    ref
+                        .read(searchFiltersProvider.notifier)
+                        .setSortOption(SearchSortOption.mostPopular);
+                    Navigator.of(ctx).pop();
+                  },
+                ),
+                _SortOptionTile(
+                  title: 'Super User Posts First',
+                  subtitle: 'AI-recommended places first',
+                  selected: current == SearchSortOption.superUserFirst,
+                  onTap: () {
+                    ref
+                        .read(searchFiltersProvider.notifier)
+                        .setSortOption(SearchSortOption.superUserFirst);
+                    Navigator.of(ctx).pop();
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final placesAsync = ref.watch(placesProvider);
+    final placesAsync = ref.watch(searchResultsProvider);
+    final filters = ref.watch(searchFiltersProvider);
+    final recommendationsAsync = ref.watch(aiRecommendationsProvider);
     final query = ref.watch(searchQueryProvider);
     final selectedCategory = ref.watch(categoryFilterProvider);
     final position = ref.watch(userLocationProvider).valueOrNull;
+    final hasActiveFilters = selectedCategory != 'All' ||
+      filters.budgetRange.isNotEmpty ||
+      filters.minRating > 0 ||
+      filters.maxDistanceKm < 5;
 
     ref.listen<AsyncValue<Position?>>(userLocationProvider, (_, next) {
       final pos = next.valueOrNull;
@@ -99,22 +350,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Title ──────────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                WanderlySpacing.lg,
-                WanderlySpacing.lg,
-                WanderlySpacing.lg,
-                WanderlySpacing.xs,
-              ),
-              child: Text('Search', style: tt.headlineSmall),
-            ),
-
             // ── Name search bar ────────────────────────────────────────
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: WanderlySpacing.lg,
-                vertical: WanderlySpacing.sm,
+                vertical: WanderlySpacing.lg,
               ),
               child: TextField(
                 controller: _controller,
@@ -122,12 +362,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 onChanged: _onTextChanged,
                 onSubmitted: (_) {
                   placesAsync.whenData((places) {
-                    final sorted = _sortByNearest(places, position);
-                    if (sorted.length == 1) _selectPlace(sorted.first);
+                    if (places.length == 1) _selectPlace(places.first);
                   });
                 },
                 decoration: InputDecoration(
-                  hintText: 'Search by name…',
+                  hintText: 'Search places…',
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: _hasText
                       ? IconButton(
@@ -140,30 +379,113 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ),
             ),
 
-            // ── Category filter chips ──────────────────────────────────
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(
-                horizontal: WanderlySpacing.lg,
-                vertical: WanderlySpacing.xs,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                WanderlySpacing.lg,
+                WanderlySpacing.xs,
+                WanderlySpacing.lg,
+                WanderlySpacing.sm,
               ),
               child: Row(
                 children: [
-                  for (final cat in kCategories)
-                    Padding(
-                      padding: const EdgeInsets.only(right: WanderlySpacing.sm),
-                      child: _FilterChip(
-                        label: cat,
-                        selected: cat == selectedCategory,
-                        onTap: () =>
-                            ref.read(categoryFilterProvider.notifier).set(cat),
-                      ),
+                  _ActionPill(
+                    icon: Icons.tune_rounded,
+                    label: 'Filters',
+                    isActive: hasActiveFilters,
+                    onTap: _openFiltersSheet,
+                  ),
+                  const SizedBox(width: WanderlySpacing.sm),
+                  _ActionPill(
+                    icon: Icons.swap_vert_rounded,
+                    label: 'Sort',
+                    isActive: filters.sortOption != SearchSortOption.nearest,
+                    onTap: _openSortSheet,
+                  ),
+                  const Spacer(),
+                  if (hasActiveFilters || query.isNotEmpty)
+                    TextButton(
+                      onPressed: () async {
+                        ref
+                            .read(searchFiltersProvider.notifier)
+                            .setBudgetRange('');
+                        ref
+                            .read(searchFiltersProvider.notifier)
+                            .setMinRating(0);
+                        ref
+                            .read(searchFiltersProvider.notifier)
+                            .setMaxDistanceKm(5);
+                        ref
+                            .read(searchFiltersProvider.notifier)
+                            .setSortOption(SearchSortOption.nearest);
+                        ref.read(categoryFilterProvider.notifier).set('All');
+                        _clearSearch();
+
+                        await ref
+                            .read(profileNotifierProvider.notifier)
+                            .updateProfile(
+                              budgetRange: '',
+                              preferredCategories: const [],
+                              minRating: 0,
+                              maxDistanceKm: 5,
+                            );
+                      },
+                      child: const Text('Clear all'),
                     ),
                 ],
               ),
             ),
 
-            // ── Sort label ─────────────────────────────────────────────
+            // ── For You (AI) ───────────────────────────────────────────
+            recommendationsAsync.when(
+              loading: () => const SizedBox.shrink(),
+              error: (_, __) => const SizedBox.shrink(),
+              data: (items) {
+                if (items.isEmpty) return const SizedBox.shrink();
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        WanderlySpacing.lg,
+                        WanderlySpacing.sm,
+                        WanderlySpacing.lg,
+                        WanderlySpacing.xs,
+                      ),
+                      child: Row(
+                        children: [
+                          Text('For You', style: tt.titleSmall),
+                          const Spacer(),
+                          Text(
+                            'AI-Powered',
+                            style: tt.labelSmall
+                                ?.copyWith(color: cs.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      height: 152,
+                      child: ListView.separated(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: WanderlySpacing.lg,
+                        ),
+                        scrollDirection: Axis.horizontal,
+                        itemBuilder: (_, i) => _ForYouCard(
+                          place: items[i],
+                          onTap: () => _selectPlace(items[i]),
+                          distance: _distanceTo(items[i], position),
+                        ),
+                        separatorBuilder: (_, __) =>
+                            const SizedBox(width: WanderlySpacing.sm),
+                        itemCount: items.length,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+
+            // ── Results header ─────────────────────────────────────────
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 WanderlySpacing.lg,
@@ -171,21 +493,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 WanderlySpacing.lg,
                 WanderlySpacing.xs,
               ),
-              child: Row(
-                children: [
-                  Icon(
-                    position != null
-                        ? Icons.near_me_rounded
-                        : Icons.sort_by_alpha_rounded,
-                    size: 13,
-                    color: cs.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: WanderlySpacing.xs),
-                  Text(
-                    position != null ? 'Nearest first' : 'Alphabetical',
-                    style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-                  ),
-                ],
+              child: placesAsync.when(
+                loading: () => const SizedBox.shrink(),
+                error: (_, __) => const SizedBox.shrink(),
+                data: (places) => Text(
+                  '${places.length} Places Found',
+                  style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
               ),
             ),
 
@@ -198,9 +512,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   onRetry: () => ref.invalidate(rawPlacesProvider),
                 ),
                 data: (rawPlaces) {
-                  final places = _sortByNearest(rawPlaces, position);
-
-                  if (places.isEmpty) {
+                  if (rawPlaces.isEmpty) {
                     return WanderlyEmptyState(
                       icon: Icons.search_off_rounded,
                       title: query.isNotEmpty
@@ -219,13 +531,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       WanderlySpacing.lg,
                       WanderlySpacing.lg,
                     ),
-                    itemCount: places.length,
+                      itemCount: rawPlaces.length,
                     separatorBuilder: (_, __) =>
                         const SizedBox(height: WanderlySpacing.xs),
                     itemBuilder: (_, i) => _ResultTile(
-                      place: places[i],
-                      distance: _distanceTo(places[i], position),
-                      onTap: () => _selectPlace(places[i]),
+                      place: rawPlaces[i],
+                      distance: _distanceTo(rawPlaces[i], position),
+                      onTap: () => _selectPlace(rawPlaces[i]),
                     ),
                   );
                 },
@@ -274,6 +586,229 @@ class _FilterChip extends StatelessWidget {
             color: selected ? cs.onPrimaryContainer : cs.onSurfaceVariant,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ActionPill extends StatelessWidget {
+  const _ActionPill({
+    required this.icon,
+    required this.label,
+    required this.isActive,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool isActive;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: WanderlyRadius.pill,
+      child: Ink(
+        padding: const EdgeInsets.symmetric(
+          horizontal: WanderlySpacing.md,
+          vertical: WanderlySpacing.sm,
+        ),
+        decoration: BoxDecoration(
+          color: isActive ? cs.primaryContainer : cs.surfaceContainerHigh,
+          borderRadius: WanderlyRadius.pill,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon,
+                size: 16,
+                color: isActive ? cs.onPrimaryContainer : cs.onSurfaceVariant),
+            const SizedBox(width: WanderlySpacing.xs),
+            Text(
+              label,
+              style: tt.labelMedium?.copyWith(
+                color:
+                    isActive ? cs.onPrimaryContainer : cs.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BudgetChip extends StatelessWidget {
+  const _BudgetChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: WanderlyRadius.medium,
+      child: Ink(
+        padding: const EdgeInsets.symmetric(
+          horizontal: WanderlySpacing.md,
+          vertical: WanderlySpacing.sm,
+        ),
+        decoration: BoxDecoration(
+          color: selected ? cs.primaryContainer : cs.surfaceContainerHigh,
+          borderRadius: WanderlyRadius.medium,
+        ),
+        child: Text(
+          label,
+          style: tt.labelMedium?.copyWith(
+            color: selected ? cs.onPrimaryContainer : cs.onSurfaceVariant,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SortOptionTile extends StatelessWidget {
+  const _SortOptionTile({
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(title, style: tt.labelLarge),
+      subtitle:
+          Text(subtitle, style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+      trailing:
+          selected ? Icon(Icons.check_rounded, color: cs.primary) : null,
+      onTap: onTap,
+    );
+  }
+}
+
+class _ForYouCard extends StatelessWidget {
+  const _ForYouCard({
+    required this.place,
+    required this.onTap,
+    this.distance,
+  });
+
+  final PlaceModel place;
+  final VoidCallback onTap;
+  final double? distance;
+
+  String _formatDistance(double metres) {
+    if (metres < 1000) return '${metres.round()} m';
+    return '${(metres / 1000).toStringAsFixed(1)} km';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: WanderlyRadius.large,
+      child: Ink(
+        width: 180,
+        padding: const EdgeInsets.all(WanderlySpacing.sm),
+        decoration: BoxDecoration(
+          color: cs.surfaceContainerLow,
+          borderRadius: WanderlyRadius.large,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: WanderlyRadius.medium,
+                child: place.imageUrl != null && place.imageUrl!.isNotEmpty
+                    ? Image.network(
+                        place.imageUrl!,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                      )
+                    : Container(
+                        width: double.infinity,
+                        color: cs.primaryContainer,
+                        alignment: Alignment.center,
+                        child: Icon(
+                          Icons.place_rounded,
+                          color: cs.onPrimaryContainer,
+                          size: 28,
+                        ),
+                      ),
+              ),
+            ),
+            const SizedBox(height: WanderlySpacing.sm),
+            Text(
+              place.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tt.labelLarge,
+            ),
+            const SizedBox(height: 2),
+            Row(
+              children: [
+                Icon(Icons.star_rounded, size: 12, color: cs.primary),
+                const SizedBox(width: 2),
+                Text(
+                  place.rating.toStringAsFixed(1),
+                  style: tt.labelSmall,
+                ),
+                if (distance != null) ...[
+                  const SizedBox(width: WanderlySpacing.xs),
+                  Text(
+                    '• ${_formatDistance(distance!)}',
+                    style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: WanderlySpacing.xs,
+                vertical: 2,
+              ),
+              decoration: BoxDecoration(
+                color: cs.secondaryContainer,
+                borderRadius: WanderlyRadius.extraSmall,
+              ),
+              child: Text(
+                place.category,
+                style: tt.labelSmall?.copyWith(color: cs.onSecondaryContainer),
+              ),
+            ),
+          ],
         ),
       ),
     );

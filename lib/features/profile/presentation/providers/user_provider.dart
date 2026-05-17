@@ -63,6 +63,8 @@ class ProfileNotifier extends _$ProfileNotifier {
     String? photoUrl,
     List<String>? preferredCategories,
     String? budgetRange,
+    double? minRating,
+    double? maxDistanceKm,
   }) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
@@ -73,6 +75,8 @@ class ProfileNotifier extends _$ProfileNotifier {
           photoUrl: photoUrl,
           preferredCategories: preferredCategories,
           budgetRange: budgetRange,
+          minRating: minRating,
+          maxDistanceKm: maxDistanceKm,
         );
   }
 }

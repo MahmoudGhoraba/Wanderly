@@ -4,7 +4,12 @@ import 'package:wanderly/core/utils/geohash_utils.dart';
 
 class FirestoreSeeder {
   static const String _collectionPath = 'places';
+  static const String _usersPath = 'users';
   static const int _batchLimit = 400;
+
+  static const String demoGoldUid = 'demo_super_gold';
+  static const String demoSilverUid = 'demo_super_silver';
+  static const String demoBronzeUid = 'demo_super_bronze';
 
   static Future<void> seedCairoPlaces() async {
     final firestore = FirebaseFirestore.instance;
@@ -151,5 +156,203 @@ class FirestoreSeeder {
 
     await batch.commit();
     debugPrint('Backfilled geohash for $count places.');
+  }
+
+  static Future<void> seedDemoSuperUsers() async {
+    final firestore = FirebaseFirestore.instance;
+    final users = firestore.collection(_usersPath);
+
+    final demoUsers = [
+      {
+        'uid': demoGoldUid,
+        'email': 'gold@wanderly.dev',
+        'displayName': 'Gold Explorer',
+        'photoUrl': '',
+        'favoriteIds': <String>[],
+        'preferredCategories': <String>['Outdoor', 'Historic'],
+        'budgetRange': '€€€',
+        'contributionScore': 210,
+        'placesCount': 18,
+        'reviewsCount': 22,
+        'chatsCount': 48,
+        'helpfulCount': 9,
+        'isSuperUser': true,
+        'superTier': 'Gold',
+        'superBadges': <String>[
+          'Top Explorer',
+          'Helpful Reviewer',
+          'Chat Helper',
+          'Community Helper',
+          'Rising Star',
+        ],
+        'isPremium': true,
+      },
+      {
+        'uid': demoSilverUid,
+        'email': 'silver@wanderly.dev',
+        'displayName': 'Silver Guide',
+        'photoUrl': '',
+        'favoriteIds': <String>[],
+        'preferredCategories': <String>['Food', 'Parks'],
+        'budgetRange': '€€',
+        'contributionScore': 120,
+        'placesCount': 8,
+        'reviewsCount': 16,
+        'chatsCount': 25,
+        'helpfulCount': 4,
+        'isSuperUser': true,
+        'superTier': 'Silver',
+        'superBadges': <String>[
+          'Helpful Reviewer',
+          'Rising Star',
+        ],
+        'isPremium': false,
+      },
+      {
+        'uid': demoBronzeUid,
+        'email': 'bronze@wanderly.dev',
+        'displayName': 'Bronze Helper',
+        'photoUrl': '',
+        'favoriteIds': <String>[],
+        'preferredCategories': <String>['Cafes', 'Nature'],
+        'budgetRange': '€',
+        'contributionScore': 70,
+        'placesCount': 4,
+        'reviewsCount': 6,
+        'chatsCount': 12,
+        'helpfulCount': 2,
+        'isSuperUser': true,
+        'superTier': 'Bronze',
+        'superBadges': <String>['Rising Star'],
+        'isPremium': false,
+      },
+    ];
+
+    final batch = firestore.batch();
+    for (final user in demoUsers) {
+      final uid = user['uid'] as String;
+      final ref = users.doc(uid);
+      batch.set(ref, user, SetOptions(merge: true));
+    }
+
+    await batch.commit();
+    debugPrint('Seeded demo super users.');
+  }
+
+  static Future<void> seedNewCairoPlaces() async {
+    final firestore = FirebaseFirestore.instance;
+    final batch = firestore.batch();
+    final collection = firestore.collection(_collectionPath);
+
+    final List<Map<String, dynamic>> newCairoPlaces = [
+      {
+        'name': 'Cairo Festival City Mall',
+        'description': 'Open-air mall with dining, shopping, and cinemas.',
+        'lat': 30.0309,
+        'lng': 31.4076,
+        'category': 'Shopping',
+        'rating': 4.6,
+        'creatorUid': demoGoldUid,
+      },
+      {
+        'name': 'The Spot Mall',
+        'description': 'Lifestyle destination with cafes and restaurants.',
+        'lat': 30.0157,
+        'lng': 31.4190,
+        'category': 'Food',
+        'rating': 4.4,
+        'creatorUid': demoSilverUid,
+      },
+      {
+        'name': 'Point 90 Mall',
+        'description': 'Modern mall with boutiques and restaurants.',
+        'lat': 30.0245,
+        'lng': 31.4726,
+        'category': 'Shopping',
+        'rating': 4.5,
+        'creatorUid': demoGoldUid,
+      },
+      {
+        'name': 'Arabella Plaza',
+        'description': 'Family-friendly plaza with food and cafes.',
+        'lat': 30.0150,
+        'lng': 31.4560,
+        'category': 'Cafes',
+        'rating': 4.2,
+        'creatorUid': demoBronzeUid,
+      },
+      {
+        'name': 'Lake View',
+        'description': 'Scenic lake area with walking paths.',
+        'lat': 30.0258,
+        'lng': 31.5106,
+        'category': 'Nature',
+        'rating': 4.3,
+        'creatorUid': demoBronzeUid,
+      },
+      {
+        'name': 'AUC New Cairo Campus',
+        'description': 'Iconic campus architecture and open courtyards.',
+        'lat': 30.0178,
+        'lng': 31.4997,
+        'category': 'Landmarks',
+        'rating': 4.7,
+        'creatorUid': demoSilverUid,
+      },
+      {
+        'name': 'Mivida Boulevard',
+        'description': 'Outdoor boulevard with dining and events.',
+        'lat': 30.0035,
+        'lng': 31.5294,
+        'category': 'Outdoor',
+        'rating': 4.4,
+        'creatorUid': demoGoldUid,
+      },
+      {
+        'name': 'Swan Lake Residences',
+        'description': 'Lakeside community with calm walks.',
+        'lat': 30.0109,
+        'lng': 31.4914,
+        'category': 'Parks',
+        'rating': 4.1,
+        'creatorUid': demoSilverUid,
+      },
+      {
+        'name': 'Downtown Katameya',
+        'description': 'Upscale mixed-use area with cafes and shops.',
+        'lat': 30.0019,
+        'lng': 31.4688,
+        'category': 'Restaurants',
+        'rating': 4.5,
+        'creatorUid': demoGoldUid,
+      },
+      {
+        'name': 'Wadi Degla Protectorate Gate',
+        'description': 'Gateway to trails and desert hikes.',
+        'lat': 29.9629,
+        'lng': 31.3001,
+        'category': 'Adventure',
+        'rating': 4.6,
+        'creatorUid': demoBronzeUid,
+      },
+    ];
+
+    for (var place in newCairoPlaces) {
+      place['geohash'] = GeoHashUtils.encode(
+        place['lat'] as double,
+        place['lng'] as double,
+        precision: 5,
+      );
+      final existing =
+          await collection.where('name', isEqualTo: place['name']).get();
+      if (existing.docs.isEmpty) {
+        final docRef = collection.doc();
+        batch.set(docRef, place);
+      }
+    }
+
+    await batch.commit();
+    debugPrint(
+        "🌆 Successfully seeded ${newCairoPlaces.length} places to New Cairo!");
   }
 }

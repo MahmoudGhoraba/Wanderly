@@ -13,7 +13,16 @@ sealed class UserModel with _$UserModel {
     @Default([]) List<String> favoriteIds,
     @Default([]) List<String> preferredCategories,
     @Default('') String budgetRange,
+    @Default(0) double minRating,
+    @Default(5) double maxDistanceKm,
     @Default(0) int contributionScore,
+    @Default(0) int placesCount,
+    @Default(0) int reviewsCount,
+    @Default(0) int chatsCount,
+    @Default(0) int helpfulCount,
+    @Default(false) bool isSuperUser,
+    @Default('') String superTier,
+    @Default([]) List<String> superBadges,
     @Default(false) bool isPremium,
   }) = _UserModel;
 

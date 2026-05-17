@@ -55,7 +55,7 @@ final nearbyPlacesProvider = StreamProvider<List<PlaceModel>>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef NearbyPlacesRef = StreamProviderRef<List<PlaceModel>>;
-String _$placesCacheHash() => r'a1ccf82559c47d7156f76e02597b676ef11662f5';
+String _$placesCacheHash() => r'1447040e17b81454568f4636db17599b3b741486';
 
 /// See also [PlacesCache].
 @ProviderFor(PlacesCache)

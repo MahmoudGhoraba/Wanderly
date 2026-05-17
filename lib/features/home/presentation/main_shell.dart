@@ -15,8 +15,8 @@ import 'package:wanderly/features/home/presentation/providers/shell_providers.da
 import 'package:wanderly/features/maps/data/place_repository.dart';
 import 'package:wanderly/features/maps/presentation/explore_screen.dart';
 import 'package:wanderly/features/maps/presentation/providers/map_interaction_provider.dart';
-import 'package:wanderly/features/maps/presentation/screens/search_screen.dart';
 import 'package:wanderly/features/notifications/data/proximity_service.dart';
+import 'package:wanderly/features/profile/presentation/screens/leaderboard_screen.dart';
 import 'package:wanderly/features/profile/presentation/screens/profile_screen.dart';
 import 'package:wanderly/core/utils/geohash_utils.dart';
 import 'package:wanderly/shared/models/place_model.dart';
@@ -43,9 +43,9 @@ class _MainShellState extends ConsumerState<MainShell> {
       label: 'Explore',
     ),
     NavigationDestination(
-      icon: Icon(Icons.search_outlined),
-      selectedIcon: Icon(Icons.search_rounded),
-      label: 'Search',
+      icon: Icon(Icons.leaderboard_outlined),
+      selectedIcon: Icon(Icons.leaderboard_rounded),
+      label: 'Leaderboard',
     ),
     NavigationDestination(
       icon: Icon(Icons.forum_outlined),
@@ -176,7 +176,7 @@ class _MainShellState extends ConsumerState<MainShell> {
               index: currentIndex,
               children: const [
                 ExploreScreen(),
-                SearchScreen(),
+                LeaderboardScreen(),
                 ChatListScreen(),
                 ProfileScreen(),
               ],

@@ -57,7 +57,7 @@ final favoritesNotifierProvider =
 );
 
 typedef _$FavoritesNotifier = AutoDisposeAsyncNotifier<void>;
-String _$profileNotifierHash() => r'308ed4e156f2bca89bd8b2cd74a68244be584f64';
+String _$profileNotifierHash() => r'189392842c81bcbacce94e6b1dbdd03985228b1f';
 
 /// See also [ProfileNotifier].
 @ProviderFor(ProfileNotifier)

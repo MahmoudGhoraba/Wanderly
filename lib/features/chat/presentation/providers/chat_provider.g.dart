@@ -176,7 +176,7 @@ class _ChatMessagesProviderElement
 }
 
 String _$sendMessageNotifierHash() =>
-    r'7c9c885e6bc45030ac4c7593e7498d10d318aded';
+    r'1fcdd81b1d0b4e243bd03e145730f4793568eb48';
 
 /// See also [SendMessageNotifier].
 @ProviderFor(SendMessageNotifier)

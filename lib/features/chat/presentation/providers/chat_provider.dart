@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:wanderly/core/services/ranking_service.dart';
 import 'package:wanderly/features/chat/data/chat_repository.dart';
 import 'package:wanderly/features/chat/domain/chat_message.dart';
 import 'package:wanderly/features/chat/domain/chat_meta.dart';
@@ -31,11 +32,14 @@ class SendMessageNotifier extends _$SendMessageNotifier {
     if (uid == null || text.trim().isEmpty) return;
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () => ref.read(chatRepositoryProvider).sendMessage(
-            chatId: chatId,
-            text: text.trim(),
-            senderId: uid,
-          ),
+      () async {
+        await ref.read(chatRepositoryProvider).sendMessage(
+              chatId: chatId,
+              text: text.trim(),
+              senderId: uid,
+            );
+        await ref.read(rankingServiceProvider).recordChatMessageSent(uid);
+      },
     );
   }
 }

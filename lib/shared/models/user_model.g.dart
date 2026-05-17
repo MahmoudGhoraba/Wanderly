@@ -20,7 +20,19 @@ _UserModel _$UserModelFromJson(Map<String, dynamic> json) => _UserModel(
               .toList() ??
           const [],
       budgetRange: json['budgetRange'] as String? ?? '',
+      minRating: (json['minRating'] as num?)?.toDouble() ?? 0,
+      maxDistanceKm: (json['maxDistanceKm'] as num?)?.toDouble() ?? 5,
       contributionScore: (json['contributionScore'] as num?)?.toInt() ?? 0,
+      placesCount: (json['placesCount'] as num?)?.toInt() ?? 0,
+      reviewsCount: (json['reviewsCount'] as num?)?.toInt() ?? 0,
+      chatsCount: (json['chatsCount'] as num?)?.toInt() ?? 0,
+      helpfulCount: (json['helpfulCount'] as num?)?.toInt() ?? 0,
+      isSuperUser: json['isSuperUser'] as bool? ?? false,
+      superTier: json['superTier'] as String? ?? '',
+      superBadges: (json['superBadges'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const [],
       isPremium: json['isPremium'] as bool? ?? false,
     );
 
@@ -33,6 +45,15 @@ Map<String, dynamic> _$UserModelToJson(_UserModel instance) =>
       'favoriteIds': instance.favoriteIds,
       'preferredCategories': instance.preferredCategories,
       'budgetRange': instance.budgetRange,
+      'minRating': instance.minRating,
+      'maxDistanceKm': instance.maxDistanceKm,
       'contributionScore': instance.contributionScore,
+      'placesCount': instance.placesCount,
+      'reviewsCount': instance.reviewsCount,
+      'chatsCount': instance.chatsCount,
+      'helpfulCount': instance.helpfulCount,
+      'isSuperUser': instance.isSuperUser,
+      'superTier': instance.superTier,
+      'superBadges': instance.superBadges,
       'isPremium': instance.isPremium,
     };
