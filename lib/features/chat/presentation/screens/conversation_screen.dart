@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
+import 'package:wanderly/features/chat/data/chat_repository.dart';
 import 'package:wanderly/features/chat/domain/chat_message.dart';
+import 'package:wanderly/features/chat/presentation/providers/chat_availability_provider.dart';
 import 'package:wanderly/features/chat/presentation/providers/chat_provider.dart';
+import 'package:wanderly/shared/models/chat_availability.dart';
 
 class ConversationScreen extends ConsumerStatefulWidget {
   const ConversationScreen({
@@ -60,6 +63,16 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     }
   }
 
+  Future<void> _setBlocked({
+    required String chatId,
+    required String userId,
+    required bool blocked,
+  }) async {
+    await ref
+        .read(chatRepositoryProvider)
+        .setUserBlocked(chatId, userId, blocked: blocked);
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -67,6 +80,27 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     final currentUid = FirebaseAuth.instance.currentUser?.uid ?? '';
     final messagesAsync =
         ref.watch(chatMessagesProvider(widget.chatId));
+    final metaAsync = ref.watch(chatMetaProvider(widget.chatId));
+    final meta = metaAsync.valueOrNull;
+    final ownerId = meta?.ownerId;
+    final otherUserId = meta?.participantIds
+      .where((id) => id != currentUid)
+      .firstOrNull;
+    final isOwner = ownerId != null && ownerId == currentUid;
+    final isBlocked =
+      meta?.blockedUserIds.contains(currentUid) == true && !isOwner;
+    final availabilityAsync = ownerId != null && ownerId != currentUid
+      ? ref.watch(chatAvailabilityProvider(ownerId))
+      : null;
+    final availability = availabilityAsync?.valueOrNull;
+    final isAvailable = availability?.isAvailable(DateTime.now()) ?? true;
+    final behavior = availability?.behavior ?? ChatAvailabilityBehavior.allow;
+    final shouldBlockBySchedule = !isAvailable &&
+      (behavior == ChatAvailabilityBehavior.block);
+    final showOffline = !isAvailable &&
+      (behavior == ChatAvailabilityBehavior.offline ||
+        behavior == ChatAvailabilityBehavior.allow);
+    final canSend = !isBlocked && !shouldBlockBySchedule;
 
     // Auto-scroll whenever new messages arrive.
     ref.listen(chatMessagesProvider(widget.chatId), (_, next) {
@@ -90,6 +124,36 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
             ),
           ],
         ),
+        actions: [
+          if (isOwner && otherUserId != null)
+            PopupMenuButton<String>(
+              onSelected: (value) {
+                if (value == 'block') {
+                  _setBlocked(
+                    chatId: widget.chatId,
+                    userId: otherUserId,
+                    blocked: true,
+                  );
+                } else if (value == 'unblock') {
+                  _setBlocked(
+                    chatId: widget.chatId,
+                    userId: otherUserId,
+                    blocked: false,
+                  );
+                }
+              },
+              itemBuilder: (context) {
+                final isBlockedUser =
+                    meta?.blockedUserIds.contains(otherUserId) == true;
+                return [
+                  PopupMenuItem(
+                    value: isBlockedUser ? 'unblock' : 'block',
+                    child: Text(isBlockedUser ? 'Unblock user' : 'Block user'),
+                  ),
+                ];
+              },
+            ),
+        ],
       ),
       body: Column(
         children: [
@@ -134,9 +198,33 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               },
             ),
           ),
+          if (isBlocked)
+            _StatusBanner(
+              message: 'Messaging disabled by the owner.',
+              color: cs.errorContainer,
+              textColor: cs.onErrorContainer,
+            )
+          else if (shouldBlockBySchedule)
+            _StatusBanner(
+              message: 'Owner is unavailable right now.',
+              color: cs.surfaceContainerHigh,
+              textColor: cs.onSurfaceVariant,
+            )
+          else if (showOffline)
+            _StatusBanner(
+              message: 'Owner is currently offline.',
+              color: cs.surfaceContainerHigh,
+              textColor: cs.onSurfaceVariant,
+            ),
           _InputBar(
             controller: _textController,
             isSending: _isSending,
+            enabled: canSend,
+            hintText: isBlocked
+                ? 'Messaging disabled'
+                : shouldBlockBySchedule
+                    ? 'Owner unavailable'
+                    : 'Type a message…',
             onSend: _send,
           ),
         ],
@@ -244,11 +332,15 @@ class _InputBar extends StatelessWidget {
   const _InputBar({
     required this.controller,
     required this.isSending,
+    required this.enabled,
+    required this.hintText,
     required this.onSend,
   });
 
   final TextEditingController controller;
   final bool isSending;
+  final bool enabled;
+  final String hintText;
   final VoidCallback onSend;
 
   @override
@@ -274,9 +366,10 @@ class _InputBar extends StatelessWidget {
                   minLines: 1,
                   maxLines: 4,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    hintText: 'Type a message…',
-                    contentPadding: EdgeInsets.symmetric(
+                  enabled: enabled,
+                  decoration: InputDecoration(
+                    hintText: hintText,
+                    contentPadding: const EdgeInsets.symmetric(
                       horizontal: WanderlySpacing.lg,
                       vertical: WanderlySpacing.md,
                     ),
@@ -289,7 +382,7 @@ class _InputBar extends StatelessWidget {
                 color: cs.primary,
                 shape: const CircleBorder(),
                 child: InkWell(
-                  onTap: isSending ? null : onSend,
+                  onTap: isSending || !enabled ? null : onSend,
                   customBorder: const CircleBorder(),
                   child: Padding(
                     padding: const EdgeInsets.all(WanderlySpacing.md),
@@ -313,6 +406,35 @@ class _InputBar extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _StatusBanner extends StatelessWidget {
+  const _StatusBanner({
+    required this.message,
+    required this.color,
+    required this.textColor,
+  });
+
+  final String message;
+  final Color color;
+  final Color textColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    return Container(
+      width: double.infinity,
+      color: color,
+      padding: const EdgeInsets.symmetric(
+        horizontal: WanderlySpacing.lg,
+        vertical: WanderlySpacing.sm,
+      ),
+      child: Text(
+        message,
+        style: tt.bodySmall?.copyWith(color: textColor),
       ),
     );
   }

@@ -23,6 +23,11 @@ Stream<List<ChatMessage>> chatMessages(
 }
 
 @riverpod
+Stream<ChatMeta> chatMeta(ChatMetaRef ref, String chatId) {
+  return ref.watch(chatRepositoryProvider).watchChatMeta(chatId);
+}
+
+@riverpod
 class SendMessageNotifier extends _$SendMessageNotifier {
   @override
   Future<void> build() async {}

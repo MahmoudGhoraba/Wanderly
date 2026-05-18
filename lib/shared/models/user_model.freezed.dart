@@ -20,6 +20,7 @@ mixin _$UserModel {
   String? get photoUrl;
   List<String> get favoriteIds;
   List<String> get preferredCategories;
+  String get preferredLanguage;
   String get budgetRange;
   double get minRating;
   double get maxDistanceKm;
@@ -58,6 +59,8 @@ mixin _$UserModel {
                 .equals(other.favoriteIds, favoriteIds) &&
             const DeepCollectionEquality()
                 .equals(other.preferredCategories, preferredCategories) &&
+            (identical(other.preferredLanguage, preferredLanguage) ||
+                other.preferredLanguage == preferredLanguage) &&
             (identical(other.budgetRange, budgetRange) ||
                 other.budgetRange == budgetRange) &&
             (identical(other.minRating, minRating) ||
@@ -86,30 +89,32 @@ mixin _$UserModel {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      uid,
-      email,
-      displayName,
-      photoUrl,
-      const DeepCollectionEquality().hash(favoriteIds),
-      const DeepCollectionEquality().hash(preferredCategories),
-      budgetRange,
-      minRating,
-      maxDistanceKm,
-      contributionScore,
-      placesCount,
-      reviewsCount,
-      chatsCount,
-      helpfulCount,
-      isSuperUser,
-      superTier,
-      const DeepCollectionEquality().hash(superBadges),
-      isPremium);
+  int get hashCode => Object.hashAll([
+        runtimeType,
+        uid,
+        email,
+        displayName,
+        photoUrl,
+        const DeepCollectionEquality().hash(favoriteIds),
+        const DeepCollectionEquality().hash(preferredCategories),
+        preferredLanguage,
+        budgetRange,
+        minRating,
+        maxDistanceKm,
+        contributionScore,
+        placesCount,
+        reviewsCount,
+        chatsCount,
+        helpfulCount,
+        isSuperUser,
+        superTier,
+        const DeepCollectionEquality().hash(superBadges),
+        isPremium
+      ]);
 
   @override
   String toString() {
-    return 'UserModel(uid: $uid, email: $email, displayName: $displayName, photoUrl: $photoUrl, favoriteIds: $favoriteIds, preferredCategories: $preferredCategories, budgetRange: $budgetRange, minRating: $minRating, maxDistanceKm: $maxDistanceKm, contributionScore: $contributionScore, placesCount: $placesCount, reviewsCount: $reviewsCount, chatsCount: $chatsCount, helpfulCount: $helpfulCount, isSuperUser: $isSuperUser, superTier: $superTier, superBadges: $superBadges, isPremium: $isPremium)';
+    return 'UserModel(uid: $uid, email: $email, displayName: $displayName, photoUrl: $photoUrl, favoriteIds: $favoriteIds, preferredCategories: $preferredCategories, preferredLanguage: $preferredLanguage, budgetRange: $budgetRange, minRating: $minRating, maxDistanceKm: $maxDistanceKm, contributionScore: $contributionScore, placesCount: $placesCount, reviewsCount: $reviewsCount, chatsCount: $chatsCount, helpfulCount: $helpfulCount, isSuperUser: $isSuperUser, superTier: $superTier, superBadges: $superBadges, isPremium: $isPremium)';
   }
 }
 
@@ -125,6 +130,7 @@ abstract mixin class $UserModelCopyWith<$Res> {
       String? photoUrl,
       List<String> favoriteIds,
       List<String> preferredCategories,
+      String preferredLanguage,
       String budgetRange,
       double minRating,
       double maxDistanceKm,
@@ -157,6 +163,7 @@ class _$UserModelCopyWithImpl<$Res> implements $UserModelCopyWith<$Res> {
     Object? photoUrl = freezed,
     Object? favoriteIds = null,
     Object? preferredCategories = null,
+    Object? preferredLanguage = null,
     Object? budgetRange = null,
     Object? minRating = null,
     Object? maxDistanceKm = null,
@@ -195,6 +202,10 @@ class _$UserModelCopyWithImpl<$Res> implements $UserModelCopyWith<$Res> {
           ? _self.preferredCategories
           : preferredCategories // ignore: cast_nullable_to_non_nullable
               as List<String>,
+      preferredLanguage: null == preferredLanguage
+          ? _self.preferredLanguage
+          : preferredLanguage // ignore: cast_nullable_to_non_nullable
+              as String,
       budgetRange: null == budgetRange
           ? _self.budgetRange
           : budgetRange // ignore: cast_nullable_to_non_nullable
@@ -345,6 +356,7 @@ extension UserModelPatterns on UserModel {
             String? photoUrl,
             List<String> favoriteIds,
             List<String> preferredCategories,
+            String preferredLanguage,
             String budgetRange,
             double minRating,
             double maxDistanceKm,
@@ -370,6 +382,7 @@ extension UserModelPatterns on UserModel {
             _that.photoUrl,
             _that.favoriteIds,
             _that.preferredCategories,
+            _that.preferredLanguage,
             _that.budgetRange,
             _that.minRating,
             _that.maxDistanceKm,
@@ -409,6 +422,7 @@ extension UserModelPatterns on UserModel {
             String? photoUrl,
             List<String> favoriteIds,
             List<String> preferredCategories,
+            String preferredLanguage,
             String budgetRange,
             double minRating,
             double maxDistanceKm,
@@ -433,6 +447,7 @@ extension UserModelPatterns on UserModel {
             _that.photoUrl,
             _that.favoriteIds,
             _that.preferredCategories,
+            _that.preferredLanguage,
             _that.budgetRange,
             _that.minRating,
             _that.maxDistanceKm,
@@ -469,6 +484,7 @@ extension UserModelPatterns on UserModel {
             String? photoUrl,
             List<String> favoriteIds,
             List<String> preferredCategories,
+            String preferredLanguage,
             String budgetRange,
             double minRating,
             double maxDistanceKm,
@@ -493,6 +509,7 @@ extension UserModelPatterns on UserModel {
             _that.photoUrl,
             _that.favoriteIds,
             _that.preferredCategories,
+            _that.preferredLanguage,
             _that.budgetRange,
             _that.minRating,
             _that.maxDistanceKm,
@@ -521,6 +538,7 @@ class _UserModel implements UserModel {
       this.photoUrl,
       final List<String> favoriteIds = const [],
       final List<String> preferredCategories = const [],
+      this.preferredLanguage = '',
       this.budgetRange = '',
       this.minRating = 0,
       this.maxDistanceKm = 5,
@@ -566,6 +584,9 @@ class _UserModel implements UserModel {
     return EqualUnmodifiableListView(_preferredCategories);
   }
 
+  @override
+  @JsonKey()
+  final String preferredLanguage;
   @override
   @JsonKey()
   final String budgetRange;
@@ -639,6 +660,8 @@ class _UserModel implements UserModel {
                 .equals(other._favoriteIds, _favoriteIds) &&
             const DeepCollectionEquality()
                 .equals(other._preferredCategories, _preferredCategories) &&
+            (identical(other.preferredLanguage, preferredLanguage) ||
+                other.preferredLanguage == preferredLanguage) &&
             (identical(other.budgetRange, budgetRange) ||
                 other.budgetRange == budgetRange) &&
             (identical(other.minRating, minRating) ||
@@ -667,30 +690,32 @@ class _UserModel implements UserModel {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      uid,
-      email,
-      displayName,
-      photoUrl,
-      const DeepCollectionEquality().hash(_favoriteIds),
-      const DeepCollectionEquality().hash(_preferredCategories),
-      budgetRange,
-      minRating,
-      maxDistanceKm,
-      contributionScore,
-      placesCount,
-      reviewsCount,
-      chatsCount,
-      helpfulCount,
-      isSuperUser,
-      superTier,
-      const DeepCollectionEquality().hash(_superBadges),
-      isPremium);
+  int get hashCode => Object.hashAll([
+        runtimeType,
+        uid,
+        email,
+        displayName,
+        photoUrl,
+        const DeepCollectionEquality().hash(_favoriteIds),
+        const DeepCollectionEquality().hash(_preferredCategories),
+        preferredLanguage,
+        budgetRange,
+        minRating,
+        maxDistanceKm,
+        contributionScore,
+        placesCount,
+        reviewsCount,
+        chatsCount,
+        helpfulCount,
+        isSuperUser,
+        superTier,
+        const DeepCollectionEquality().hash(_superBadges),
+        isPremium
+      ]);
 
   @override
   String toString() {
-    return 'UserModel(uid: $uid, email: $email, displayName: $displayName, photoUrl: $photoUrl, favoriteIds: $favoriteIds, preferredCategories: $preferredCategories, budgetRange: $budgetRange, minRating: $minRating, maxDistanceKm: $maxDistanceKm, contributionScore: $contributionScore, placesCount: $placesCount, reviewsCount: $reviewsCount, chatsCount: $chatsCount, helpfulCount: $helpfulCount, isSuperUser: $isSuperUser, superTier: $superTier, superBadges: $superBadges, isPremium: $isPremium)';
+    return 'UserModel(uid: $uid, email: $email, displayName: $displayName, photoUrl: $photoUrl, favoriteIds: $favoriteIds, preferredCategories: $preferredCategories, preferredLanguage: $preferredLanguage, budgetRange: $budgetRange, minRating: $minRating, maxDistanceKm: $maxDistanceKm, contributionScore: $contributionScore, placesCount: $placesCount, reviewsCount: $reviewsCount, chatsCount: $chatsCount, helpfulCount: $helpfulCount, isSuperUser: $isSuperUser, superTier: $superTier, superBadges: $superBadges, isPremium: $isPremium)';
   }
 }
 
@@ -709,6 +734,7 @@ abstract mixin class _$UserModelCopyWith<$Res>
       String? photoUrl,
       List<String> favoriteIds,
       List<String> preferredCategories,
+      String preferredLanguage,
       String budgetRange,
       double minRating,
       double maxDistanceKm,
@@ -741,6 +767,7 @@ class __$UserModelCopyWithImpl<$Res> implements _$UserModelCopyWith<$Res> {
     Object? photoUrl = freezed,
     Object? favoriteIds = null,
     Object? preferredCategories = null,
+    Object? preferredLanguage = null,
     Object? budgetRange = null,
     Object? minRating = null,
     Object? maxDistanceKm = null,
@@ -779,6 +806,10 @@ class __$UserModelCopyWithImpl<$Res> implements _$UserModelCopyWith<$Res> {
           ? _self._preferredCategories
           : preferredCategories // ignore: cast_nullable_to_non_nullable
               as List<String>,
+      preferredLanguage: null == preferredLanguage
+          ? _self.preferredLanguage
+          : preferredLanguage // ignore: cast_nullable_to_non_nullable
+              as String,
       budgetRange: null == budgetRange
           ? _self.budgetRange
           : budgetRange // ignore: cast_nullable_to_non_nullable

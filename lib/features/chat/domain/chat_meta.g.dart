@@ -16,6 +16,11 @@ _ChatMeta _$ChatMetaFromJson(Map<String, dynamic> json) => _ChatMeta(
       placeId: json['placeId'] as String?,
       placeName: json['placeName'] as String?,
       lastSenderId: json['lastSenderId'] as String?,
+      ownerId: json['ownerId'] as String?,
+      blockedUserIds: (json['blockedUserIds'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$ChatMetaToJson(_ChatMeta instance) => <String, dynamic>{
@@ -26,4 +31,6 @@ Map<String, dynamic> _$ChatMetaToJson(_ChatMeta instance) => <String, dynamic>{
       'placeId': instance.placeId,
       'placeName': instance.placeName,
       'lastSenderId': instance.lastSenderId,
+      'ownerId': instance.ownerId,
+      'blockedUserIds': instance.blockedUserIds,
     };

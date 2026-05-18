@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
 import 'package:wanderly/features/auth/presentation/providers/auth_provider.dart';
+import 'package:wanderly/features/chat/presentation/providers/chat_availability_provider.dart';
 import 'package:wanderly/features/maps/data/place_repository.dart';
 import 'package:wanderly/features/maps/presentation/screens/add_place_screen.dart';
 import 'package:wanderly/features/profile/presentation/providers/user_provider.dart';
+import 'package:wanderly/shared/models/chat_availability.dart';
 import 'package:wanderly/shared/models/place_model.dart';
 import 'package:wanderly/shared/models/user_model.dart';
 import 'package:wanderly/shared/widgets/wanderly_button.dart';
@@ -65,6 +67,8 @@ class ProfileScreen extends ConsumerWidget {
                   label: 'Budget Range',
                   value: user.budgetRange.isEmpty ? 'Not set' : user.budgetRange,
                 ),
+                const SizedBox(height: WanderlySpacing.md),
+                _ChatAvailabilityCard(userId: user.uid),
                 const SizedBox(height: WanderlySpacing.lg),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: WanderlySpacing.lg),
@@ -265,6 +269,313 @@ class _ProfileInfoCard extends StatelessWidget {
                   Text(value!, style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w500))
                 else if (content != null)
                   content!,
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChatAvailabilityCard extends ConsumerWidget {
+  const _ChatAvailabilityCard({required this.userId});
+
+  final String userId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final scheduleAsync = ref.watch(chatAvailabilityProvider(userId));
+    final schedule = scheduleAsync.valueOrNull;
+    final status = schedule?.enabled == true ? 'Scheduled' : 'Always available';
+
+    return Container(
+      margin: const EdgeInsets.symmetric(
+        horizontal: WanderlySpacing.lg,
+        vertical: WanderlySpacing.xs,
+      ),
+      padding: const EdgeInsets.all(WanderlySpacing.lg),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerLowest,
+        borderRadius: WanderlyRadius.medium,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: cs.primaryContainer.withAlpha(40),
+              borderRadius: WanderlyRadius.small,
+            ),
+            child: Icon(Icons.schedule_rounded, color: cs.primary, size: 20),
+          ),
+          const SizedBox(width: WanderlySpacing.lg),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Chat Availability', style: tt.labelLarge),
+                const SizedBox(height: 4),
+                Text(
+                  status,
+                  style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                ),
+                const SizedBox(height: WanderlySpacing.sm),
+                WanderlyButton(
+                  label: 'Edit Schedule',
+                  variant: WanderlyButtonVariant.secondary,
+                  onPressed: () => _openAvailabilitySheet(
+                    context,
+                    schedule ?? ChatAvailabilitySchedule.defaults(),
+                    userId,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openAvailabilitySheet(
+    BuildContext context,
+    ChatAvailabilitySchedule schedule,
+    String userId,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(WanderlyRadius.xl),
+        ),
+      ),
+      builder: (_) => _ChatAvailabilitySheet(
+        userId: userId,
+        schedule: schedule,
+      ),
+    );
+  }
+}
+
+class _ChatAvailabilitySheet extends ConsumerStatefulWidget {
+  const _ChatAvailabilitySheet({
+    required this.userId,
+    required this.schedule,
+  });
+
+  final String userId;
+  final ChatAvailabilitySchedule schedule;
+
+  @override
+  ConsumerState<_ChatAvailabilitySheet> createState() =>
+      _ChatAvailabilitySheetState();
+}
+
+class _ChatAvailabilitySheetState
+    extends ConsumerState<_ChatAvailabilitySheet> {
+  late bool _enabled;
+  late ChatAvailabilityBehavior _behavior;
+  late List<ChatAvailabilityWindow> _windows;
+  bool _isSaving = false;
+
+  static const _dayLabels = [
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+    'Sun',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _enabled = widget.schedule.enabled;
+    _behavior = widget.schedule.behavior;
+    _windows = widget.schedule.windows.isNotEmpty
+        ? List<ChatAvailabilityWindow>.from(widget.schedule.windows)
+        : ChatAvailabilitySchedule.defaults().windows;
+  }
+
+  Future<void> _save() async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      final updated = ChatAvailabilitySchedule(
+        enabled: _enabled,
+        behavior: _behavior,
+        timeZoneOffsetMinutes: DateTime.now().timeZoneOffset.inMinutes,
+        windows: _windows,
+      );
+      await ref
+          .read(chatAvailabilityRepositoryProvider)
+          .saveSchedule(widget.userId, updated);
+      if (mounted) Navigator.of(context).pop();
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  Future<void> _pickTime(int index, bool isStart) async {
+    final window = _windows[index];
+    final minutes = isStart ? window.startMinutes : window.endMinutes;
+    final initial = TimeOfDay(
+      hour: minutes ~/ 60,
+      minute: minutes % 60,
+    );
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initial,
+    );
+    if (picked == null) return;
+    final newMinutes = picked.hour * 60 + picked.minute;
+    setState(() {
+      _windows[index] = window.copyWith(
+        startMinutes: isStart ? newMinutes : window.startMinutes,
+        endMinutes: isStart ? window.endMinutes : newMinutes,
+      );
+    });
+  }
+
+  String _formatMinutes(int minutes) {
+    final hour = minutes ~/ 60;
+    final minute = minutes % 60;
+    final time = TimeOfDay(hour: hour, minute: minute);
+    return time.format(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(
+          WanderlySpacing.lg,
+          WanderlySpacing.lg,
+          WanderlySpacing.lg,
+          WanderlySpacing.xl,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Chat Availability', style: tt.titleLarge),
+            const SizedBox(height: WanderlySpacing.sm),
+            Text(
+              'Control when others can message you.',
+              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+            ),
+            const SizedBox(height: WanderlySpacing.lg),
+            SwitchListTile.adaptive(
+              value: _enabled,
+              onChanged: (value) => setState(() => _enabled = value),
+              title: const Text('Use schedule'),
+              contentPadding: EdgeInsets.zero,
+            ),
+            const SizedBox(height: WanderlySpacing.sm),
+            DropdownButtonFormField<ChatAvailabilityBehavior>(
+              value: _behavior,
+              decoration: const InputDecoration(
+                labelText: 'Outside schedule',
+              ),
+              items: [
+                for (final behavior in ChatAvailabilityBehavior.values)
+                  DropdownMenuItem(
+                    value: behavior,
+                    child: Text(behavior.label),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value != null) setState(() => _behavior = value);
+              },
+            ),
+            const SizedBox(height: WanderlySpacing.lg),
+            Text('Weekly schedule', style: tt.titleSmall),
+            const SizedBox(height: WanderlySpacing.sm),
+            for (int i = 0; i < _windows.length; i++)
+              _DayWindowRow(
+                label: _dayLabels[i],
+                window: _windows[i],
+                onToggle: (value) => setState(() {
+                  _windows[i] = _windows[i].copyWith(enabled: value);
+                }),
+                onPickStart: () => _pickTime(i, true),
+                onPickEnd: () => _pickTime(i, false),
+                formatMinutes: _formatMinutes,
+              ),
+            const SizedBox(height: WanderlySpacing.lg),
+            WanderlyButton(
+              label: 'Save',
+              width: double.infinity,
+              isLoading: _isSaving,
+              onPressed: _save,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DayWindowRow extends StatelessWidget {
+  const _DayWindowRow({
+    required this.label,
+    required this.window,
+    required this.onToggle,
+    required this.onPickStart,
+    required this.onPickEnd,
+    required this.formatMinutes,
+  });
+
+  final String label;
+  final ChatAvailabilityWindow window;
+  final ValueChanged<bool> onToggle;
+  final VoidCallback onPickStart;
+  final VoidCallback onPickEnd;
+  final String Function(int) formatMinutes;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: WanderlySpacing.sm),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 42,
+            child: Text(label, style: tt.labelMedium),
+          ),
+          Switch(
+            value: window.enabled,
+            onChanged: onToggle,
+          ),
+          const SizedBox(width: WanderlySpacing.sm),
+          Expanded(
+            child: Row(
+              children: [
+                TextButton(
+                  onPressed: window.enabled ? onPickStart : null,
+                  child: Text(formatMinutes(window.startMinutes)),
+                ),
+                Text(
+                  ' - ',
+                  style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                ),
+                TextButton(
+                  onPressed: window.enabled ? onPickEnd : null,
+                  child: Text(formatMinutes(window.endMinutes)),
+                ),
               ],
             ),
           ),

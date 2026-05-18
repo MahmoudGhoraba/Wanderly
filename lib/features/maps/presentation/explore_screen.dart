@@ -26,7 +26,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   LatLng? _cameraTarget;
   double _cameraZoom = _defaultCamera.zoom;
   Timer? _loadAreaTimer;
-  bool _showLoadArea = false;
 
   static const double _loadAreaMinZoom = 14.5;
 
@@ -88,7 +87,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       final center = ref.read(nearbyCenterProvider);
       if (center == null) return;
       if (_cameraZoom < _loadAreaMinZoom) {
-        if (_showLoadArea) setState(() => _showLoadArea = false);
         return;
       }
       final distance = Geolocator.distanceBetween(
@@ -98,7 +96,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         target.longitude,
       );
       if (distance > 400) {
-        setState(() => _showLoadArea = true);
+        _loadAreaAt(target);
       }
     });
   }
@@ -108,7 +106,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   Future<void> _loadAreaAt(LatLng target, {bool zoomTo = false}) async {
     setState(() {
       _userLocation = target;
-      _showLoadArea = false;
     });
     ref.read(nearbyCenterProvider.notifier).state = target;
     if (zoomTo && _mapController != null) {
@@ -283,25 +280,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               label: const Text('Near Me'),
             ),
           ),
-
-          if (_showLoadArea)
-            Positioned(
-              bottom: WanderlySpacing.xxxl + WanderlySpacing.lg,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: FilledButton.icon(
-                  onPressed: () {
-                    final target = _cameraTarget ?? _userLocation;
-                    if (target != null) {
-                      _loadAreaAt(target);
-                    }
-                  },
-                  icon: const Icon(Icons.refresh_rounded, size: 18),
-                  label: const Text('Load this area'),
-                ),
-              ),
-            ),
 
           // ── Add place FAB ─────────────────────────────────────────────
           Positioned(

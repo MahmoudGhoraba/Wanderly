@@ -19,6 +19,7 @@ _UserModel _$UserModelFromJson(Map<String, dynamic> json) => _UserModel(
               ?.map((e) => e as String)
               .toList() ??
           const [],
+      preferredLanguage: json['preferredLanguage'] as String? ?? '',
       budgetRange: json['budgetRange'] as String? ?? '',
       minRating: (json['minRating'] as num?)?.toDouble() ?? 0,
       maxDistanceKm: (json['maxDistanceKm'] as num?)?.toDouble() ?? 5,
@@ -44,6 +45,7 @@ Map<String, dynamic> _$UserModelToJson(_UserModel instance) =>
       'photoUrl': instance.photoUrl,
       'favoriteIds': instance.favoriteIds,
       'preferredCategories': instance.preferredCategories,
+      'preferredLanguage': instance.preferredLanguage,
       'budgetRange': instance.budgetRange,
       'minRating': instance.minRating,
       'maxDistanceKm': instance.maxDistanceKm,

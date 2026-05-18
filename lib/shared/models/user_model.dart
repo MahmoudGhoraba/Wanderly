@@ -12,6 +12,7 @@ sealed class UserModel with _$UserModel {
     String? photoUrl,
     @Default([]) List<String> favoriteIds,
     @Default([]) List<String> preferredCategories,
+    @Default('') String preferredLanguage,
     @Default('') String budgetRange,
     @Default(0) double minRating,
     @Default(5) double maxDistanceKm,

@@ -56,6 +56,15 @@ class NotificationService {
       ),
     );
 
+    await androidPlugin?.createNotificationChannel(
+      const AndroidNotificationChannel(
+        'place_reminders',
+        'Place Reminders',
+        description: 'Reminders triggered by location rules.',
+        importance: Importance.high,
+      ),
+    );
+
     debugPrint('[Notifications] ✓ Initialized');
   }
 
@@ -123,6 +132,39 @@ class NotificationService {
         ),
       ),
       payload: 'chat:$chatId',
+    );
+  }
+
+  Future<void> showPlaceReminder({
+    required String placeId,
+    required String placeName,
+    required String eventLabel,
+    String? message,
+  }) async {
+    final title = message != null && message.isNotEmpty
+        ? message
+        : 'Reminder';
+    final body = '$placeName • $eventLabel';
+    await _plugin.show(
+      placeId.hashCode & 0x7FFFFFFF,
+      title,
+      body,
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'place_reminders',
+          'Place Reminders',
+          channelDescription: 'Reminders triggered by location rules.',
+          importance: Importance.high,
+          priority: Priority.high,
+          icon: '@mipmap/ic_launcher',
+        ),
+        iOS: DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: false,
+          presentSound: true,
+        ),
+      ),
+      payload: 'reminder:$placeId',
     );
   }
 

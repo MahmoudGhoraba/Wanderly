@@ -853,6 +853,7 @@ class _ResultTileState extends ConsumerState<_ResultTile> {
           await ref.read(chatRepositoryProvider).getOrCreateChat(
                 currentUid: currentUser.uid,
                 otherUid: creatorUid,
+                ownerUid: creatorUid,
                 placeId: widget.place.id,
                 placeName: widget.place.name,
               );

@@ -26,6 +26,7 @@ mixin _$PlaceModel {
   String? get creatorUid;
   String get budgetRange;
   List<String> get tips;
+  Map<String, dynamic>? get chatAvailability;
 
   /// Create a copy of PlaceModel
   /// with the given fields replaced by the non-null parameter values.
@@ -58,7 +59,9 @@ mixin _$PlaceModel {
                 other.creatorUid == creatorUid) &&
             (identical(other.budgetRange, budgetRange) ||
                 other.budgetRange == budgetRange) &&
-            const DeepCollectionEquality().equals(other.tips, tips));
+            const DeepCollectionEquality().equals(other.tips, tips) &&
+            const DeepCollectionEquality()
+                .equals(other.chatAvailability, chatAvailability));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -76,11 +79,12 @@ mixin _$PlaceModel {
       imageUrl,
       creatorUid,
       budgetRange,
-      const DeepCollectionEquality().hash(tips));
+      const DeepCollectionEquality().hash(tips),
+      const DeepCollectionEquality().hash(chatAvailability));
 
   @override
   String toString() {
-    return 'PlaceModel(id: $id, name: $name, description: $description, lat: $lat, lng: $lng, geohash: $geohash, category: $category, rating: $rating, imageUrl: $imageUrl, creatorUid: $creatorUid, budgetRange: $budgetRange, tips: $tips)';
+    return 'PlaceModel(id: $id, name: $name, description: $description, lat: $lat, lng: $lng, geohash: $geohash, category: $category, rating: $rating, imageUrl: $imageUrl, creatorUid: $creatorUid, budgetRange: $budgetRange, tips: $tips, chatAvailability: $chatAvailability)';
   }
 }
 
@@ -102,7 +106,8 @@ abstract mixin class $PlaceModelCopyWith<$Res> {
       String? imageUrl,
       String? creatorUid,
       String budgetRange,
-      List<String> tips});
+      List<String> tips,
+      Map<String, dynamic>? chatAvailability});
 }
 
 /// @nodoc
@@ -129,6 +134,7 @@ class _$PlaceModelCopyWithImpl<$Res> implements $PlaceModelCopyWith<$Res> {
     Object? creatorUid = freezed,
     Object? budgetRange = null,
     Object? tips = null,
+    Object? chatAvailability = freezed,
   }) {
     return _then(_self.copyWith(
       id: null == id
@@ -179,6 +185,10 @@ class _$PlaceModelCopyWithImpl<$Res> implements $PlaceModelCopyWith<$Res> {
           ? _self.tips
           : tips // ignore: cast_nullable_to_non_nullable
               as List<String>,
+      chatAvailability: freezed == chatAvailability
+          ? _self.chatAvailability
+          : chatAvailability // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
     ));
   }
 }
@@ -286,7 +296,8 @@ extension PlaceModelPatterns on PlaceModel {
             String? imageUrl,
             String? creatorUid,
             String budgetRange,
-            List<String> tips)?
+            List<String> tips,
+            Map<String, dynamic>? chatAvailability)?
         $default, {
     required TResult orElse(),
   }) {
@@ -305,7 +316,8 @@ extension PlaceModelPatterns on PlaceModel {
             _that.imageUrl,
             _that.creatorUid,
             _that.budgetRange,
-            _that.tips);
+            _that.tips,
+            _that.chatAvailability);
       case _:
         return orElse();
     }
@@ -338,7 +350,8 @@ extension PlaceModelPatterns on PlaceModel {
             String? imageUrl,
             String? creatorUid,
             String budgetRange,
-            List<String> tips)
+            List<String> tips,
+            Map<String, dynamic>? chatAvailability)
         $default,
   ) {
     final _that = this;
@@ -356,7 +369,8 @@ extension PlaceModelPatterns on PlaceModel {
             _that.imageUrl,
             _that.creatorUid,
             _that.budgetRange,
-            _that.tips);
+            _that.tips,
+            _that.chatAvailability);
     }
   }
 
@@ -386,7 +400,8 @@ extension PlaceModelPatterns on PlaceModel {
             String? imageUrl,
             String? creatorUid,
             String budgetRange,
-            List<String> tips)?
+            List<String> tips,
+            Map<String, dynamic>? chatAvailability)?
         $default,
   ) {
     final _that = this;
@@ -404,7 +419,8 @@ extension PlaceModelPatterns on PlaceModel {
             _that.imageUrl,
             _that.creatorUid,
             _that.budgetRange,
-            _that.tips);
+            _that.tips,
+            _that.chatAvailability);
       case _:
         return null;
     }
@@ -426,8 +442,10 @@ class _PlaceModel extends PlaceModel {
       this.imageUrl,
       this.creatorUid,
       this.budgetRange = '',
-      final List<String> tips = const []})
+      final List<String> tips = const [],
+      final Map<String, dynamic>? chatAvailability})
       : _tips = tips,
+        _chatAvailability = chatAvailability,
         super._();
   factory _PlaceModel.fromJson(Map<String, dynamic> json) =>
       _$PlaceModelFromJson(json);
@@ -466,6 +484,16 @@ class _PlaceModel extends PlaceModel {
     return EqualUnmodifiableListView(_tips);
   }
 
+  final Map<String, dynamic>? _chatAvailability;
+  @override
+  Map<String, dynamic>? get chatAvailability {
+    final value = _chatAvailability;
+    if (value == null) return null;
+    if (_chatAvailability is EqualUnmodifiableMapView) return _chatAvailability;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(value);
+  }
+
   /// Create a copy of PlaceModel
   /// with the given fields replaced by the non-null parameter values.
   @override
@@ -502,7 +530,9 @@ class _PlaceModel extends PlaceModel {
                 other.creatorUid == creatorUid) &&
             (identical(other.budgetRange, budgetRange) ||
                 other.budgetRange == budgetRange) &&
-            const DeepCollectionEquality().equals(other._tips, _tips));
+            const DeepCollectionEquality().equals(other._tips, _tips) &&
+            const DeepCollectionEquality()
+                .equals(other._chatAvailability, _chatAvailability));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -520,11 +550,12 @@ class _PlaceModel extends PlaceModel {
       imageUrl,
       creatorUid,
       budgetRange,
-      const DeepCollectionEquality().hash(_tips));
+      const DeepCollectionEquality().hash(_tips),
+      const DeepCollectionEquality().hash(_chatAvailability));
 
   @override
   String toString() {
-    return 'PlaceModel(id: $id, name: $name, description: $description, lat: $lat, lng: $lng, geohash: $geohash, category: $category, rating: $rating, imageUrl: $imageUrl, creatorUid: $creatorUid, budgetRange: $budgetRange, tips: $tips)';
+    return 'PlaceModel(id: $id, name: $name, description: $description, lat: $lat, lng: $lng, geohash: $geohash, category: $category, rating: $rating, imageUrl: $imageUrl, creatorUid: $creatorUid, budgetRange: $budgetRange, tips: $tips, chatAvailability: $chatAvailability)';
   }
 }
 
@@ -548,7 +579,8 @@ abstract mixin class _$PlaceModelCopyWith<$Res>
       String? imageUrl,
       String? creatorUid,
       String budgetRange,
-      List<String> tips});
+      List<String> tips,
+      Map<String, dynamic>? chatAvailability});
 }
 
 /// @nodoc
@@ -575,6 +607,7 @@ class __$PlaceModelCopyWithImpl<$Res> implements _$PlaceModelCopyWith<$Res> {
     Object? creatorUid = freezed,
     Object? budgetRange = null,
     Object? tips = null,
+    Object? chatAvailability = freezed,
   }) {
     return _then(_PlaceModel(
       id: null == id
@@ -625,6 +658,10 @@ class __$PlaceModelCopyWithImpl<$Res> implements _$PlaceModelCopyWith<$Res> {
           ? _self._tips
           : tips // ignore: cast_nullable_to_non_nullable
               as List<String>,
+      chatAvailability: freezed == chatAvailability
+          ? _self._chatAvailability
+          : chatAvailability // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
     ));
   }
 }

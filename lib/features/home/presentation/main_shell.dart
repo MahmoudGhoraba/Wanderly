@@ -16,10 +16,13 @@ import 'package:wanderly/features/maps/data/place_repository.dart';
 import 'package:wanderly/features/maps/presentation/explore_screen.dart';
 import 'package:wanderly/features/maps/presentation/providers/map_interaction_provider.dart';
 import 'package:wanderly/features/notifications/data/proximity_service.dart';
+import 'package:wanderly/features/notifications/data/place_reminder_service.dart';
+import 'package:wanderly/features/notifications/presentation/providers/place_reminder_provider.dart';
 import 'package:wanderly/features/profile/presentation/screens/leaderboard_screen.dart';
 import 'package:wanderly/features/profile/presentation/screens/profile_screen.dart';
 import 'package:wanderly/core/utils/geohash_utils.dart';
 import 'package:wanderly/shared/models/place_model.dart';
+import 'package:wanderly/shared/models/place_reminder.dart';
 
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
@@ -86,6 +89,7 @@ class _MainShellState extends ConsumerState<MainShell> {
 
     final places = ref.read(rawPlacesProvider).valueOrNull ?? [];
     ref.read(proximityServiceProvider).start(places);
+    ref.read(placeReminderServiceProvider).start();
 
     _tapSub = ref
         .read(notificationServiceProvider)
@@ -94,6 +98,9 @@ class _MainShellState extends ConsumerState<MainShell> {
   }
 
   void _onNotificationTap(String placeId) {
+    if (placeId.startsWith('reminder:')) {
+      placeId = placeId.substring('reminder:'.length);
+    }
     final places = ref.read(rawPlacesProvider).valueOrNull ?? [];
     final place = places.where((p) => p.id == placeId).firstOrNull;
     if (place == null) return;
@@ -159,6 +166,14 @@ class _MainShellState extends ConsumerState<MainShell> {
               .read(placeRepositoryProvider)
               .updatePlaceGeohash(placeId: place.id, geohash: hash);
         }
+      }
+    });
+
+    ref.listen<AsyncValue<List<PlaceReminder>>>(userRemindersProvider,
+        (_, next) {
+      final reminders = next.valueOrNull;
+      if (reminders != null) {
+        ref.read(placeReminderServiceProvider).updateReminders(reminders);
       }
     });
 

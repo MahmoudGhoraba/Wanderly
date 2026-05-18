@@ -32,6 +32,7 @@ class UserRepository {
     String? displayName,
     String? photoUrl,
     List<String>? preferredCategories,
+    String? preferredLanguage,
     String? budgetRange,
     double? minRating,
     double? maxDistanceKm,
@@ -41,6 +42,9 @@ class UserRepository {
     if (photoUrl != null) updates['photoUrl'] = photoUrl;
     if (preferredCategories != null) {
       updates['preferredCategories'] = preferredCategories;
+    }
+    if (preferredLanguage != null) {
+      updates['preferredLanguage'] = preferredLanguage;
     }
     if (budgetRange != null) updates['budgetRange'] = budgetRange;
     if (minRating != null) updates['minRating'] = minRating;

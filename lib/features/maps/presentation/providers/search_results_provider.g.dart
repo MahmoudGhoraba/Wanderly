@@ -6,7 +6,7 @@ part of 'search_results_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$searchResultsHash() => r'77af0ef254137774f12e97658c2d69e94c6e4723';
+String _$searchResultsHash() => r'c6a708824e2983571a9c0fef72154710cc1c1641';
 
 /// See also [searchResults].
 @ProviderFor(searchResults)
