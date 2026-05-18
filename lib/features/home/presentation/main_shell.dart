@@ -164,20 +164,25 @@ class _MainShellState extends ConsumerState<MainShell> {
     });
 
     return Scaffold(
-      body: Column(
+      body: Stack(
         children: [
-          _OfflineBanner(visible: isOffline),
-          Expanded(
-            child: IndexedStack(
-              index: currentIndex,
-              children: const [
-                ExploreScreen(),
-                LeaderboardScreen(),
-                ChatListScreen(),
-                ProfileScreen(),
-              ],
-            ),
+          Column(
+            children: [
+              _OfflineBanner(visible: isOffline),
+              Expanded(
+                child: IndexedStack(
+                  index: currentIndex,
+                  children: const [
+                    ExploreScreen(),
+                    LeaderboardScreen(),
+                    ChatListScreen(),
+                    ProfileScreen(),
+                  ],
+                ),
+              ),
+            ],
           ),
+          _ChatbotBall(onTap: () => _openChatbot(context)),
         ],
       ),
       bottomNavigationBar: Container(
@@ -206,8 +211,6 @@ class _MainShellState extends ConsumerState<MainShell> {
           ),
         ),
       ),
-      floatingActionButton: _ChatbotBall(onTap: () => _openChatbot(context)),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
     );
   }
 
@@ -327,42 +330,63 @@ class _OfflineBanner extends StatelessWidget {
 
 // ─── Floating chatbot ball ────────────────────────────────────────────────────
 
-class _ChatbotBall extends StatelessWidget {
+class _ChatbotBall extends StatefulWidget {
   const _ChatbotBall({required this.onTap});
 
   final VoidCallback onTap;
 
   @override
+  State<_ChatbotBall> createState() => _ChatbotBallState();
+}
+
+class _ChatbotBallState extends State<_ChatbotBall> {
+  double _offsetX = 16;
+  double _offsetY = 100;
+  final double _ballSize = 60;
+
+  void _updatePosition(DragUpdateDetails details) {
+    setState(() {
+      _offsetX = (_offsetX + details.delta.dx).clamp(0, MediaQuery.of(context).size.width - _ballSize);
+      _offsetY = (_offsetY + details.delta.dy).clamp(0, MediaQuery.of(context).size.height - _ballSize - 76);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 60,
-        height: 60,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              WanderlyColors.primaryContainer,
-              WanderlyColors.primary,
+    return Positioned(
+      left: _offsetX,
+      top: _offsetY,
+      child: GestureDetector(
+        onTap: widget.onTap,
+        onPanUpdate: _updatePosition,
+        child: Container(
+          width: _ballSize,
+          height: _ballSize,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                WanderlyColors.primaryContainer,
+                WanderlyColors.primary,
+              ],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: cs.primary.withAlpha(80),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
             ],
           ),
-          boxShadow: [
-            BoxShadow(
-              color: cs.primary.withAlpha(80),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: const Icon(
-          Icons.auto_awesome_rounded,
-          color: WanderlyColors.onPrimary,
-          size: 26,
+          child: const Icon(
+            Icons.auto_awesome_rounded,
+            color: WanderlyColors.onPrimary,
+            size: 26,
+          ),
         ),
       ),
     );
