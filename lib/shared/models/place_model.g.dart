@@ -12,10 +12,15 @@ _PlaceModel _$PlaceModelFromJson(Map<String, dynamic> json) => _PlaceModel(
       description: json['description'] as String,
       lat: (json['lat'] as num).toDouble(),
       lng: (json['lng'] as num).toDouble(),
+      geohash: json['geohash'] as String? ?? '',
       category: json['category'] as String,
       rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
       imageUrl: json['imageUrl'] as String?,
       creatorUid: json['creatorUid'] as String?,
+      budgetRange: json['budgetRange'] as String? ?? '',
+      tips:
+          (json['tips'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+              const [],
     );
 
 Map<String, dynamic> _$PlaceModelToJson(_PlaceModel instance) =>
@@ -25,8 +30,11 @@ Map<String, dynamic> _$PlaceModelToJson(_PlaceModel instance) =>
       'description': instance.description,
       'lat': instance.lat,
       'lng': instance.lng,
+      'geohash': instance.geohash,
       'category': instance.category,
       'rating': instance.rating,
       'imageUrl': instance.imageUrl,
       'creatorUid': instance.creatorUid,
+      'budgetRange': instance.budgetRange,
+      'tips': instance.tips,
     };

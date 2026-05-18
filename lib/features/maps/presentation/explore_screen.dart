@@ -1,12 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:wanderly/core/l10n/l10n.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
+import 'package:wanderly/features/maps/data/place_repository.dart';
 import 'package:wanderly/features/maps/presentation/providers/category_filter_provider.dart';
 import 'package:wanderly/features/maps/presentation/providers/map_interaction_provider.dart';
 import 'package:wanderly/features/maps/presentation/screens/add_place_screen.dart';
+import 'package:wanderly/features/maps/presentation/screens/search_screen.dart';
 import 'package:wanderly/features/maps/presentation/widgets/place_details_sheet.dart';
+import 'package:wanderly/features/maps/presentation/widgets/custom_marker_helper.dart';
 import 'package:wanderly/shared/models/place_model.dart';
 
 class ExploreScreen extends ConsumerStatefulWidget {
@@ -19,7 +25,12 @@ class ExploreScreen extends ConsumerStatefulWidget {
 class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   GoogleMapController? _mapController;
   LatLng? _userLocation;
-  bool _isOffCenter = false;
+  LatLng? _cameraTarget;
+  double _cameraZoom = _defaultCamera.zoom;
+  Timer? _loadAreaTimer;
+  final Map<String, BitmapDescriptor> _markerIcons = {};
+
+  static const double _loadAreaMinZoom = 14.5;
 
   // Shown before the user's real location arrives (Cairo city centre).
   static const _defaultCamera = CameraPosition(
@@ -30,16 +41,29 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   @override
   void initState() {
     super.initState();
-    _initLocation();
+    _setNearMe();
+    _initMarkerIcons();
+  }
+
+  Future<void> _initMarkerIcons() async {
+    for (final cat in kCategories) {
+      final icon = await CustomMarkerHelper.getCustomMarker(cat);
+      if (mounted) {
+        setState(() {
+          _markerIcons[cat] = icon;
+        });
+      }
+    }
   }
 
   @override
   void dispose() {
+    _loadAreaTimer?.cancel();
     _mapController?.dispose();
     super.dispose();
   }
 
-  Future<void> _initLocation() async {
+  Future<void> _setNearMe() async {
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
@@ -53,8 +77,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     if (!mounted) return;
 
     final loc = LatLng(pos.latitude, pos.longitude);
-    setState(() => _userLocation = loc);
-    _mapController?.animateCamera(CameraUpdate.newLatLngZoom(loc, 14));
+    _loadAreaAt(loc, zoomTo: true);
   }
 
   void _onMapCreated(GoogleMapController controller) {
@@ -67,24 +90,44 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   }
 
   void _onCameraMove(CameraPosition position) {
-    if (_userLocation == null) return;
-    final distance = Geolocator.distanceBetween(
-      _userLocation!.latitude,
-      _userLocation!.longitude,
-      position.target.latitude,
-      position.target.longitude,
-    );
-    final offCenter = distance > 300;
-    if (offCenter != _isOffCenter) {
-      setState(() => _isOffCenter = offCenter);
-    }
+    _cameraTarget = position.target;
+    _cameraZoom = position.zoom;
   }
 
-  Future<void> _recenter() async {
-    if (_userLocation == null || _mapController == null) return;
-    await _mapController!.animateCamera(
-      CameraUpdate.newLatLngZoom(_userLocation!, 14),
-    );
+  void _onCameraIdle() {
+    _loadAreaTimer?.cancel();
+    _loadAreaTimer = Timer(const Duration(milliseconds: 900), () {
+      final target = _cameraTarget;
+      if (target == null || !mounted) return;
+      final center = ref.read(nearbyCenterProvider);
+      if (center == null) return;
+      if (_cameraZoom < _loadAreaMinZoom) {
+        return;
+      }
+      final distance = Geolocator.distanceBetween(
+        center.latitude,
+        center.longitude,
+        target.latitude,
+        target.longitude,
+      );
+      if (distance > 400) {
+        _loadAreaAt(target);
+      }
+    });
+  }
+
+  Future<void> _recenter() async => _setNearMe();
+
+  Future<void> _loadAreaAt(LatLng target, {bool zoomTo = false}) async {
+    setState(() {
+      _userLocation = target;
+    });
+    ref.read(nearbyCenterProvider.notifier).state = target;
+    if (zoomTo && _mapController != null) {
+      await _mapController!.animateCamera(
+        CameraUpdate.newLatLngZoom(target, 16),
+      );
+    }
   }
 
   void _onMarkerTapped(PlaceModel place) {
@@ -94,6 +137,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      showDragHandle: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -110,6 +154,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         Marker(
           markerId: MarkerId(place.id),
           position: LatLng(place.lat, place.lng),
+          icon: _markerIcons[place.category] ?? BitmapDescriptor.defaultMarker,
+          anchor: const Offset(0.5, 0.92), // Pin tip aligns perfectly with coordinate
           infoWindow: InfoWindow.noText,
           onTap: () => _onMarkerTapped(place),
         ),
@@ -144,86 +190,116 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             zoomControlsEnabled: false,
             onMapCreated: _onMapCreated,
             onCameraMove: _onCameraMove,
+            onCameraIdle: _onCameraIdle,
             markers: placesAsync.maybeWhen(
               data: _buildMarkers,
               orElse: () => const {},
             ),
           ),
 
-          // ── Category filter bar ───────────────────────────────────────
+          // ── Search bar + Category filter bar ─────────────────────────
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: WanderlySpacing.sm,
-                ),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: WanderlySpacing.lg,
-                  ),
-                  child: Row(
-                    children: [
-                      for (final cat in kCategories)
-                        Padding(
-                          padding:
-                              const EdgeInsets.only(right: WanderlySpacing.sm),
-                          child: _CategoryPill(
-                            label: cat,
-                            selected: cat == selectedCategory,
-                            onTap: () => ref
-                                .read(categoryFilterProvider.notifier)
-                                .set(cat),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      WanderlySpacing.lg,
+                      WanderlySpacing.sm,
+                      WanderlySpacing.lg,
+                      WanderlySpacing.sm,
+                    ),
+                    child: Material(
+                      color: cs.surfaceContainerLowest,
+                      elevation: 4,
+                      shadowColor: WanderlyColors.shadow.withAlpha(50),
+                      borderRadius: WanderlyRadius.pill,
+                      child: InkWell(
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const SearchScreen(),
                           ),
                         ),
-                    ],
+                        borderRadius: WanderlyRadius.pill,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: WanderlySpacing.lg,
+                            vertical: WanderlySpacing.md,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(Icons.search_rounded,
+                                  size: 20, color: cs.onSurfaceVariant),
+                              const SizedBox(width: WanderlySpacing.sm),
+                              Text(
+                                context.l10n.searchPlaces,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(color: cs.onSurfaceVariant),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: WanderlySpacing.sm,
+                    ),
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: WanderlySpacing.lg,
+                      ),
+                      child: Row(
+                        children: [
+                          for (final cat in kCategories)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                  right: WanderlySpacing.sm),
+                              child: _CategoryPill(
+                                label: cat,
+                                selected: selectedCategory.contains(cat),
+                                onTap: () => ref
+                                    .read(categoryFilterProvider.notifier)
+                                    .toggle(cat),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
 
-          // ── Recenter FAB — fades in when user pans > 300 m away ──────
+          // ── Near me FAB — centers map + reloads nearby places ────────
           Positioned(
             bottom: WanderlySpacing.xxl,
             right: WanderlySpacing.lg,
-            child: IgnorePointer(
-              ignoring: !_isOffCenter,
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 200),
-                opacity: _isOffCenter ? 1.0 : 0.0,
-                child: FloatingActionButton.small(
-                  heroTag: 'recenter',
-                  onPressed: _recenter,
-                  backgroundColor: cs.surface,
-                  foregroundColor: cs.primary,
-                  elevation: 2,
-                  child: const Icon(Icons.my_location_rounded),
-                ),
+            child: FloatingActionButton.extended(
+              heroTag: 'near_me',
+              onPressed: _recenter,
+              backgroundColor: const Color(0xFF00C853), // Match prototype premium green
+              foregroundColor: Colors.white,
+              elevation: 4,
+              shape: RoundedRectangleBorder(
+                borderRadius: WanderlyRadius.large,
+              ),
+              icon: const Icon(Icons.near_me_rounded, size: 18),
+              label: const Text(
+                'Near Me',
+                style: TextStyle(fontWeight: FontWeight.w600, letterSpacing: 0.2),
               ),
             ),
           ),
 
-          // ── Add place FAB ─────────────────────────────────────────────
-          Positioned(
-            bottom: WanderlySpacing.xxl,
-            left: WanderlySpacing.lg,
-            child: FloatingActionButton.small(
-              heroTag: 'add_place',
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const AddPlaceScreen(),
-                ),
-              ),
-              backgroundColor: cs.primaryContainer,
-              foregroundColor: cs.onPrimaryContainer,
-              elevation: 2,
-              child: const Icon(Icons.add_rounded),
-            ),
-          ),
         ],
       ),
     );

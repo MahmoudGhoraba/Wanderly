@@ -21,6 +21,8 @@ mixin _$ChatMeta {
   String? get placeId;
   String? get placeName;
   String? get lastSenderId;
+  String? get ownerId;
+  List<String> get blockedUserIds;
 
   /// Create a copy of ChatMeta
   /// with the given fields replaced by the non-null parameter values.
@@ -48,7 +50,10 @@ mixin _$ChatMeta {
             (identical(other.placeName, placeName) ||
                 other.placeName == placeName) &&
             (identical(other.lastSenderId, lastSenderId) ||
-                other.lastSenderId == lastSenderId));
+                other.lastSenderId == lastSenderId) &&
+            (identical(other.ownerId, ownerId) || other.ownerId == ownerId) &&
+            const DeepCollectionEquality()
+                .equals(other.blockedUserIds, blockedUserIds));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -61,11 +66,13 @@ mixin _$ChatMeta {
       lastMessageAt,
       placeId,
       placeName,
-      lastSenderId);
+      lastSenderId,
+      ownerId,
+      const DeepCollectionEquality().hash(blockedUserIds));
 
   @override
   String toString() {
-    return 'ChatMeta(id: $id, participantIds: $participantIds, lastMessage: $lastMessage, lastMessageAt: $lastMessageAt, placeId: $placeId, placeName: $placeName, lastSenderId: $lastSenderId)';
+    return 'ChatMeta(id: $id, participantIds: $participantIds, lastMessage: $lastMessage, lastMessageAt: $lastMessageAt, placeId: $placeId, placeName: $placeName, lastSenderId: $lastSenderId, ownerId: $ownerId, blockedUserIds: $blockedUserIds)';
   }
 }
 
@@ -81,7 +88,9 @@ abstract mixin class $ChatMetaCopyWith<$Res> {
       DateTime lastMessageAt,
       String? placeId,
       String? placeName,
-      String? lastSenderId});
+      String? lastSenderId,
+      String? ownerId,
+      List<String> blockedUserIds});
 }
 
 /// @nodoc
@@ -103,6 +112,8 @@ class _$ChatMetaCopyWithImpl<$Res> implements $ChatMetaCopyWith<$Res> {
     Object? placeId = freezed,
     Object? placeName = freezed,
     Object? lastSenderId = freezed,
+    Object? ownerId = freezed,
+    Object? blockedUserIds = null,
   }) {
     return _then(_self.copyWith(
       id: null == id
@@ -133,6 +144,14 @@ class _$ChatMetaCopyWithImpl<$Res> implements $ChatMetaCopyWith<$Res> {
           ? _self.lastSenderId
           : lastSenderId // ignore: cast_nullable_to_non_nullable
               as String?,
+      ownerId: freezed == ownerId
+          ? _self.ownerId
+          : ownerId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      blockedUserIds: null == blockedUserIds
+          ? _self.blockedUserIds
+          : blockedUserIds // ignore: cast_nullable_to_non_nullable
+              as List<String>,
     ));
   }
 }
@@ -235,7 +254,9 @@ extension ChatMetaPatterns on ChatMeta {
             DateTime lastMessageAt,
             String? placeId,
             String? placeName,
-            String? lastSenderId)?
+            String? lastSenderId,
+            String? ownerId,
+            List<String> blockedUserIds)?
         $default, {
     required TResult orElse(),
   }) {
@@ -249,7 +270,9 @@ extension ChatMetaPatterns on ChatMeta {
             _that.lastMessageAt,
             _that.placeId,
             _that.placeName,
-            _that.lastSenderId);
+            _that.lastSenderId,
+            _that.ownerId,
+            _that.blockedUserIds);
       case _:
         return orElse();
     }
@@ -277,7 +300,9 @@ extension ChatMetaPatterns on ChatMeta {
             DateTime lastMessageAt,
             String? placeId,
             String? placeName,
-            String? lastSenderId)
+            String? lastSenderId,
+            String? ownerId,
+            List<String> blockedUserIds)
         $default,
   ) {
     final _that = this;
@@ -290,7 +315,9 @@ extension ChatMetaPatterns on ChatMeta {
             _that.lastMessageAt,
             _that.placeId,
             _that.placeName,
-            _that.lastSenderId);
+            _that.lastSenderId,
+            _that.ownerId,
+            _that.blockedUserIds);
     }
   }
 
@@ -315,7 +342,9 @@ extension ChatMetaPatterns on ChatMeta {
             DateTime lastMessageAt,
             String? placeId,
             String? placeName,
-            String? lastSenderId)?
+            String? lastSenderId,
+            String? ownerId,
+            List<String> blockedUserIds)?
         $default,
   ) {
     final _that = this;
@@ -328,7 +357,9 @@ extension ChatMetaPatterns on ChatMeta {
             _that.lastMessageAt,
             _that.placeId,
             _that.placeName,
-            _that.lastSenderId);
+            _that.lastSenderId,
+            _that.ownerId,
+            _that.blockedUserIds);
       case _:
         return null;
     }
@@ -345,8 +376,11 @@ class _ChatMeta extends ChatMeta {
       required this.lastMessageAt,
       this.placeId,
       this.placeName,
-      this.lastSenderId})
+      this.lastSenderId,
+      this.ownerId,
+      final List<String> blockedUserIds = const []})
       : _participantIds = participantIds,
+        _blockedUserIds = blockedUserIds,
         super._();
   factory _ChatMeta.fromJson(Map<String, dynamic> json) =>
       _$ChatMetaFromJson(json);
@@ -372,6 +406,16 @@ class _ChatMeta extends ChatMeta {
   final String? placeName;
   @override
   final String? lastSenderId;
+  @override
+  final String? ownerId;
+  final List<String> _blockedUserIds;
+  @override
+  @JsonKey()
+  List<String> get blockedUserIds {
+    if (_blockedUserIds is EqualUnmodifiableListView) return _blockedUserIds;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_blockedUserIds);
+  }
 
   /// Create a copy of ChatMeta
   /// with the given fields replaced by the non-null parameter values.
@@ -404,7 +448,10 @@ class _ChatMeta extends ChatMeta {
             (identical(other.placeName, placeName) ||
                 other.placeName == placeName) &&
             (identical(other.lastSenderId, lastSenderId) ||
-                other.lastSenderId == lastSenderId));
+                other.lastSenderId == lastSenderId) &&
+            (identical(other.ownerId, ownerId) || other.ownerId == ownerId) &&
+            const DeepCollectionEquality()
+                .equals(other._blockedUserIds, _blockedUserIds));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -417,11 +464,13 @@ class _ChatMeta extends ChatMeta {
       lastMessageAt,
       placeId,
       placeName,
-      lastSenderId);
+      lastSenderId,
+      ownerId,
+      const DeepCollectionEquality().hash(_blockedUserIds));
 
   @override
   String toString() {
-    return 'ChatMeta(id: $id, participantIds: $participantIds, lastMessage: $lastMessage, lastMessageAt: $lastMessageAt, placeId: $placeId, placeName: $placeName, lastSenderId: $lastSenderId)';
+    return 'ChatMeta(id: $id, participantIds: $participantIds, lastMessage: $lastMessage, lastMessageAt: $lastMessageAt, placeId: $placeId, placeName: $placeName, lastSenderId: $lastSenderId, ownerId: $ownerId, blockedUserIds: $blockedUserIds)';
   }
 }
 
@@ -439,7 +488,9 @@ abstract mixin class _$ChatMetaCopyWith<$Res>
       DateTime lastMessageAt,
       String? placeId,
       String? placeName,
-      String? lastSenderId});
+      String? lastSenderId,
+      String? ownerId,
+      List<String> blockedUserIds});
 }
 
 /// @nodoc
@@ -461,6 +512,8 @@ class __$ChatMetaCopyWithImpl<$Res> implements _$ChatMetaCopyWith<$Res> {
     Object? placeId = freezed,
     Object? placeName = freezed,
     Object? lastSenderId = freezed,
+    Object? ownerId = freezed,
+    Object? blockedUserIds = null,
   }) {
     return _then(_ChatMeta(
       id: null == id
@@ -491,6 +544,14 @@ class __$ChatMetaCopyWithImpl<$Res> implements _$ChatMetaCopyWith<$Res> {
           ? _self.lastSenderId
           : lastSenderId // ignore: cast_nullable_to_non_nullable
               as String?,
+      ownerId: freezed == ownerId
+          ? _self.ownerId
+          : ownerId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      blockedUserIds: null == blockedUserIds
+          ? _self._blockedUserIds
+          : blockedUserIds // ignore: cast_nullable_to_non_nullable
+              as List<String>,
     ));
   }
 }

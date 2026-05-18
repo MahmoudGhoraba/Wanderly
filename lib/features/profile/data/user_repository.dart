@@ -27,6 +27,34 @@ class UserRepository {
     }
   }
 
+  Future<void> updateProfile({
+    required String uid,
+    String? displayName,
+    String? photoUrl,
+    List<String>? preferredCategories,
+    String? preferredLanguage,
+    String? budgetRange,
+    double? minRating,
+    double? maxDistanceKm,
+  }) async {
+    final updates = <String, dynamic>{};
+    if (displayName != null) updates['displayName'] = displayName;
+    if (photoUrl != null) updates['photoUrl'] = photoUrl;
+    if (preferredCategories != null) {
+      updates['preferredCategories'] = preferredCategories;
+    }
+    if (preferredLanguage != null) {
+      updates['preferredLanguage'] = preferredLanguage;
+    }
+    if (budgetRange != null) updates['budgetRange'] = budgetRange;
+    if (minRating != null) updates['minRating'] = minRating;
+    if (maxDistanceKm != null) updates['maxDistanceKm'] = maxDistanceKm;
+
+    if (updates.isNotEmpty) {
+      await _users.doc(uid).update(updates);
+    }
+  }
+
   Stream<UserModel?> watchCurrentUser(String uid) {
     return _users.doc(uid).snapshots().map((doc) {
       if (!doc.exists) return null;
@@ -52,16 +80,52 @@ class UserRepository {
     return UserModel.fromJson({'uid': uid, ...?doc.data()});
   }
 
-  /// Live map of uid → contributionScore, only for premium users.
-  /// Non-premium users are omitted so they get score 0 in the sort.
+  Future<List<UserModel>> getUsersByIds(List<String> uids) async {
+    if (uids.isEmpty) return [];
+    final results = <UserModel>[];
+    const chunkSize = 10;
+    for (var i = 0; i < uids.length; i += chunkSize) {
+      final chunk = uids.sublist(
+        i,
+        i + chunkSize > uids.length ? uids.length : i + chunkSize,
+      );
+      final snap = await _users.where(FieldPath.documentId, whereIn: chunk).get();
+      for (final doc in snap.docs) {
+        results.add(UserModel.fromJson({'uid': doc.id, ...doc.data()}));
+      }
+    }
+    return results;
+  }
+
+  /// Live map of uid → contributionScore, only for super users.
+  /// Non-super users are omitted so they get score 0 in the sort.
   Stream<Map<String, int>> watchUserScores() {
     return _users.snapshots().map(
           (snap) => {
             for (final doc in snap.docs)
-              if ((doc.data()['isPremium'] as bool?) == true)
+              if ((doc.data()['isSuperUser'] as bool?) == true)
                 doc.id: (doc.data()['contributionScore'] as int?) ?? 0,
           },
         );
+  }
+
+  Stream<List<UserModel>> watchLeaderboardUsers({required bool superOnly}) {
+    Query<Map<String, dynamic>> query = _users;
+    if (superOnly) {
+      query = query.where('isSuperUser', isEqualTo: true).limit(50);
+    } else {
+      query = query.orderBy('contributionScore', descending: true).limit(50);
+    }
+    return query.snapshots().map((snap) {
+      final users = snap.docs
+          .map((doc) => UserModel.fromJson({'uid': doc.id, ...doc.data()}))
+          .toList();
+      if (superOnly) {
+        users.sort((a, b) =>
+            b.contributionScore.compareTo(a.contributionScore));
+      }
+      return users;
+    });
   }
 
   Future<void> updatePremiumStatus(String uid, {required bool isPremium}) {

@@ -27,6 +27,7 @@ class ChatRepository {
   Future<String> getOrCreateChat({
     required String currentUid,
     required String otherUid,
+    String? ownerUid,
     String? placeId,
     String? placeName,
   }) async {
@@ -38,9 +39,16 @@ class ChatRepository {
         'participantIds': [currentUid, otherUid],
         'lastMessage': '',
         'lastMessageAt': FieldValue.serverTimestamp(),
+        if (ownerUid != null) 'ownerId': ownerUid,
+        'blockedUserIds': <String>[],
         if (placeId != null) 'placeId': placeId,
         if (placeName != null) 'placeName': placeName,
       });
+    } else if (ownerUid != null) {
+      final data = snap.data();
+      if (data == null || data['ownerId'] == null) {
+        await ref.update({'ownerId': ownerUid});
+      }
     }
     return cId;
   }
@@ -82,6 +90,22 @@ class ChatRepository {
       final chats = snap.docs.map(ChatMeta.fromFirestore).toList();
       chats.sort((a, b) => b.lastMessageAt.compareTo(a.lastMessageAt));
       return chats;
+    });
+  }
+
+  Stream<ChatMeta> watchChatMeta(String chatId) {
+    return _chats.doc(chatId).snapshots().map(ChatMeta.fromFirestore);
+  }
+
+  Future<void> setUserBlocked(
+    String chatId,
+    String userId, {
+    required bool blocked,
+  }) async {
+    await _chats.doc(chatId).update({
+      'blockedUserIds': blocked
+          ? FieldValue.arrayUnion([userId])
+          : FieldValue.arrayRemove([userId]),
     });
   }
 }

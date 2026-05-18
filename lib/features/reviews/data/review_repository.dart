@@ -23,6 +23,22 @@ class ReviewRepository {
   Future<void> addReview(String placeId, ReviewModel review) async {
     await _reviews(placeId).add(review.toFirestore());
   }
+
+  Future<void> updateReview(
+    String placeId,
+    String reviewId, {
+    required double rating,
+    required String comment,
+  }) async {
+    await _reviews(placeId).doc(reviewId).update({
+      'rating': rating,
+      'comment': comment,
+    });
+  }
+
+  Future<void> deleteReview(String placeId, String reviewId) async {
+    await _reviews(placeId).doc(reviewId).delete();
+  }
 }
 
 @Riverpod(keepAlive: true)

@@ -14,10 +14,13 @@ sealed class PlaceModel with _$PlaceModel {
     required String description,
     required double lat,
     required double lng,
+    @Default('') String geohash,
     required String category,
     @Default(0.0) double rating,
     String? imageUrl,
     String? creatorUid,
+    @Default('') String budgetRange,
+    @Default([]) List<String> tips,
   }) = _PlaceModel;
 
   factory PlaceModel.fromJson(Map<String, dynamic> json) =>
@@ -33,10 +36,13 @@ sealed class PlaceModel with _$PlaceModel {
       description: (data['description'] as String?) ?? '',
       lat: (data['lat'] as num).toDouble(),
       lng: (data['lng'] as num).toDouble(),
+      geohash: (data['geohash'] as String?) ?? '',
       category: (data['category'] as String?) ?? '',
       rating: (data['rating'] as num?)?.toDouble() ?? 0.0,
       imageUrl: data['imageUrl'] as String?,
       creatorUid: data['creatorUid'] as String?,
+      budgetRange: (data['budgetRange'] as String?) ?? '',
+      tips: List<String>.from(data['tips'] ?? []),
     );
   }
 
@@ -45,9 +51,12 @@ sealed class PlaceModel with _$PlaceModel {
         'description': description,
         'lat': lat,
         'lng': lng,
+        'geohash': geohash,
         'category': category,
         'rating': rating,
         if (imageUrl != null) 'imageUrl': imageUrl,
         if (creatorUid != null) 'creatorUid': creatorUid,
+        'budgetRange': budgetRange,
+        'tips': tips,
       };
 }

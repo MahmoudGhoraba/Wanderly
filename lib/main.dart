@@ -52,7 +52,10 @@ Future<void> main() async {
 
   await NotificationService.instance.init();
 
+  await FirestoreSeeder.seedDemoSuperUsers();
+  await FirestoreSeeder.seedNewCairoPlaces();
   await FirestoreSeeder.seedCairoPlaces();
+  await FirestoreSeeder.seedWorldPlaces();
 
   runApp(const ProviderScope(child: WanderlyApp()));
 }

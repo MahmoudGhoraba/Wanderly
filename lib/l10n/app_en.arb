@@ -1,0 +1,687 @@
+{
+  "@@locale": "en",
+
+  "appName": "Wanderly",
+  "@appName": { "description": "App name" },
+
+  "getDirections": "Get Directions",
+  "@getDirections": {},
+
+  "editPlace": "Edit Place",
+  "@editPlace": {},
+
+  "messageOwner": "Message Owner",
+  "@messageOwner": {},
+
+  "addReminder": "Add Reminder",
+  "@addReminder": {},
+
+  "editReminder": "Edit Reminder",
+  "@editReminder": {},
+
+  "saveToEnableReminders": "Save this place to enable reminders.",
+  "@saveToEnableReminders": {},
+
+  "localTips": "Local Tips",
+  "@localTips": {},
+
+  "reviews": "Reviews",
+  "@reviews": {},
+
+  "about": "About",
+  "@about": {},
+
+  "communityReviews": "Community Reviews",
+  "@communityReviews": {},
+
+  "writeReview": "Write Review",
+  "@writeReview": {},
+
+  "noReviewsYet": "No reviews yet",
+  "@noReviewsYet": {},
+
+  "shareExperienceWithCommunity": "Share your experience with the community",
+  "@shareExperienceWithCommunity": {},
+
+  "reviewHint": "Describe your visit, what did you like or dislike? (optional)",
+  "@reviewHint": {},
+
+  "wanderlySpot": "Wanderly Spot",
+  "@wanderlySpot": {},
+
+  "defaultPlaceDescription": "Explore this beautiful global place added by our Wanderly community.",
+  "@defaultPlaceDescription": {},
+
+  "chat": "Chat",
+  "@chat": {},
+
+  "reviewsCount": "reviews {count}",
+  "@reviewsCount": {
+    "placeholders": { "count": { "type": "String" } }
+  },
+
+  "kmAway": "{km} km away",
+  "@kmAway": {
+    "placeholders": { "km": { "type": "String" } }
+  },
+
+  "mAway": "{m} m away",
+  "@mAway": {
+    "placeholders": { "m": { "type": "String" } }
+  },
+
+  "sharePlace": "Check out {name} on Wanderly! {description}",
+  "@sharePlace": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "description": { "type": "String" }
+    }
+  },
+
+  "errorLoadingReviews": "Error loading reviews: {error}",
+  "@errorLoadingReviews": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+
+  "youAlreadyReviewed": "You already reviewed this place. Use the menu on your review to edit.",
+  "@youAlreadyReviewed": {},
+
+  "editingYourReview": "Editing your review",
+  "@editingYourReview": {},
+
+  "shareYourExperience": "Share your experience…",
+  "@shareYourExperience": {},
+
+  "submitReview": "Submit Review",
+  "@submitReview": {},
+
+  "updateReview": "Update Review",
+  "@updateReview": {},
+
+  "beFirstToReview": "Be the first to review this place!",
+  "@beFirstToReview": {},
+
+  "deleteReview": "Delete review?",
+  "@deleteReview": {},
+
+  "deleteCannotBeUndone": "This action cannot be undone.",
+  "@deleteCannotBeUndone": {},
+
+  "cancel": "Cancel",
+  "@cancel": {},
+
+  "delete": "Delete",
+  "@delete": {},
+
+  "edit": "Edit",
+  "@edit": {},
+
+  "showOriginal": "Show original",
+  "@showOriginal": {},
+
+  "showTranslation": "Show translation",
+  "@showTranslation": {},
+
+  "translationUnavailable": "Translation unavailable",
+  "@translationUnavailable": {},
+
+  "profile": "Profile",
+  "@profile": {},
+
+  "editProfile": "Edit Profile",
+  "@editProfile": {},
+
+  "email": "Email",
+  "@email": {},
+
+  "interests": "Interests",
+  "@interests": {},
+
+  "noInterestsSelected": "No interests selected",
+  "@noInterestsSelected": {},
+
+  "budgetRange": "Budget Range",
+  "@budgetRange": {},
+
+  "notSet": "Not set",
+  "@notSet": {},
+
+  "language": "Language",
+  "@language": {},
+
+  "systemDefault": "System default",
+  "@systemDefault": {},
+
+  "appLanguage": "App Language",
+  "@appLanguage": {},
+
+  "languageSubtitle": "Changing the language will also auto-translate place names and descriptions.",
+  "@languageSubtitle": {},
+
+  "apply": "Apply",
+  "@apply": {},
+
+  "chatAvailability": "Chat Availability",
+  "@chatAvailability": {},
+
+  "alwaysAvailable": "Always available",
+  "@alwaysAvailable": {},
+
+  "scheduled": "Scheduled",
+  "@scheduled": {},
+
+  "editSchedule": "Edit Schedule",
+  "@editSchedule": {},
+
+  "controlWhenOthersMessage": "Control when others can message you.",
+  "@controlWhenOthersMessage": {},
+
+  "useSchedule": "Use schedule",
+  "@useSchedule": {},
+
+  "outsideSchedule": "Outside schedule",
+  "@outsideSchedule": {},
+
+  "weeklySchedule": "Weekly schedule",
+  "@weeklySchedule": {},
+
+  "save": "Save",
+  "@save": {},
+
+  "savedPlaces": "Saved Places",
+  "@savedPlaces": {},
+
+  "noSavedPlaces": "No saved places yet",
+  "@noSavedPlaces": {},
+
+  "myPlaces": "My Places",
+  "@myPlaces": {},
+
+  "noPlacesAdded": "No places added yet",
+  "@noPlacesAdded": {},
+
+  "logout": "Logout",
+  "@logout": {},
+
+  "madeWithLove": "Made with ❤️ for travelers",
+  "@madeWithLove": {},
+
+  "leaderboard": "Leaderboard",
+  "@leaderboard": {},
+
+  "changeArea": "Change area",
+  "@changeArea": {},
+
+  "allUsers": "All users",
+  "@allUsers": {},
+
+  "superUsers": "Super users",
+  "@superUsers": {},
+
+  "customArea": "Custom area",
+  "@customArea": {},
+
+  "showingEveryone": "Showing everyone",
+  "@showingEveryone": {},
+
+  "kmRadius": "{km} km radius",
+  "@kmRadius": {
+    "placeholders": { "km": { "type": "String" } }
+  },
+
+  "superUser": "Super User",
+  "@superUser": {},
+
+  "yourPosition": "Your position",
+  "@yourPosition": {},
+
+  "notRankedInArea": "Not ranked in this area",
+  "@notRankedInArea": {},
+
+  "pts": "pts",
+  "@pts": {},
+
+  "places": "places",
+  "@places": {},
+
+  "noUsersYet": "No users yet.",
+  "@noUsersYet": {},
+
+  "noSuperUsersYet": "No super users yet.",
+  "@noSuperUsersYet": {},
+
+  "noUsersInArea": "No users in this area yet.",
+  "@noUsersInArea": {},
+
+  "noSuperUsersInArea": "No super users in this area yet.",
+  "@noSuperUsersInArea": {},
+
+  "couldNotLoadLeaderboard": "Could not load leaderboard.",
+  "@couldNotLoadLeaderboard": {},
+
+  "badgeTopExplorer": "Top Explorer",
+  "@badgeTopExplorer": {},
+
+  "badgeHelpfulReviewer": "Helpful Reviewer",
+  "@badgeHelpfulReviewer": {},
+
+  "badgeChatHelper": "Chat Helper",
+  "@badgeChatHelper": {},
+
+  "badgeCommunityHelper": "Community Helper",
+  "@badgeCommunityHelper": {},
+
+  "badgeRisingStar": "Rising Star",
+  "@badgeRisingStar": {},
+
+  "search": "Search",
+  "@search": {},
+
+  "searchPlaces": "Search places…",
+  "@searchPlaces": {},
+
+  "noResultsFound": "No results found.",
+  "@noResultsFound": {},
+
+  "explore": "Explore",
+  "@explore": {},
+
+  "messages": "Messages",
+  "@messages": {},
+
+  "noConversationsYet": "No conversations yet.",
+  "@noConversationsYet": {},
+
+  "typeMessage": "Type a message…",
+  "@typeMessage": {},
+
+  "completeYourProfile": "Complete your profile",
+  "@completeYourProfile": {},
+
+  "personalizeExperience": "Help us personalize your experience",
+  "@personalizeExperience": {},
+
+  "yourName": "Your name",
+  "@yourName": {},
+
+  "whatInterestsYou": "What interests you?",
+  "@whatInterestsYou": {},
+
+  "selectCategories": "Select your favorite categories (optional)",
+  "@selectCategories": {},
+
+  "preferredBudget": "Preferred budget range",
+  "@preferredBudget": {},
+
+  "selectOne": "Select one or more (optional)",
+  "@selectOne": {},
+
+  "continueBtn": "Continue",
+  "@continueBtn": {},
+
+  "name": "Name",
+  "@name": {},
+
+  "addPlace": "Add Place",
+  "@addPlace": {},
+
+  "placeName": "Place name",
+  "@placeName": {},
+
+  "description": "Description",
+  "@description": {},
+
+  "category": "Category",
+  "@category": {},
+
+  "tips": "Tips",
+  "@tips": {},
+
+  "addTip": "Add tip",
+  "@addTip": {},
+
+  "budget": "Budget",
+  "@budget": {},
+
+  "pickLocation": "Pick Location",
+  "@pickLocation": {},
+
+  "uploadImage": "Upload Image",
+  "@uploadImage": {},
+
+  "submit": "Submit",
+  "@submit": {},
+
+  "userNotFound": "User not found",
+  "@userNotFound": {},
+
+  "errorLoadingProfile": "Error loading profile",
+  "@errorLoadingProfile": {},
+
+  "retry": "Retry",
+  "@retry": {},
+
+  "welcomeBack": "Welcome back",
+  "@welcomeBack": {},
+
+  "login": "Login",
+  "@login": {},
+
+  "signUp": "Sign Up",
+  "@signUp": {},
+
+  "password": "Password",
+  "@password": {},
+
+  "forgotPassword": "Forgot password?",
+  "@forgotPassword": {},
+
+  "orContinueWith": "Or continue with",
+  "@orContinueWith": {},
+
+  "continueWithGoogle": "Continue with Google",
+  "@continueWithGoogle": {},
+
+  "couldNotLoadConversations": "Could not load conversations.",
+  "@couldNotLoadConversations": {},
+
+  "startConversationSubtitle": "Message a place owner to start a conversation.",
+  "@startConversationSubtitle": {},
+
+  "rePlace": "Re: {placeName}",
+  "@rePlace": {
+    "placeholders": {
+      "placeName": {
+        "type": "String"
+      }
+    }
+  },
+
+  "conversation": "Conversation",
+  "@conversation": {},
+
+  "startConversationHint": "Start a conversation...",
+  "@startConversationHint": {},
+
+  "wanderlyAi": "Wanderly AI",
+  "@wanderlyAi": {},
+
+  "premiumLocalCompanion": "Premium Local Companion",
+  "@premiumLocalCompanion": {},
+
+  "chatbotHint": "Ask Wanderly AI anything...",
+  "@chatbotHint": {},
+
+  "locationPermissionDenied": "Location permission denied.",
+  "@locationPermissionDenied": {},
+
+  "placeLimitReached": "Upload Limit Reached",
+  "@placeLimitReached": {},
+
+  "placeLimitDescription": "Free users are limited to 3 place submissions. Upgrade to premium for unlimited uploads and get featured!",
+  "@placeLimitDescription": {},
+
+  "upgrade": "Upgrade",
+  "@upgrade": {},
+
+  "setPlaceLocationFirst": "Please select a location first.",
+  "@setPlaceLocationFirst": {},
+
+  "failedToAddPlace": "Failed to save place: {error}",
+  "@failedToAddPlace": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+
+  "placeNameHint": "Enter the name of the place...",
+  "@placeNameHint": {},
+
+  "nameRequired": "Please enter a place name.",
+  "@nameRequired": {},
+
+  "placeDescriptionHint": "Describe this place, its atmosphere, why travelers should visit...",
+  "@placeDescriptionHint": {},
+
+  "descriptionRequired": "Please enter a description.",
+  "@descriptionRequired": {},
+
+  "addTipHint": "e.g., Best sunset views at 6 PM",
+  "@addTipHint": {},
+
+  "saveChanges": "Save Changes",
+  "@saveChanges": {},
+
+  "addPhotoOptional": "Add Photo (Optional)",
+  "@addPhotoOptional": {},
+
+  "rating": "Rating",
+  "@rating": {},
+
+  "locationSet": "Location Selected",
+  "@locationSet": {},
+
+  "useCurrentLocation": "Use Current Location",
+  "@useCurrentLocation": {},
+
+  "unblockUser": "Unblock User",
+  "@unblockUser": {},
+
+  "blockUser": "Block User",
+  "@blockUser": {},
+
+  "couldNotLoadMessages": "Could not load messages.",
+  "@couldNotLoadMessages": {},
+
+  "sayHello": "Say hello to start the conversation!",
+  "@sayHello": {},
+
+  "messagingDisabledByOwner": "Messaging is disabled by the owner.",
+  "@messagingDisabledByOwner": {},
+
+  "ownerUnavailableNow": "Owner is currently unavailable according to their schedule.",
+  "@ownerUnavailableNow": {},
+
+  "ownerOffline": "Owner is currently offline.",
+  "@ownerOffline": {},
+
+  "messagingDisabled": "Messaging is disabled",
+  "@messagingDisabled": {},
+
+  "ownerUnavailable": "Owner unavailable",
+  "@ownerUnavailable": {},
+
+  "minimumRating": "Minimum Rating",
+  "@minimumRating": {},
+
+  "any": "Any",
+  "@any": {},
+
+  "maximumDistance": "Maximum Distance",
+  "@maximumDistance": {},
+
+  "reset": "Reset",
+  "@reset": {},
+
+  "applyFilters": "Apply Filters",
+  "@applyFilters": {},
+
+  "welcomePremium": "Welcome to premium status! Enjoy unlimited uploads and rank boosts.",
+  "@welcomePremium": {},
+
+  "paymentFailed": "Payment failed: {error}",
+  "@paymentFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+
+  "upgradeToPremium": "Upgrade to Premium",
+  "@upgradeToPremium": {},
+
+  "wanderlyPro": "WANDERLY PRO",
+  "@wanderlyPro": {},
+
+  "elevateJourney": "Elevate Your Journey",
+  "@elevateJourney": {},
+
+  "premiumPitch": "Unlock the full power of Wanderly. Support local communities and gain exclusive privileges.",
+  "@premiumPitch": {},
+
+  "unlimitedPlaceSubmissions": "Unlimited place submissions",
+  "@unlimitedPlaceSubmissions": {},
+
+  "premiumBadgeProfile": "Super User premium profile badge",
+  "@premiumBadgeProfile": {},
+
+  "priorityPlacement": "Priority placement in search results",
+  "@priorityPlacement": {},
+
+  "pricePerMonth": "$4.99 / month",
+  "@pricePerMonth": {},
+
+  "bestValue": "BEST VALUE",
+  "@bestValue": {},
+
+  "unlockPremiumNow": "Unlock Premium Now",
+  "@unlockPremiumNow": {},
+
+  "maybeLater": "Maybe Later",
+  "@maybeLater": {},
+
+  "chatWithUser": "Chat with User",
+  "@chatWithUser": {},
+
+  "contributionScore": "Contribution Score",
+  "@contributionScore": {},
+
+  "pointsValue": "{points} points",
+  "@pointsValue": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+
+  "chats": "Chats",
+  "@chats": {},
+
+  "badges": "Badges",
+  "@badges": {},
+
+  "filters": "Filters",
+  "@filters": {},
+
+  "sortBy": "Sort By",
+  "@sortBy": {},
+
+  "nearest": "Nearest",
+  "@nearest": {},
+
+  "nearestSubtitle": "Show closest places first",
+  "@nearestSubtitle": {},
+
+  "highestRated": "Highest Rated",
+  "@highestRated": {},
+
+  "highestRatedSubtitle": "Show top-rated places first",
+  "@highestRatedSubtitle": {},
+
+  "mostPopular": "Most Popular",
+  "@mostPopular": {},
+
+  "mostPopularSubtitle": "Show popular places first",
+  "@mostPopularSubtitle": {},
+
+  "superUserPostsFirst": "Super User Posts First",
+  "@superUserPostsFirst": {},
+
+  "superUserPostsFirstSubtitle": "AI-recommended places first",
+  "@superUserPostsFirstSubtitle": {},
+
+  "all": "All",
+  "@all": {},
+
+  "outdoor": "Outdoor",
+  "@outdoor": {},
+
+  "parks": "Parks",
+  "@parks": {},
+
+  "historic": "Historic",
+  "@historic": {},
+
+  "museums": "Museums",
+  "@museums": {},
+
+  "food": "Food",
+  "@food": {},
+
+  "cafes": "Cafes",
+  "@cafes": {},
+
+  "restaurants": "Restaurants",
+  "@restaurants": {},
+
+  "shopping": "Shopping",
+  "@shopping": {},
+
+  "beaches": "Beaches",
+  "@beaches": {},
+
+  "nature": "Nature",
+  "@nature": {},
+
+  "landmarks": "Landmarks",
+  "@landmarks": {},
+
+  "viewpoints": "Viewpoints",
+  "@viewpoints": {},
+
+  "adventure": "Adventure",
+  "@adventure": {},
+
+  "family": "Family",
+  "@family": {},
+
+  "clearAll": "Clear all",
+  "@clearAll": {},
+
+  "forYou": "For You",
+  "@forYou": {},
+
+  "placesFound": "{count} Places Found",
+  "@placesFound": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+
+  "noPlacesInCategory": "No places in this category",
+  "@noPlacesInCategory": {},
+
+  "switchToAll": "Switch to \"All\" or add a new place.",
+  "@switchToAll": {},
+
+  "tryDifferentName": "Try a different name or category.",
+  "@tryDifferentName": {},
+
+  "sort": "Sort",
+  "@sort": {},
+
+  "blockedUserLabel": "Blocked",
+  "@blockedUserLabel": {},
+
+  "nearbyAlerts": "Nearby Places Alerts",
+  "@nearbyAlerts": {},
+
+  "nearbyAlertsSubtitle": "Get notified when you are close to highly-rated places.",
+  "@nearbyAlertsSubtitle": {}
+}

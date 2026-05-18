@@ -19,10 +19,13 @@ mixin _$PlaceModel {
   String get description;
   double get lat;
   double get lng;
+  String get geohash;
   String get category;
   double get rating;
   String? get imageUrl;
   String? get creatorUid;
+  String get budgetRange;
+  List<String> get tips;
 
   /// Create a copy of PlaceModel
   /// with the given fields replaced by the non-null parameter values.
@@ -45,23 +48,39 @@ mixin _$PlaceModel {
                 other.description == description) &&
             (identical(other.lat, lat) || other.lat == lat) &&
             (identical(other.lng, lng) || other.lng == lng) &&
+            (identical(other.geohash, geohash) || other.geohash == geohash) &&
             (identical(other.category, category) ||
                 other.category == category) &&
             (identical(other.rating, rating) || other.rating == rating) &&
             (identical(other.imageUrl, imageUrl) ||
                 other.imageUrl == imageUrl) &&
             (identical(other.creatorUid, creatorUid) ||
-                other.creatorUid == creatorUid));
+                other.creatorUid == creatorUid) &&
+            (identical(other.budgetRange, budgetRange) ||
+                other.budgetRange == budgetRange) &&
+            const DeepCollectionEquality().equals(other.tips, tips));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, name, description, lat, lng,
-      category, rating, imageUrl, creatorUid);
+  int get hashCode => Object.hash(
+      runtimeType,
+      id,
+      name,
+      description,
+      lat,
+      lng,
+      geohash,
+      category,
+      rating,
+      imageUrl,
+      creatorUid,
+      budgetRange,
+      const DeepCollectionEquality().hash(tips));
 
   @override
   String toString() {
-    return 'PlaceModel(id: $id, name: $name, description: $description, lat: $lat, lng: $lng, category: $category, rating: $rating, imageUrl: $imageUrl, creatorUid: $creatorUid)';
+    return 'PlaceModel(id: $id, name: $name, description: $description, lat: $lat, lng: $lng, geohash: $geohash, category: $category, rating: $rating, imageUrl: $imageUrl, creatorUid: $creatorUid, budgetRange: $budgetRange, tips: $tips)';
   }
 }
 
@@ -77,10 +96,13 @@ abstract mixin class $PlaceModelCopyWith<$Res> {
       String description,
       double lat,
       double lng,
+      String geohash,
       String category,
       double rating,
       String? imageUrl,
-      String? creatorUid});
+      String? creatorUid,
+      String budgetRange,
+      List<String> tips});
 }
 
 /// @nodoc
@@ -100,10 +122,13 @@ class _$PlaceModelCopyWithImpl<$Res> implements $PlaceModelCopyWith<$Res> {
     Object? description = null,
     Object? lat = null,
     Object? lng = null,
+    Object? geohash = null,
     Object? category = null,
     Object? rating = null,
     Object? imageUrl = freezed,
     Object? creatorUid = freezed,
+    Object? budgetRange = null,
+    Object? tips = null,
   }) {
     return _then(_self.copyWith(
       id: null == id
@@ -126,6 +151,10 @@ class _$PlaceModelCopyWithImpl<$Res> implements $PlaceModelCopyWith<$Res> {
           ? _self.lng
           : lng // ignore: cast_nullable_to_non_nullable
               as double,
+      geohash: null == geohash
+          ? _self.geohash
+          : geohash // ignore: cast_nullable_to_non_nullable
+              as String,
       category: null == category
           ? _self.category
           : category // ignore: cast_nullable_to_non_nullable
@@ -142,6 +171,14 @@ class _$PlaceModelCopyWithImpl<$Res> implements $PlaceModelCopyWith<$Res> {
           ? _self.creatorUid
           : creatorUid // ignore: cast_nullable_to_non_nullable
               as String?,
+      budgetRange: null == budgetRange
+          ? _self.budgetRange
+          : budgetRange // ignore: cast_nullable_to_non_nullable
+              as String,
+      tips: null == tips
+          ? _self.tips
+          : tips // ignore: cast_nullable_to_non_nullable
+              as List<String>,
     ));
   }
 }
@@ -243,10 +280,13 @@ extension PlaceModelPatterns on PlaceModel {
             String description,
             double lat,
             double lng,
+            String geohash,
             String category,
             double rating,
             String? imageUrl,
-            String? creatorUid)?
+            String? creatorUid,
+            String budgetRange,
+            List<String> tips)?
         $default, {
     required TResult orElse(),
   }) {
@@ -259,10 +299,13 @@ extension PlaceModelPatterns on PlaceModel {
             _that.description,
             _that.lat,
             _that.lng,
+            _that.geohash,
             _that.category,
             _that.rating,
             _that.imageUrl,
-            _that.creatorUid);
+            _that.creatorUid,
+            _that.budgetRange,
+            _that.tips);
       case _:
         return orElse();
     }
@@ -289,10 +332,13 @@ extension PlaceModelPatterns on PlaceModel {
             String description,
             double lat,
             double lng,
+            String geohash,
             String category,
             double rating,
             String? imageUrl,
-            String? creatorUid)
+            String? creatorUid,
+            String budgetRange,
+            List<String> tips)
         $default,
   ) {
     final _that = this;
@@ -304,10 +350,13 @@ extension PlaceModelPatterns on PlaceModel {
             _that.description,
             _that.lat,
             _that.lng,
+            _that.geohash,
             _that.category,
             _that.rating,
             _that.imageUrl,
-            _that.creatorUid);
+            _that.creatorUid,
+            _that.budgetRange,
+            _that.tips);
     }
   }
 
@@ -331,10 +380,13 @@ extension PlaceModelPatterns on PlaceModel {
             String description,
             double lat,
             double lng,
+            String geohash,
             String category,
             double rating,
             String? imageUrl,
-            String? creatorUid)?
+            String? creatorUid,
+            String budgetRange,
+            List<String> tips)?
         $default,
   ) {
     final _that = this;
@@ -346,10 +398,13 @@ extension PlaceModelPatterns on PlaceModel {
             _that.description,
             _that.lat,
             _that.lng,
+            _that.geohash,
             _that.category,
             _that.rating,
             _that.imageUrl,
-            _that.creatorUid);
+            _that.creatorUid,
+            _that.budgetRange,
+            _that.tips);
       case _:
         return null;
     }
@@ -365,11 +420,15 @@ class _PlaceModel extends PlaceModel {
       required this.description,
       required this.lat,
       required this.lng,
+      this.geohash = '',
       required this.category,
       this.rating = 0.0,
       this.imageUrl,
-      this.creatorUid})
-      : super._();
+      this.creatorUid,
+      this.budgetRange = '',
+      final List<String> tips = const []})
+      : _tips = tips,
+        super._();
   factory _PlaceModel.fromJson(Map<String, dynamic> json) =>
       _$PlaceModelFromJson(json);
 
@@ -384,6 +443,9 @@ class _PlaceModel extends PlaceModel {
   @override
   final double lng;
   @override
+  @JsonKey()
+  final String geohash;
+  @override
   final String category;
   @override
   @JsonKey()
@@ -392,6 +454,17 @@ class _PlaceModel extends PlaceModel {
   final String? imageUrl;
   @override
   final String? creatorUid;
+  @override
+  @JsonKey()
+  final String budgetRange;
+  final List<String> _tips;
+  @override
+  @JsonKey()
+  List<String> get tips {
+    if (_tips is EqualUnmodifiableListView) return _tips;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_tips);
+  }
 
   /// Create a copy of PlaceModel
   /// with the given fields replaced by the non-null parameter values.
@@ -419,23 +492,39 @@ class _PlaceModel extends PlaceModel {
                 other.description == description) &&
             (identical(other.lat, lat) || other.lat == lat) &&
             (identical(other.lng, lng) || other.lng == lng) &&
+            (identical(other.geohash, geohash) || other.geohash == geohash) &&
             (identical(other.category, category) ||
                 other.category == category) &&
             (identical(other.rating, rating) || other.rating == rating) &&
             (identical(other.imageUrl, imageUrl) ||
                 other.imageUrl == imageUrl) &&
             (identical(other.creatorUid, creatorUid) ||
-                other.creatorUid == creatorUid));
+                other.creatorUid == creatorUid) &&
+            (identical(other.budgetRange, budgetRange) ||
+                other.budgetRange == budgetRange) &&
+            const DeepCollectionEquality().equals(other._tips, _tips));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, name, description, lat, lng,
-      category, rating, imageUrl, creatorUid);
+  int get hashCode => Object.hash(
+      runtimeType,
+      id,
+      name,
+      description,
+      lat,
+      lng,
+      geohash,
+      category,
+      rating,
+      imageUrl,
+      creatorUid,
+      budgetRange,
+      const DeepCollectionEquality().hash(_tips));
 
   @override
   String toString() {
-    return 'PlaceModel(id: $id, name: $name, description: $description, lat: $lat, lng: $lng, category: $category, rating: $rating, imageUrl: $imageUrl, creatorUid: $creatorUid)';
+    return 'PlaceModel(id: $id, name: $name, description: $description, lat: $lat, lng: $lng, geohash: $geohash, category: $category, rating: $rating, imageUrl: $imageUrl, creatorUid: $creatorUid, budgetRange: $budgetRange, tips: $tips)';
   }
 }
 
@@ -453,10 +542,13 @@ abstract mixin class _$PlaceModelCopyWith<$Res>
       String description,
       double lat,
       double lng,
+      String geohash,
       String category,
       double rating,
       String? imageUrl,
-      String? creatorUid});
+      String? creatorUid,
+      String budgetRange,
+      List<String> tips});
 }
 
 /// @nodoc
@@ -476,10 +568,13 @@ class __$PlaceModelCopyWithImpl<$Res> implements _$PlaceModelCopyWith<$Res> {
     Object? description = null,
     Object? lat = null,
     Object? lng = null,
+    Object? geohash = null,
     Object? category = null,
     Object? rating = null,
     Object? imageUrl = freezed,
     Object? creatorUid = freezed,
+    Object? budgetRange = null,
+    Object? tips = null,
   }) {
     return _then(_PlaceModel(
       id: null == id
@@ -502,6 +597,10 @@ class __$PlaceModelCopyWithImpl<$Res> implements _$PlaceModelCopyWith<$Res> {
           ? _self.lng
           : lng // ignore: cast_nullable_to_non_nullable
               as double,
+      geohash: null == geohash
+          ? _self.geohash
+          : geohash // ignore: cast_nullable_to_non_nullable
+              as String,
       category: null == category
           ? _self.category
           : category // ignore: cast_nullable_to_non_nullable
@@ -518,6 +617,14 @@ class __$PlaceModelCopyWithImpl<$Res> implements _$PlaceModelCopyWith<$Res> {
           ? _self.creatorUid
           : creatorUid // ignore: cast_nullable_to_non_nullable
               as String?,
+      budgetRange: null == budgetRange
+          ? _self.budgetRange
+          : budgetRange // ignore: cast_nullable_to_non_nullable
+              as String,
+      tips: null == tips
+          ? _self._tips
+          : tips // ignore: cast_nullable_to_non_nullable
+              as List<String>,
     ));
   }
 }

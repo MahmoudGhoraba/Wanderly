@@ -2,9 +2,14 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:wanderly/core/l10n/l10n.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
+import 'package:wanderly/features/chat/data/chat_repository.dart';
 import 'package:wanderly/features/chat/domain/chat_message.dart';
+import 'package:wanderly/features/chat/presentation/providers/chat_availability_provider.dart';
 import 'package:wanderly/features/chat/presentation/providers/chat_provider.dart';
+import 'package:wanderly/shared/models/chat_availability.dart';
+import 'package:wanderly/shared/widgets/translated_text.dart';
 
 class ConversationScreen extends ConsumerStatefulWidget {
   const ConversationScreen({
@@ -60,13 +65,45 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     }
   }
 
+  Future<void> _setBlocked({
+    required String chatId,
+    required String userId,
+    required bool blocked,
+  }) async {
+    await ref
+        .read(chatRepositoryProvider)
+        .setUserBlocked(chatId, userId, blocked: blocked);
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    final targetLanguage = Localizations.localeOf(context).languageCode;
     final currentUid = FirebaseAuth.instance.currentUser?.uid ?? '';
     final messagesAsync =
         ref.watch(chatMessagesProvider(widget.chatId));
+    final metaAsync = ref.watch(chatMetaProvider(widget.chatId));
+    final meta = metaAsync.valueOrNull;
+    final ownerId = meta?.ownerId;
+    final otherUserId = meta?.participantIds
+      .where((id) => id != currentUid)
+      .firstOrNull;
+    final isOwner = ownerId != null && ownerId == currentUid;
+    final isBlocked = meta?.blockedUserIds.isNotEmpty == true;
+    final availabilityAsync = ownerId != null && ownerId != currentUid
+      ? ref.watch(chatAvailabilityProvider(ownerId))
+      : null;
+    final availability = availabilityAsync?.valueOrNull;
+    final isAvailable = availability?.isAvailable(DateTime.now()) ?? true;
+    final behavior = availability?.behavior ?? ChatAvailabilityBehavior.allow;
+    final shouldBlockBySchedule = !isAvailable &&
+      (behavior == ChatAvailabilityBehavior.block);
+    final showOffline = !isAvailable &&
+      (behavior == ChatAvailabilityBehavior.offline ||
+        behavior == ChatAvailabilityBehavior.allow);
+    final canSend = !isBlocked && !shouldBlockBySchedule;
 
     // Auto-scroll whenever new messages arrive.
     ref.listen(chatMessagesProvider(widget.chatId), (_, next) {
@@ -84,12 +121,44 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           children: [
             Text(widget.placeName, style: tt.titleMedium),
             Text(
-              'Conversation',
+              l10n.conversation,
               style: tt.labelSmall
                   ?.copyWith(color: cs.onSurfaceVariant),
             ),
           ],
         ),
+        actions: [
+          if (otherUserId != null)
+            PopupMenuButton<String>(
+              onSelected: (value) {
+                if (value == 'block') {
+                  _setBlocked(
+                    chatId: widget.chatId,
+                    userId: otherUserId,
+                    blocked: true,
+                  );
+                } else if (value == 'unblock') {
+                  _setBlocked(
+                    chatId: widget.chatId,
+                    userId: otherUserId,
+                    blocked: false,
+                  );
+                }
+              },
+              itemBuilder: (context) {
+                final isBlockedUser =
+                    meta?.blockedUserIds.contains(otherUserId) == true;
+                return [
+                  PopupMenuItem(
+                    value: isBlockedUser ? 'unblock' : 'block',
+                    child: Text(
+                      isBlockedUser ? l10n.unblockUser : l10n.blockUser,
+                    ),
+                  ),
+                ];
+              },
+            ),
+        ],
       ),
       body: Column(
         children: [
@@ -99,7 +168,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                   const Center(child: CircularProgressIndicator()),
               error: (_, __) => Center(
                 child: Text(
-                  'Could not load messages.',
+                  l10n.couldNotLoadMessages,
                   style: tt.bodyMedium
                       ?.copyWith(color: cs.onSurfaceVariant),
                 ),
@@ -111,7 +180,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                       padding:
                           const EdgeInsets.all(WanderlySpacing.xxxl),
                       child: Text(
-                        'Say hello! Ask the owner anything about this place.',
+                        l10n.sayHello,
                         style: tt.bodyMedium
                             ?.copyWith(color: cs.onSurfaceVariant),
                         textAlign: TextAlign.center,
@@ -129,14 +198,41 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                   itemBuilder: (_, i) => _MessageBubble(
                     message: messages[i],
                     isMine: messages[i].senderId == currentUid,
+                    targetLanguage: targetLanguage,
                   ),
                 );
               },
             ),
           ),
+          if (isBlocked)
+            _StatusBanner(
+              message: meta?.blockedUserIds.contains(otherUserId) == true
+                  ? 'You have blocked this conversation'
+                  : 'This conversation is blocked',
+              color: const Color(0xFFFDE8E8),
+              textColor: const Color(0xFFE53E3E),
+            )
+          else if (shouldBlockBySchedule)
+            _StatusBanner(
+              message: l10n.ownerUnavailableNow,
+              color: cs.surfaceContainerHigh,
+              textColor: cs.onSurfaceVariant,
+            )
+          else if (showOffline)
+            _StatusBanner(
+              message: l10n.ownerOffline,
+              color: cs.surfaceContainerHigh,
+              textColor: cs.onSurfaceVariant,
+            ),
           _InputBar(
             controller: _textController,
             isSending: _isSending,
+            enabled: canSend,
+            hintText: isBlocked
+                ? l10n.messagingDisabled
+                : shouldBlockBySchedule
+                    ? l10n.ownerUnavailable
+                    : l10n.typeMessage,
             onSend: _send,
           ),
         ],
@@ -151,10 +247,12 @@ class _MessageBubble extends StatelessWidget {
   const _MessageBubble({
     required this.message,
     required this.isMine,
+    required this.targetLanguage,
   });
 
   final ChatMessage message;
   final bool isMine;
+  final String targetLanguage;
 
   @override
   Widget build(BuildContext context) {
@@ -211,12 +309,17 @@ class _MessageBubble extends StatelessWidget {
                     ? CrossAxisAlignment.end
                     : CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    message.text,
-                    style: tt.bodyMedium?.copyWith(
-                      color: isMine ? cs.onPrimary : cs.onSurface,
+                  if (isMine)
+                    Text(
+                      message.text,
+                      style: tt.bodyMedium?.copyWith(color: cs.onPrimary),
+                    )
+                  else
+                    TranslatedText(
+                      text: message.text,
+                      targetLanguage: targetLanguage,
+                      style: tt.bodyMedium?.copyWith(color: cs.onSurface),
                     ),
-                  ),
                   const SizedBox(height: 2),
                   Text(
                     timeStr,
@@ -244,11 +347,15 @@ class _InputBar extends StatelessWidget {
   const _InputBar({
     required this.controller,
     required this.isSending,
+    required this.enabled,
+    required this.hintText,
     required this.onSend,
   });
 
   final TextEditingController controller;
   final bool isSending;
+  final bool enabled;
+  final String hintText;
   final VoidCallback onSend;
 
   @override
@@ -274,9 +381,10 @@ class _InputBar extends StatelessWidget {
                   minLines: 1,
                   maxLines: 4,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    hintText: 'Type a message…',
-                    contentPadding: EdgeInsets.symmetric(
+                  enabled: enabled,
+                  decoration: InputDecoration(
+                    hintText: hintText,
+                    contentPadding: const EdgeInsets.symmetric(
                       horizontal: WanderlySpacing.lg,
                       vertical: WanderlySpacing.md,
                     ),
@@ -289,7 +397,7 @@ class _InputBar extends StatelessWidget {
                 color: cs.primary,
                 shape: const CircleBorder(),
                 child: InkWell(
-                  onTap: isSending ? null : onSend,
+                  onTap: isSending || !enabled ? null : onSend,
                   customBorder: const CircleBorder(),
                   child: Padding(
                     padding: const EdgeInsets.all(WanderlySpacing.md),
@@ -313,6 +421,35 @@ class _InputBar extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _StatusBanner extends StatelessWidget {
+  const _StatusBanner({
+    required this.message,
+    required this.color,
+    required this.textColor,
+  });
+
+  final String message;
+  final Color color;
+  final Color textColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    return Container(
+      width: double.infinity,
+      color: color,
+      padding: const EdgeInsets.symmetric(
+        horizontal: WanderlySpacing.lg,
+        vertical: WanderlySpacing.sm,
+      ),
+      child: Text(
+        message,
+        style: tt.bodySmall?.copyWith(color: textColor),
       ),
     );
   }

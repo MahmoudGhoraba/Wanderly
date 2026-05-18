@@ -20,8 +20,18 @@ mixin _$UserModel {
   String? get photoUrl;
   List<String> get favoriteIds;
   List<String> get preferredCategories;
+  String get preferredLanguage;
   String get budgetRange;
+  double get minRating;
+  double get maxDistanceKm;
   int get contributionScore;
+  int get placesCount;
+  int get reviewsCount;
+  int get chatsCount;
+  int get helpfulCount;
+  bool get isSuperUser;
+  String get superTier;
+  List<String> get superBadges;
   bool get isPremium;
 
   /// Create a copy of UserModel
@@ -49,31 +59,62 @@ mixin _$UserModel {
                 .equals(other.favoriteIds, favoriteIds) &&
             const DeepCollectionEquality()
                 .equals(other.preferredCategories, preferredCategories) &&
+            (identical(other.preferredLanguage, preferredLanguage) ||
+                other.preferredLanguage == preferredLanguage) &&
             (identical(other.budgetRange, budgetRange) ||
                 other.budgetRange == budgetRange) &&
+            (identical(other.minRating, minRating) ||
+                other.minRating == minRating) &&
+            (identical(other.maxDistanceKm, maxDistanceKm) ||
+                other.maxDistanceKm == maxDistanceKm) &&
             (identical(other.contributionScore, contributionScore) ||
                 other.contributionScore == contributionScore) &&
+            (identical(other.placesCount, placesCount) ||
+                other.placesCount == placesCount) &&
+            (identical(other.reviewsCount, reviewsCount) ||
+                other.reviewsCount == reviewsCount) &&
+            (identical(other.chatsCount, chatsCount) ||
+                other.chatsCount == chatsCount) &&
+            (identical(other.helpfulCount, helpfulCount) ||
+                other.helpfulCount == helpfulCount) &&
+            (identical(other.isSuperUser, isSuperUser) ||
+                other.isSuperUser == isSuperUser) &&
+            (identical(other.superTier, superTier) ||
+                other.superTier == superTier) &&
+            const DeepCollectionEquality()
+                .equals(other.superBadges, superBadges) &&
             (identical(other.isPremium, isPremium) ||
                 other.isPremium == isPremium));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      uid,
-      email,
-      displayName,
-      photoUrl,
-      const DeepCollectionEquality().hash(favoriteIds),
-      const DeepCollectionEquality().hash(preferredCategories),
-      budgetRange,
-      contributionScore,
-      isPremium);
+  int get hashCode => Object.hashAll([
+        runtimeType,
+        uid,
+        email,
+        displayName,
+        photoUrl,
+        const DeepCollectionEquality().hash(favoriteIds),
+        const DeepCollectionEquality().hash(preferredCategories),
+        preferredLanguage,
+        budgetRange,
+        minRating,
+        maxDistanceKm,
+        contributionScore,
+        placesCount,
+        reviewsCount,
+        chatsCount,
+        helpfulCount,
+        isSuperUser,
+        superTier,
+        const DeepCollectionEquality().hash(superBadges),
+        isPremium
+      ]);
 
   @override
   String toString() {
-    return 'UserModel(uid: $uid, email: $email, displayName: $displayName, photoUrl: $photoUrl, favoriteIds: $favoriteIds, preferredCategories: $preferredCategories, budgetRange: $budgetRange, contributionScore: $contributionScore, isPremium: $isPremium)';
+    return 'UserModel(uid: $uid, email: $email, displayName: $displayName, photoUrl: $photoUrl, favoriteIds: $favoriteIds, preferredCategories: $preferredCategories, preferredLanguage: $preferredLanguage, budgetRange: $budgetRange, minRating: $minRating, maxDistanceKm: $maxDistanceKm, contributionScore: $contributionScore, placesCount: $placesCount, reviewsCount: $reviewsCount, chatsCount: $chatsCount, helpfulCount: $helpfulCount, isSuperUser: $isSuperUser, superTier: $superTier, superBadges: $superBadges, isPremium: $isPremium)';
   }
 }
 
@@ -89,8 +130,18 @@ abstract mixin class $UserModelCopyWith<$Res> {
       String? photoUrl,
       List<String> favoriteIds,
       List<String> preferredCategories,
+      String preferredLanguage,
       String budgetRange,
+      double minRating,
+      double maxDistanceKm,
       int contributionScore,
+      int placesCount,
+      int reviewsCount,
+      int chatsCount,
+      int helpfulCount,
+      bool isSuperUser,
+      String superTier,
+      List<String> superBadges,
       bool isPremium});
 }
 
@@ -112,8 +163,18 @@ class _$UserModelCopyWithImpl<$Res> implements $UserModelCopyWith<$Res> {
     Object? photoUrl = freezed,
     Object? favoriteIds = null,
     Object? preferredCategories = null,
+    Object? preferredLanguage = null,
     Object? budgetRange = null,
+    Object? minRating = null,
+    Object? maxDistanceKm = null,
     Object? contributionScore = null,
+    Object? placesCount = null,
+    Object? reviewsCount = null,
+    Object? chatsCount = null,
+    Object? helpfulCount = null,
+    Object? isSuperUser = null,
+    Object? superTier = null,
+    Object? superBadges = null,
     Object? isPremium = null,
   }) {
     return _then(_self.copyWith(
@@ -141,14 +202,54 @@ class _$UserModelCopyWithImpl<$Res> implements $UserModelCopyWith<$Res> {
           ? _self.preferredCategories
           : preferredCategories // ignore: cast_nullable_to_non_nullable
               as List<String>,
+      preferredLanguage: null == preferredLanguage
+          ? _self.preferredLanguage
+          : preferredLanguage // ignore: cast_nullable_to_non_nullable
+              as String,
       budgetRange: null == budgetRange
           ? _self.budgetRange
           : budgetRange // ignore: cast_nullable_to_non_nullable
               as String,
+      minRating: null == minRating
+          ? _self.minRating
+          : minRating // ignore: cast_nullable_to_non_nullable
+              as double,
+      maxDistanceKm: null == maxDistanceKm
+          ? _self.maxDistanceKm
+          : maxDistanceKm // ignore: cast_nullable_to_non_nullable
+              as double,
       contributionScore: null == contributionScore
           ? _self.contributionScore
           : contributionScore // ignore: cast_nullable_to_non_nullable
               as int,
+      placesCount: null == placesCount
+          ? _self.placesCount
+          : placesCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      reviewsCount: null == reviewsCount
+          ? _self.reviewsCount
+          : reviewsCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      chatsCount: null == chatsCount
+          ? _self.chatsCount
+          : chatsCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      helpfulCount: null == helpfulCount
+          ? _self.helpfulCount
+          : helpfulCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      isSuperUser: null == isSuperUser
+          ? _self.isSuperUser
+          : isSuperUser // ignore: cast_nullable_to_non_nullable
+              as bool,
+      superTier: null == superTier
+          ? _self.superTier
+          : superTier // ignore: cast_nullable_to_non_nullable
+              as String,
+      superBadges: null == superBadges
+          ? _self.superBadges
+          : superBadges // ignore: cast_nullable_to_non_nullable
+              as List<String>,
       isPremium: null == isPremium
           ? _self.isPremium
           : isPremium // ignore: cast_nullable_to_non_nullable
@@ -255,8 +356,18 @@ extension UserModelPatterns on UserModel {
             String? photoUrl,
             List<String> favoriteIds,
             List<String> preferredCategories,
+            String preferredLanguage,
             String budgetRange,
+            double minRating,
+            double maxDistanceKm,
             int contributionScore,
+            int placesCount,
+            int reviewsCount,
+            int chatsCount,
+            int helpfulCount,
+            bool isSuperUser,
+            String superTier,
+            List<String> superBadges,
             bool isPremium)?
         $default, {
     required TResult orElse(),
@@ -271,8 +382,18 @@ extension UserModelPatterns on UserModel {
             _that.photoUrl,
             _that.favoriteIds,
             _that.preferredCategories,
+            _that.preferredLanguage,
             _that.budgetRange,
+            _that.minRating,
+            _that.maxDistanceKm,
             _that.contributionScore,
+            _that.placesCount,
+            _that.reviewsCount,
+            _that.chatsCount,
+            _that.helpfulCount,
+            _that.isSuperUser,
+            _that.superTier,
+            _that.superBadges,
             _that.isPremium);
       case _:
         return orElse();
@@ -301,8 +422,18 @@ extension UserModelPatterns on UserModel {
             String? photoUrl,
             List<String> favoriteIds,
             List<String> preferredCategories,
+            String preferredLanguage,
             String budgetRange,
+            double minRating,
+            double maxDistanceKm,
             int contributionScore,
+            int placesCount,
+            int reviewsCount,
+            int chatsCount,
+            int helpfulCount,
+            bool isSuperUser,
+            String superTier,
+            List<String> superBadges,
             bool isPremium)
         $default,
   ) {
@@ -316,8 +447,18 @@ extension UserModelPatterns on UserModel {
             _that.photoUrl,
             _that.favoriteIds,
             _that.preferredCategories,
+            _that.preferredLanguage,
             _that.budgetRange,
+            _that.minRating,
+            _that.maxDistanceKm,
             _that.contributionScore,
+            _that.placesCount,
+            _that.reviewsCount,
+            _that.chatsCount,
+            _that.helpfulCount,
+            _that.isSuperUser,
+            _that.superTier,
+            _that.superBadges,
             _that.isPremium);
     }
   }
@@ -343,8 +484,18 @@ extension UserModelPatterns on UserModel {
             String? photoUrl,
             List<String> favoriteIds,
             List<String> preferredCategories,
+            String preferredLanguage,
             String budgetRange,
+            double minRating,
+            double maxDistanceKm,
             int contributionScore,
+            int placesCount,
+            int reviewsCount,
+            int chatsCount,
+            int helpfulCount,
+            bool isSuperUser,
+            String superTier,
+            List<String> superBadges,
             bool isPremium)?
         $default,
   ) {
@@ -358,8 +509,18 @@ extension UserModelPatterns on UserModel {
             _that.photoUrl,
             _that.favoriteIds,
             _that.preferredCategories,
+            _that.preferredLanguage,
             _that.budgetRange,
+            _that.minRating,
+            _that.maxDistanceKm,
             _that.contributionScore,
+            _that.placesCount,
+            _that.reviewsCount,
+            _that.chatsCount,
+            _that.helpfulCount,
+            _that.isSuperUser,
+            _that.superTier,
+            _that.superBadges,
             _that.isPremium);
       case _:
         return null;
@@ -377,11 +538,22 @@ class _UserModel implements UserModel {
       this.photoUrl,
       final List<String> favoriteIds = const [],
       final List<String> preferredCategories = const [],
+      this.preferredLanguage = '',
       this.budgetRange = '',
+      this.minRating = 0,
+      this.maxDistanceKm = 500,
       this.contributionScore = 0,
+      this.placesCount = 0,
+      this.reviewsCount = 0,
+      this.chatsCount = 0,
+      this.helpfulCount = 0,
+      this.isSuperUser = false,
+      this.superTier = '',
+      final List<String> superBadges = const [],
       this.isPremium = false})
       : _favoriteIds = favoriteIds,
-        _preferredCategories = preferredCategories;
+        _preferredCategories = preferredCategories,
+        _superBadges = superBadges;
   factory _UserModel.fromJson(Map<String, dynamic> json) =>
       _$UserModelFromJson(json);
 
@@ -414,10 +586,46 @@ class _UserModel implements UserModel {
 
   @override
   @JsonKey()
+  final String preferredLanguage;
+  @override
+  @JsonKey()
   final String budgetRange;
   @override
   @JsonKey()
+  final double minRating;
+  @override
+  @JsonKey()
+  final double maxDistanceKm;
+  @override
+  @JsonKey()
   final int contributionScore;
+  @override
+  @JsonKey()
+  final int placesCount;
+  @override
+  @JsonKey()
+  final int reviewsCount;
+  @override
+  @JsonKey()
+  final int chatsCount;
+  @override
+  @JsonKey()
+  final int helpfulCount;
+  @override
+  @JsonKey()
+  final bool isSuperUser;
+  @override
+  @JsonKey()
+  final String superTier;
+  final List<String> _superBadges;
+  @override
+  @JsonKey()
+  List<String> get superBadges {
+    if (_superBadges is EqualUnmodifiableListView) return _superBadges;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_superBadges);
+  }
+
   @override
   @JsonKey()
   final bool isPremium;
@@ -452,31 +660,62 @@ class _UserModel implements UserModel {
                 .equals(other._favoriteIds, _favoriteIds) &&
             const DeepCollectionEquality()
                 .equals(other._preferredCategories, _preferredCategories) &&
+            (identical(other.preferredLanguage, preferredLanguage) ||
+                other.preferredLanguage == preferredLanguage) &&
             (identical(other.budgetRange, budgetRange) ||
                 other.budgetRange == budgetRange) &&
+            (identical(other.minRating, minRating) ||
+                other.minRating == minRating) &&
+            (identical(other.maxDistanceKm, maxDistanceKm) ||
+                other.maxDistanceKm == maxDistanceKm) &&
             (identical(other.contributionScore, contributionScore) ||
                 other.contributionScore == contributionScore) &&
+            (identical(other.placesCount, placesCount) ||
+                other.placesCount == placesCount) &&
+            (identical(other.reviewsCount, reviewsCount) ||
+                other.reviewsCount == reviewsCount) &&
+            (identical(other.chatsCount, chatsCount) ||
+                other.chatsCount == chatsCount) &&
+            (identical(other.helpfulCount, helpfulCount) ||
+                other.helpfulCount == helpfulCount) &&
+            (identical(other.isSuperUser, isSuperUser) ||
+                other.isSuperUser == isSuperUser) &&
+            (identical(other.superTier, superTier) ||
+                other.superTier == superTier) &&
+            const DeepCollectionEquality()
+                .equals(other._superBadges, _superBadges) &&
             (identical(other.isPremium, isPremium) ||
                 other.isPremium == isPremium));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      uid,
-      email,
-      displayName,
-      photoUrl,
-      const DeepCollectionEquality().hash(_favoriteIds),
-      const DeepCollectionEquality().hash(_preferredCategories),
-      budgetRange,
-      contributionScore,
-      isPremium);
+  int get hashCode => Object.hashAll([
+        runtimeType,
+        uid,
+        email,
+        displayName,
+        photoUrl,
+        const DeepCollectionEquality().hash(_favoriteIds),
+        const DeepCollectionEquality().hash(_preferredCategories),
+        preferredLanguage,
+        budgetRange,
+        minRating,
+        maxDistanceKm,
+        contributionScore,
+        placesCount,
+        reviewsCount,
+        chatsCount,
+        helpfulCount,
+        isSuperUser,
+        superTier,
+        const DeepCollectionEquality().hash(_superBadges),
+        isPremium
+      ]);
 
   @override
   String toString() {
-    return 'UserModel(uid: $uid, email: $email, displayName: $displayName, photoUrl: $photoUrl, favoriteIds: $favoriteIds, preferredCategories: $preferredCategories, budgetRange: $budgetRange, contributionScore: $contributionScore, isPremium: $isPremium)';
+    return 'UserModel(uid: $uid, email: $email, displayName: $displayName, photoUrl: $photoUrl, favoriteIds: $favoriteIds, preferredCategories: $preferredCategories, preferredLanguage: $preferredLanguage, budgetRange: $budgetRange, minRating: $minRating, maxDistanceKm: $maxDistanceKm, contributionScore: $contributionScore, placesCount: $placesCount, reviewsCount: $reviewsCount, chatsCount: $chatsCount, helpfulCount: $helpfulCount, isSuperUser: $isSuperUser, superTier: $superTier, superBadges: $superBadges, isPremium: $isPremium)';
   }
 }
 
@@ -495,8 +734,18 @@ abstract mixin class _$UserModelCopyWith<$Res>
       String? photoUrl,
       List<String> favoriteIds,
       List<String> preferredCategories,
+      String preferredLanguage,
       String budgetRange,
+      double minRating,
+      double maxDistanceKm,
       int contributionScore,
+      int placesCount,
+      int reviewsCount,
+      int chatsCount,
+      int helpfulCount,
+      bool isSuperUser,
+      String superTier,
+      List<String> superBadges,
       bool isPremium});
 }
 
@@ -518,8 +767,18 @@ class __$UserModelCopyWithImpl<$Res> implements _$UserModelCopyWith<$Res> {
     Object? photoUrl = freezed,
     Object? favoriteIds = null,
     Object? preferredCategories = null,
+    Object? preferredLanguage = null,
     Object? budgetRange = null,
+    Object? minRating = null,
+    Object? maxDistanceKm = null,
     Object? contributionScore = null,
+    Object? placesCount = null,
+    Object? reviewsCount = null,
+    Object? chatsCount = null,
+    Object? helpfulCount = null,
+    Object? isSuperUser = null,
+    Object? superTier = null,
+    Object? superBadges = null,
     Object? isPremium = null,
   }) {
     return _then(_UserModel(
@@ -547,14 +806,54 @@ class __$UserModelCopyWithImpl<$Res> implements _$UserModelCopyWith<$Res> {
           ? _self._preferredCategories
           : preferredCategories // ignore: cast_nullable_to_non_nullable
               as List<String>,
+      preferredLanguage: null == preferredLanguage
+          ? _self.preferredLanguage
+          : preferredLanguage // ignore: cast_nullable_to_non_nullable
+              as String,
       budgetRange: null == budgetRange
           ? _self.budgetRange
           : budgetRange // ignore: cast_nullable_to_non_nullable
               as String,
+      minRating: null == minRating
+          ? _self.minRating
+          : minRating // ignore: cast_nullable_to_non_nullable
+              as double,
+      maxDistanceKm: null == maxDistanceKm
+          ? _self.maxDistanceKm
+          : maxDistanceKm // ignore: cast_nullable_to_non_nullable
+              as double,
       contributionScore: null == contributionScore
           ? _self.contributionScore
           : contributionScore // ignore: cast_nullable_to_non_nullable
               as int,
+      placesCount: null == placesCount
+          ? _self.placesCount
+          : placesCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      reviewsCount: null == reviewsCount
+          ? _self.reviewsCount
+          : reviewsCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      chatsCount: null == chatsCount
+          ? _self.chatsCount
+          : chatsCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      helpfulCount: null == helpfulCount
+          ? _self.helpfulCount
+          : helpfulCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      isSuperUser: null == isSuperUser
+          ? _self.isSuperUser
+          : isSuperUser // ignore: cast_nullable_to_non_nullable
+              as bool,
+      superTier: null == superTier
+          ? _self.superTier
+          : superTier // ignore: cast_nullable_to_non_nullable
+              as String,
+      superBadges: null == superBadges
+          ? _self._superBadges
+          : superBadges // ignore: cast_nullable_to_non_nullable
+              as List<String>,
       isPremium: null == isPremium
           ? _self.isPremium
           : isPremium // ignore: cast_nullable_to_non_nullable

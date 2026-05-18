@@ -157,7 +157,7 @@ class _ReviewsProviderElement
   String get placeId => (origin as ReviewsProvider).placeId;
 }
 
-String _$addReviewNotifierHash() => r'a4071a1440994e7f8990878b01d8bc4670845407';
+String _$addReviewNotifierHash() => r'dafec55f7d345f6c39346ed91272fc7bc78dc695';
 
 /// See also [AddReviewNotifier].
 @ProviderFor(AddReviewNotifier)

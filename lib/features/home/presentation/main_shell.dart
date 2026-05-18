@@ -8,17 +8,23 @@ import 'package:wanderly/core/services/connectivity_service.dart';
 import 'package:wanderly/core/services/notification_service.dart';
 import 'package:wanderly/features/chat/domain/chat_meta.dart';
 import 'package:wanderly/features/chat/presentation/providers/chat_provider.dart';
+import 'package:wanderly/core/l10n/l10n.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
 import 'package:wanderly/features/chat/presentation/screens/chat_list_screen.dart';
 import 'package:wanderly/features/chatbot/presentation/screens/chatbot_screen.dart';
 import 'package:wanderly/features/home/presentation/providers/shell_providers.dart';
 import 'package:wanderly/features/maps/data/place_repository.dart';
 import 'package:wanderly/features/maps/presentation/explore_screen.dart';
+import 'package:wanderly/features/maps/presentation/screens/add_place_screen.dart';
 import 'package:wanderly/features/maps/presentation/providers/map_interaction_provider.dart';
-import 'package:wanderly/features/maps/presentation/screens/search_screen.dart';
 import 'package:wanderly/features/notifications/data/proximity_service.dart';
+import 'package:wanderly/features/notifications/data/place_reminder_service.dart';
+import 'package:wanderly/features/notifications/presentation/providers/place_reminder_provider.dart';
+import 'package:wanderly/features/profile/presentation/screens/leaderboard_screen.dart';
 import 'package:wanderly/features/profile/presentation/screens/profile_screen.dart';
+import 'package:wanderly/core/utils/geohash_utils.dart';
 import 'package:wanderly/shared/models/place_model.dart';
+import 'package:wanderly/shared/models/place_reminder.dart';
 
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
@@ -29,33 +35,13 @@ class MainShell extends ConsumerStatefulWidget {
 
 class _MainShellState extends ConsumerState<MainShell> {
   StreamSubscription<String>? _tapSub;
+  final Set<String> _geohashBackfilled = {};
 
   /// Tracks the last-known `lastMessageAt` per chatId so we can detect
   /// genuinely new incoming messages without re-notifying on app resume.
   Map<String, DateTime>? _knownChats;
 
-  static const _destinations = [
-    NavigationDestination(
-      icon: Icon(Icons.map_outlined),
-      selectedIcon: Icon(Icons.map_rounded),
-      label: 'Explore',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.search_outlined),
-      selectedIcon: Icon(Icons.search_rounded),
-      label: 'Search',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.forum_outlined),
-      selectedIcon: Icon(Icons.forum_rounded),
-      label: 'Chat',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.person_outline_rounded),
-      selectedIcon: Icon(Icons.person_rounded),
-      label: 'Profile',
-    ),
-  ];
+// No static const destinations since we translate labels dynamically.
 
   @override
   void initState() {
@@ -84,6 +70,7 @@ class _MainShellState extends ConsumerState<MainShell> {
 
     final places = ref.read(rawPlacesProvider).valueOrNull ?? [];
     ref.read(proximityServiceProvider).start(places);
+    ref.read(placeReminderServiceProvider).start();
 
     _tapSub = ref
         .read(notificationServiceProvider)
@@ -92,6 +79,9 @@ class _MainShellState extends ConsumerState<MainShell> {
   }
 
   void _onNotificationTap(String placeId) {
+    if (placeId.startsWith('reminder:')) {
+      placeId = placeId.substring('reminder:'.length);
+    }
     final places = ref.read(rawPlacesProvider).valueOrNull ?? [];
     final place = places.where((p) => p.id == placeId).firstOrNull;
     if (place == null) return;
@@ -145,6 +135,26 @@ class _MainShellState extends ConsumerState<MainShell> {
       final places = next.valueOrNull;
       if (places != null) {
         ref.read(proximityServiceProvider).updatePlaces(places);
+        for (final place in places) {
+          if (place.geohash.isNotEmpty) continue;
+          if (!_geohashBackfilled.add(place.id)) continue;
+          final hash = GeoHashUtils.encode(
+            place.lat,
+            place.lng,
+            precision: 5,
+          );
+          ref
+              .read(placeRepositoryProvider)
+              .updatePlaceGeohash(placeId: place.id, geohash: hash);
+        }
+      }
+    });
+
+    ref.listen<AsyncValue<List<PlaceReminder>>>(userRemindersProvider,
+        (_, next) {
+      final reminders = next.valueOrNull;
+      if (reminders != null) {
+        ref.read(placeReminderServiceProvider).updateReminders(reminders);
       }
     });
 
@@ -154,30 +164,120 @@ class _MainShellState extends ConsumerState<MainShell> {
     });
 
     return Scaffold(
-      body: Column(
+      body: Stack(
         children: [
-          _OfflineBanner(visible: isOffline),
-          Expanded(
-            child: IndexedStack(
-              index: currentIndex,
-              children: const [
-                ExploreScreen(),
-                SearchScreen(),
-                ChatListScreen(),
-                ProfileScreen(),
-              ],
-            ),
+          Column(
+            children: [
+              _OfflineBanner(visible: isOffline),
+              Expanded(
+                child: IndexedStack(
+                  index: currentIndex,
+                  children: const [
+                    ExploreScreen(),
+                    LeaderboardScreen(),
+                    ChatListScreen(),
+                    ProfileScreen(),
+                  ],
+                ),
+              ),
+            ],
           ),
+          _ChatbotBall(onTap: () => _openChatbot(context)),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: currentIndex,
-        onDestinationSelected: (i) =>
-            ref.read(currentTabProvider.notifier).state = i,
-        destinations: _destinations,
+      bottomNavigationBar: Container(
+        height: 76,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 10,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child: SafeArea(
+          top: false,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _buildNavItem(0, Icons.map_outlined, Icons.map_rounded, context.l10n.explore, currentIndex),
+              _buildNavItem(1, Icons.leaderboard_outlined, Icons.leaderboard_rounded, context.l10n.leaderboard, currentIndex),
+              _buildCenterAddButton(context),
+              _buildNavItem(2, Icons.forum_outlined, Icons.forum_rounded, context.l10n.messages, currentIndex),
+              _buildNavItem(3, Icons.person_outline_rounded, Icons.person_rounded, context.l10n.profile, currentIndex),
+            ],
+          ),
+        ),
       ),
-      floatingActionButton: _ChatbotBall(onTap: () => _openChatbot(context)),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+    );
+  }
+
+  Widget _buildNavItem(int index, IconData outlineIcon, IconData filledIcon, String label, int currentIndex) {
+    final isSelected = index == currentIndex;
+    final Color color = isSelected ? const Color(0xFF00C853) : Colors.grey[500]!;
+    
+    return Expanded(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            ref.read(currentTabProvider.notifier).state = index;
+          },
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                isSelected ? filledIcon : outlineIcon,
+                color: color,
+                size: 24,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 11,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCenterAddButton(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const AddPlaceScreen(),
+          ),
+        );
+      },
+      child: Container(
+        width: 48,
+        height: 48,
+        decoration: const BoxDecoration(
+          color: Color(0xFF00C853), // Premium Bright Green
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x3D00C853),
+              blurRadius: 8,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: const Icon(
+          Icons.add_rounded,
+          color: Colors.white,
+          size: 26,
+        ),
+      ),
     );
   }
 }
@@ -230,42 +330,63 @@ class _OfflineBanner extends StatelessWidget {
 
 // ─── Floating chatbot ball ────────────────────────────────────────────────────
 
-class _ChatbotBall extends StatelessWidget {
+class _ChatbotBall extends StatefulWidget {
   const _ChatbotBall({required this.onTap});
 
   final VoidCallback onTap;
 
   @override
+  State<_ChatbotBall> createState() => _ChatbotBallState();
+}
+
+class _ChatbotBallState extends State<_ChatbotBall> {
+  double _offsetX = 16;
+  double _offsetY = 100;
+  final double _ballSize = 60;
+
+  void _updatePosition(DragUpdateDetails details) {
+    setState(() {
+      _offsetX = (_offsetX + details.delta.dx).clamp(0, MediaQuery.of(context).size.width - _ballSize);
+      _offsetY = (_offsetY + details.delta.dy).clamp(0, MediaQuery.of(context).size.height - _ballSize - 76);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 60,
-        height: 60,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              WanderlyColors.primaryContainer,
-              WanderlyColors.primary,
+    return Positioned(
+      left: _offsetX,
+      top: _offsetY,
+      child: GestureDetector(
+        onTap: widget.onTap,
+        onPanUpdate: _updatePosition,
+        child: Container(
+          width: _ballSize,
+          height: _ballSize,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                WanderlyColors.primaryContainer,
+                WanderlyColors.primary,
+              ],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: cs.primary.withAlpha(80),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
             ],
           ),
-          boxShadow: [
-            BoxShadow(
-              color: cs.primary.withAlpha(80),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: const Icon(
-          Icons.auto_awesome_rounded,
-          color: WanderlyColors.onPrimary,
-          size: 26,
+          child: const Icon(
+            Icons.auto_awesome_rounded,
+            color: WanderlyColors.onPrimary,
+            size: 26,
+          ),
         ),
       ),
     );

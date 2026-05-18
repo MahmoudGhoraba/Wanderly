@@ -1,6 +1,6 @@
 // Stitch Design System — "The Serene Interface / Digital Sanctuary"
 // Source project: 556661483420822706
-// Color variant: TONAL_SPOT | Custom seed: #8E97FD | Mode: LIGHT
+// Color variant: TONAL_SPOT | Custom seed: #1E7A63 | Mode: LIGHT
 // Roundness: ROUND_FULL | Spacing scale: 3 | Fonts: Manrope (display/headline) + Inter (body/label)
 //
 // Rules encoded from design system:
@@ -15,38 +15,38 @@ import 'package:google_fonts/google_fonts.dart';
 // ─── Raw token constants ───────────────────────────────────────────────────
 
 abstract final class WanderlyColors {
-  // Primary — Indigo/Lavender
-  static const Color primary              = Color(0xFF575B8C);
-  static const Color onPrimary            = Color(0xFFFBF8FF);
-  static const Color primaryContainer     = Color(0xFFC2C5FD);
-  static const Color onPrimaryContainer   = Color(0xFF3A3E6C);
-  static const Color primaryFixed         = Color(0xFFC2C5FD);
-  static const Color primaryFixedDim      = Color(0xFFB4B7EE);
-  static const Color onPrimaryFixed       = Color(0xFF262A57);
-  static const Color onPrimaryFixedVar    = Color(0xFF434776);
-  static const Color primaryDim           = Color(0xFF4B4F7F);
+  // Primary — Premium Vibrant Green
+  static const Color primary              = Color(0xFF00C853);
+  static const Color onPrimary            = Color(0xFFFFFFFF);
+  static const Color primaryContainer     = Color(0xFFE8F5E9);
+  static const Color onPrimaryContainer   = Color(0xFF1B5E20);
+  static const Color primaryFixed         = Color(0xFFC8E6C9);
+  static const Color primaryFixedDim      = Color(0xFFA5D6A7);
+  static const Color onPrimaryFixed       = Color(0xFF003300);
+  static const Color onPrimaryFixedVar    = Color(0xFF2E7D32);
+  static const Color primaryDim           = Color(0xFF00A243);
 
-  // Secondary — Muted Slate
-  static const Color secondary              = Color(0xFF5C5D72);
-  static const Color onSecondary            = Color(0xFFFBF8FF);
-  static const Color secondaryContainer     = Color(0xFFE1E0F9);
-  static const Color onSecondaryContainer   = Color(0xFF4F5064);
-  static const Color secondaryFixed         = Color(0xFFE1E0F9);
-  static const Color secondaryFixedDim      = Color(0xFFD3D2EB);
-  static const Color onSecondaryFixed       = Color(0xFF3D3E51);
-  static const Color onSecondaryFixedVar    = Color(0xFF595A6F);
-  static const Color secondaryDim           = Color(0xFF505166);
+  // Secondary — Harmonious Forest Green
+  static const Color secondary              = Color(0xFF388E3C);
+  static const Color onSecondary            = Color(0xFFFFFFFF);
+  static const Color secondaryContainer     = Color(0xFFC8E6C9);
+  static const Color onSecondaryContainer   = Color(0xFF1B5E20);
+  static const Color secondaryFixed         = Color(0xFFC8E6C9);
+  static const Color secondaryFixedDim      = Color(0xFFA5D6A7);
+  static const Color onSecondaryFixed       = Color(0xFF003300);
+  static const Color onSecondaryFixedVar    = Color(0xFF2E7D32);
+  static const Color secondaryDim           = Color(0xFF2E7D32);
 
-  // Tertiary — Mauve/Dusty Rose
-  static const Color tertiary              = Color(0xFF72547A);
-  static const Color onTertiary            = Color(0xFFFFF7FB);
-  static const Color tertiaryContainer     = Color(0xFFF6D0FD);
-  static const Color onTertiaryContainer   = Color(0xFF614469);
-  static const Color tertiaryFixed         = Color(0xFFF6D0FD);
-  static const Color tertiaryFixedDim      = Color(0xFFE8C3EF);
-  static const Color onTertiaryFixed       = Color(0xFF4D3155);
-  static const Color onTertiaryFixedVar    = Color(0xFF6B4D73);
-  static const Color tertiaryDim           = Color(0xFF66496E);
+  // Tertiary — Warm Golden Amber Accent
+  static const Color tertiary              = Color(0xFFFBC02D);
+  static const Color onTertiary            = Color(0xFFFFFFFF);
+  static const Color tertiaryContainer     = Color(0xFFFFF9C4);
+  static const Color onTertiaryContainer   = Color(0xFFF57F17);
+  static const Color tertiaryFixed         = Color(0xFFFFF9C4);
+  static const Color tertiaryFixedDim      = Color(0xFFFFF59D);
+  static const Color onTertiaryFixed       = Color(0xFF5D4037);
+  static const Color onTertiaryFixedVar    = Color(0xFF8D6E63);
+  static const Color tertiaryDim           = Color(0xFFFBC02D);
 
   // Error
   static const Color error              = Color(0xFFA8364B);
@@ -56,32 +56,32 @@ abstract final class WanderlyColors {
   static const Color errorDim           = Color(0xFF6B0221);
 
   // Surface Hierarchy (Tonal Architecture — base → overlay order)
-  static const Color background               = Color(0xFFFBF8FE); // Base layer
-  static const Color onBackground             = Color(0xFF32323B);
-  static const Color surface                  = Color(0xFFFBF8FE); // Base layer
-  static const Color surfaceBright            = Color(0xFFFBF8FE);
-  static const Color surfaceDim               = Color(0xFFDBD9E4);
-  static const Color onSurface               = Color(0xFF32323B); // Never pure black
-  static const Color surfaceVariant           = Color(0xFFE3E1ED);
-  static const Color onSurfaceVariant         = Color(0xFF5F5E68);
-  static const Color surfaceTint              = Color(0xFF575B8C);
+  static const Color background               = Color(0xFFFAFAFA); // Base layer
+  static const Color onBackground             = Color(0xFF1A1A1A);
+  static const Color surface                  = Color(0xFFFAFAFA); // Base layer
+  static const Color surfaceBright            = Color(0xFFFAFAFA);
+  static const Color surfaceDim               = Color(0xFFECEFF1);
+  static const Color onSurface               = Color(0xFF1A1A1A); // Sleek dark charcoal, never pure black
+  static const Color surfaceVariant           = Color(0xFFECEFF1);
+  static const Color onSurfaceVariant         = Color(0xFF546E7A);
+  static const Color surfaceTint              = Color(0xFF00C853);
   static const Color surfaceContainerLowest   = Color(0xFFFFFFFF); // Cards/foreground
-  static const Color surfaceContainerLow      = Color(0xFFF5F2FB); // Secondary sections
-  static const Color surfaceContainer         = Color(0xFFEFECF6); // Primary sections
-  static const Color surfaceContainerHigh     = Color(0xFFE9E7F1); // Input fills
-  static const Color surfaceContainerHighest  = Color(0xFFE3E1ED); // Interactive overlays
+  static const Color surfaceContainerLow      = Color(0xFFF5F7F8); // Secondary sections
+  static const Color surfaceContainer         = Color(0xFFEDF0F2); // Primary sections
+  static const Color surfaceContainerHigh     = Color(0xFFE4E8EB); // Input fills
+  static const Color surfaceContainerHighest  = Color(0xFFDBE0E4); // Interactive overlays
 
   // Inverse
-  static const Color inverseSurface    = Color(0xFF0E0E12);
-  static const Color onInverseSurface  = Color(0xFF9E9CA2);
-  static const Color inversePrimary    = Color(0xFFC2C5FD);
+  static const Color inverseSurface    = Color(0xFF111615);
+  static const Color onInverseSurface  = Color(0xFFA2AAA6);
+  static const Color inversePrimary    = Color(0xFFB8E6D8);
 
   // Outline
-  static const Color outline         = Color(0xFF7A7A84);
-  static const Color outlineVariant  = Color(0xFFB2B1BC);
+  static const Color outline         = Color(0xFF6F7F79);
+  static const Color outlineVariant  = Color(0xFFAEBBB6);
 
   // Shadow (tinted with onSurface — never pure black per design system)
-  static const Color shadow = Color(0xFF32323B);
+  static const Color shadow = Color(0xFF2A3330);
   static const Color scrim  = Color(0xFF000000);
 }
 

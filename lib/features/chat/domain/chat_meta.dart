@@ -18,6 +18,8 @@ sealed class ChatMeta with _$ChatMeta {
     String? placeId,
     String? placeName,
     String? lastSenderId,
+    String? ownerId,
+    @Default([]) List<String> blockedUserIds,
   }) = _ChatMeta;
 
   factory ChatMeta.fromJson(Map<String, dynamic> json) =>
@@ -37,6 +39,10 @@ sealed class ChatMeta with _$ChatMeta {
       placeId: data['placeId'] as String?,
       placeName: data['placeName'] as String?,
       lastSenderId: data['lastSenderId'] as String?,
+      ownerId: data['ownerId'] as String?,
+      blockedUserIds: List<String>.from(
+        (data['blockedUserIds'] as List<dynamic>?) ?? const [],
+      ),
     );
   }
 }

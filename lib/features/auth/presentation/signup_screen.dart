@@ -77,7 +77,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       next.whenOrNull(
         error: (error, _) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(_errorMessage(error))),
+            SnackBar(
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: Colors.red[800],
+              content: Text(_errorMessage(error)),
+            ),
           );
         },
       );
@@ -88,200 +92,288 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
     return Scaffold(
       backgroundColor: cs.surface,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: WanderlySpacing.xxxl),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: WanderlySpacing.lg),
-
-                // Back button
-                IconButton(
-                  onPressed: () => context.go('/login'),
-                  icon: const Icon(Icons.arrow_back_rounded),
-                  style: IconButton.styleFrom(
-                    backgroundColor: cs.surfaceContainerHigh,
-                    foregroundColor: cs.onSurface,
-                  ),
-                ),
-
-                const SizedBox(height: WanderlySpacing.xxl),
-
-                Text(
-                  'Create account',
-                  style: tt.headlineMedium?.copyWith(
-                    color: cs.onSurface,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: WanderlySpacing.xs),
-                Text(
-                  'Join thousands of travelers worldwide',
-                  style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
-                ),
-
-                const SizedBox(height: WanderlySpacing.huge),
-
-                WanderlyInput(
-                  label: 'Full Name',
-                  controller: _nameController,
-                  prefixIcon: Icons.person_outline_rounded,
-                  keyboardType: TextInputType.name,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.name],
-                  onSubmitted: (_) =>
-                      FocusScope.of(context).requestFocus(_emailFocus),
-                  validator: (v) {
-                    if (v == null || v.trim().isEmpty) {
-                      return 'Name is required';
-                    }
-                    return null;
-                  },
-                ),
-
-                const SizedBox(height: WanderlySpacing.lg),
-
-                WanderlyInput(
-                  label: 'Email',
-                  controller: _emailController,
-                  focusNode: _emailFocus,
-                  prefixIcon: Icons.mail_outline_rounded,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.email],
-                  onSubmitted: (_) =>
-                      FocusScope.of(context).requestFocus(_passwordFocus),
-                  validator: (v) {
-                    if (v == null || v.trim().isEmpty) {
-                      return 'Email is required';
-                    }
-                    if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(v.trim())) {
-                      return 'Enter a valid email';
-                    }
-                    return null;
-                  },
-                ),
-
-                const SizedBox(height: WanderlySpacing.lg),
-
-                WanderlyInput(
-                  label: 'Password',
-                  controller: _passwordController,
-                  focusNode: _passwordFocus,
-                  isPassword: true,
-                  prefixIcon: Icons.lock_outline_rounded,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.newPassword],
-                  onSubmitted: (_) =>
-                      FocusScope.of(context).requestFocus(_confirmFocus),
-                  validator: (v) {
-                    if (v == null || v.isEmpty) return 'Password is required';
-                    if (v.length < 6) {
-                      return 'Password must be at least 6 characters';
-                    }
-                    return null;
-                  },
-                ),
-
-                const SizedBox(height: WanderlySpacing.lg),
-
-                WanderlyInput(
-                  label: 'Confirm Password',
-                  controller: _confirmPasswordController,
-                  focusNode: _confirmFocus,
-                  isPassword: true,
-                  prefixIcon: Icons.lock_outline_rounded,
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _createAccount(),
-                  validator: (v) {
-                    if (v == null || v.isEmpty) {
-                      return 'Please confirm your password';
-                    }
-                    if (v != _passwordController.text) {
-                      return 'Passwords do not match';
-                    }
-                    return null;
-                  },
-                ),
-
-                const SizedBox(height: WanderlySpacing.xxxl),
-
-                WanderlyButton(
-                  label: 'Create Account',
-                  isLoading: isLoading,
-                  onPressed: _createAccount,
-                ),
-
-                const SizedBox(height: WanderlySpacing.xxl),
-
-                Row(
-                  children: [
-                    Expanded(
-                        child: Divider(
-                            color: cs.outlineVariant.withAlpha(38))),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: WanderlySpacing.md),
-                      child: Text(
-                        'or',
-                        style: tt.labelMedium
-                            ?.copyWith(color: cs.onSurfaceVariant),
-                      ),
-                    ),
-                    Expanded(
-                        child: Divider(
-                            color: cs.outlineVariant.withAlpha(38))),
-                  ],
-                ),
-
-                const SizedBox(height: WanderlySpacing.xxl),
-
-                WanderlyButton(
-                  label: 'Continue with Google',
-                  variant: WanderlyButtonVariant.secondary,
-                  isLoading: isLoading,
-                  leadingIcon: _GoogleLogo(),
-                  onPressed: _signInWithGoogle,
-                ),
-
-                const SizedBox(height: WanderlySpacing.huge),
-
-                Center(
-                  child: TextButton(
-                    onPressed: () => context.go('/login'),
-                    child: RichText(
-                      text: TextSpan(
-                        text: 'Already have an account? ',
-                        style: tt.bodyMedium
-                            ?.copyWith(color: cs.onSurfaceVariant),
-                        children: [
-                          TextSpan(
-                            text: 'Log in',
-                            style: tt.bodyMedium?.copyWith(
-                              color: cs.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: WanderlySpacing.xxl),
-              ],
+      body: Stack(
+        children: [
+          // ── Background Glows ──
+          Positioned(
+            top: -100,
+            left: -100,
+            child: Container(
+              width: 320,
+              height: 320,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: cs.primary.withOpacity(0.05),
+              ),
             ),
           ),
-        ),
+          Positioned(
+            bottom: -100,
+            right: -100,
+            child: Container(
+              width: 300,
+              height: 300,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: cs.secondary.withOpacity(0.04),
+              ),
+            ),
+          ),
+
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: WanderlySpacing.xxxl),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: WanderlySpacing.md),
+
+                      // Back Button
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: IconButton(
+                          onPressed: () => context.go('/login'),
+                          icon: const Icon(Icons.arrow_back_rounded),
+                          style: IconButton.styleFrom(
+                            backgroundColor: cs.surfaceContainerHigh,
+                            foregroundColor: cs.onSurface,
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: WanderlySpacing.lg),
+
+                      // Logo Mark
+                      Center(
+                        child: Container(
+                          width: 72,
+                          height: 72,
+                          decoration: BoxDecoration(
+                            borderRadius: WanderlyRadius.medium,
+                            boxShadow: [
+                              BoxShadow(
+                                color: cs.primary.withOpacity(0.18),
+                                blurRadius: 15,
+                                offset: const Offset(0, 8),
+                              ),
+                            ],
+                          ),
+                          child: ClipRRect(
+                            borderRadius: WanderlyRadius.medium,
+                            child: Image.asset(
+                              'assets/images/app_logo.jpg',
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: WanderlySpacing.xl),
+
+                      Text(
+                        'Create Account',
+                        style: tt.headlineMedium?.copyWith(
+                          color: cs.onSurface,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -1,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Join thousands of explorers worldwide',
+                        style: tt.bodyMedium?.copyWith(
+                          color: cs.onSurfaceVariant.withOpacity(0.8),
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+
+                      const SizedBox(height: WanderlySpacing.xxl),
+
+                      // ── Form container card ──
+                      Container(
+                        padding: const EdgeInsets.all(WanderlySpacing.lg),
+                        decoration: BoxDecoration(
+                          color: cs.surfaceContainerLow,
+                          borderRadius: WanderlyRadius.large,
+                          border: Border.all(
+                            color: cs.outlineVariant.withOpacity(0.15),
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            WanderlyInput(
+                              label: 'Full Name',
+                              controller: _nameController,
+                              prefixIcon: Icons.person_outline_rounded,
+                              keyboardType: TextInputType.name,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [AutofillHints.name],
+                              onSubmitted: (_) =>
+                                  FocusScope.of(context).requestFocus(_emailFocus),
+                              validator: (v) {
+                                if (v == null || v.trim().isEmpty) {
+                                  return 'Name is required';
+                                }
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: WanderlySpacing.md),
+                            WanderlyInput(
+                              label: 'Email Address',
+                              controller: _emailController,
+                              focusNode: _emailFocus,
+                              prefixIcon: Icons.mail_outline_rounded,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [AutofillHints.email],
+                              onSubmitted: (_) =>
+                                  FocusScope.of(context).requestFocus(_passwordFocus),
+                              validator: (v) {
+                                if (v == null || v.trim().isEmpty) {
+                                  return 'Email is required';
+                                }
+                                if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(v.trim())) {
+                                  return 'Enter a valid email';
+                                }
+                                final domain = v.trim().split('@').last.toLowerCase();
+                                const typos = ['gamil.com', 'gmal.com', 'gmail.co', 'gmai.com'];
+                                if (typos.contains(domain)) {
+                                  return 'Did you mean gmail.com?';
+                                }
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: WanderlySpacing.md),
+                            WanderlyInput(
+                              label: 'Password',
+                              controller: _passwordController,
+                              focusNode: _passwordFocus,
+                              isPassword: true,
+                              prefixIcon: Icons.lock_outline_rounded,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [AutofillHints.newPassword],
+                              onSubmitted: (_) =>
+                                  FocusScope.of(context).requestFocus(_confirmFocus),
+                              validator: (v) {
+                                if (v == null || v.isEmpty) return 'Password is required';
+                                if (v.length < 6) {
+                                  return 'Password must be at least 6 characters';
+                                }
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: WanderlySpacing.md),
+                            WanderlyInput(
+                              label: 'Confirm Password',
+                              controller: _confirmPasswordController,
+                              focusNode: _confirmFocus,
+                              isPassword: true,
+                              prefixIcon: Icons.lock_outline_rounded,
+                              textInputAction: TextInputAction.done,
+                              onSubmitted: (_) => _createAccount(),
+                              validator: (v) {
+                                if (v == null || v.isEmpty) {
+                                  return 'Please confirm your password';
+                                }
+                                if (v != _passwordController.text) {
+                                  return 'Passwords do not match';
+                                }
+                                return null;
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: WanderlySpacing.xl),
+
+                      WanderlyButton(
+                        label: 'Create Account',
+                        isLoading: isLoading,
+                        onPressed: _createAccount,
+                      ),
+
+                      const SizedBox(height: WanderlySpacing.xl),
+
+                      Row(
+                        children: [
+                          Expanded(child: Divider(color: cs.outlineVariant.withOpacity(0.2))),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: WanderlySpacing.md),
+                            child: Text(
+                              'or continue with',
+                              style: tt.labelMedium?.copyWith(
+                                color: cs.onSurfaceVariant.withOpacity(0.6),
+                              ),
+                            ),
+                          ),
+                          Expanded(child: Divider(color: cs.outlineVariant.withOpacity(0.2))),
+                        ],
+                      ),
+
+                      const SizedBox(height: WanderlySpacing.xl),
+
+                      // Sleek Google Card Button
+                      OutlinedButton.icon(
+                        onPressed: isLoading ? null : _signInWithGoogle,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: cs.onSurface,
+                          side: BorderSide(color: cs.outlineVariant.withOpacity(0.3)),
+                          shape: const StadiumBorder(),
+                          padding: const EdgeInsets.symmetric(vertical: WanderlySpacing.md),
+                        ),
+                        icon: const _GoogleLogo(),
+                        label: const Text(
+                          'Google Account',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+
+                      const SizedBox(height: WanderlySpacing.xxl),
+
+                      Center(
+                        child: TextButton(
+                          onPressed: () => context.go('/login'),
+                          child: RichText(
+                            text: TextSpan(
+                              text: 'Already have an account? ',
+                              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                              children: [
+                                TextSpan(
+                                  text: 'Log in',
+                                  style: tt.bodyMedium?.copyWith(
+                                    color: cs.primary,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: WanderlySpacing.xl),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
 class _GoogleLogo extends StatelessWidget {
+  const _GoogleLogo();
   @override
   Widget build(BuildContext context) {
     return const SizedBox(
@@ -292,9 +384,9 @@ class _GoogleLogo extends StatelessWidget {
           'G',
           style: TextStyle(
             fontSize: 16,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w900,
             color: Color(0xFF4285F4),
-            height: 1,
+            height: 1.1,
           ),
         ),
       ),

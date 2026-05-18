@@ -31,8 +31,8 @@ sealed class ReviewModel with _$ReviewModel {
       userName: data['userName'] as String,
       userPhotoUrl: data['userPhotoUrl'] as String?,
       rating: (data['rating'] as num).toDouble(),
-      comment: data['comment'] as String,
-      createdAt: (data['createdAt'] as Timestamp).toDate(),
+      comment: data['comment'] as String? ?? '',
+      createdAt: _parseCreatedAt(data['createdAt']),
     );
   }
 
@@ -44,4 +44,20 @@ sealed class ReviewModel with _$ReviewModel {
         'comment': comment,
         'createdAt': Timestamp.fromDate(createdAt),
       };
+
+  static DateTime _parseCreatedAt(Object? value) {
+    if (value is Timestamp) {
+      return value.toDate();
+    }
+    if (value is DateTime) {
+      return value;
+    }
+    if (value is String) {
+      return DateTime.tryParse(value) ?? DateTime.fromMillisecondsSinceEpoch(0);
+    }
+    if (value is int) {
+      return DateTime.fromMillisecondsSinceEpoch(value);
+    }
+    return DateTime.fromMillisecondsSinceEpoch(0);
+  }
 }
