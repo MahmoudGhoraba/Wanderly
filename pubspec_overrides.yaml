@@ -1,4 +1,1 @@
-# Override analyzer to support Dart 3.11 and meta to allow it
-dependency_overrides:
-  analyzer: ^10.0.0
-  meta: ^1.18.0
+# Intentionally left empty. Use dependency_overrides only when required.

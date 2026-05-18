@@ -56,29 +56,27 @@ dependencies:
 
   # Utilities
   equatable: ^2.0.5
-  intl: 0.20.2
+  intl: ^0.20.2
   cached_network_image: ^3.4.1
   image_picker: ^1.1.2
   permission_handler: ^11.3.1
   shared_preferences: ^2.3.2
   connectivity_plus: ^6.0.3
-  http: ^1.6.0
-  crypto: ^3.0.3
+  share_plus: ^13.1.0
   flutter_localizations:
     sdk: flutter
   algolia_client_search: ^1.49.1
-  share_plus: ^13.1.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
-  build_runner: any
-  riverpod_generator: any
-  freezed: any
-  json_serializable: any
-  custom_lint: any
-  riverpod_lint: any
+  build_runner: ^2.4.13
+  riverpod_generator: ^2.6.3
+  freezed: ^3.0.0
+  json_serializable: ^6.8.0
+  custom_lint: ^0.7.3
+  riverpod_lint: ^2.6.5
 
 flutter:
   uses-material-design: true
