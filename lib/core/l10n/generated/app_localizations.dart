@@ -837,6 +837,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue with Google'**
   String get continueWithGoogle;
+
+  /// No description provided for @couldNotLoadConversations.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load conversations.'**
+  String get couldNotLoadConversations;
+
+  /// No description provided for @startConversationSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Message a place owner to start a conversation.'**
+  String get startConversationSubtitle;
+
+  /// No description provided for @rePlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Re: {placeName}'**
+  String rePlace(String placeName);
+
+  /// No description provided for @conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation'**
+  String get conversation;
+
+  /// No description provided for @startConversationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a conversation...'**
+  String get startConversationHint;
+
+  /// No description provided for @wanderlyAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Wanderly AI'**
+  String get wanderlyAi;
+
+  /// No description provided for @premiumLocalCompanion.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium Local Companion'**
+  String get premiumLocalCompanion;
+
+  /// No description provided for @chatbotHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Wanderly AI anything...'**
+  String get chatbotHint;
+
+  /// No description provided for @locationPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission denied.'**
+  String get locationPermissionDenied;
+
+  /// No description provided for @placeLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Limit Reached'**
+  String get placeLimitReached;
+
+  /// No description provided for @placeLimitDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Free users are limited to 3 place submissions. Upgrade to premium for unlimited uploads and get featured!'**
+  String get placeLimitDescription;
+
+  /// No description provided for @upgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade'**
+  String get upgrade;
+
+  /// No description provided for @setPlaceLocationFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a location first.'**
+  String get setPlaceLocationFirst;
+
+  /// No description provided for @failedToAddPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save place: {error}'**
+  String failedToAddPlace(String error);
+
+  /// No description provided for @placeNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the name of the place...'**
+  String get placeNameHint;
+
+  /// No description provided for @nameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a place name.'**
+  String get nameRequired;
+
+  /// No description provided for @placeDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe this place, its atmosphere, why travelers should visit...'**
+  String get placeDescriptionHint;
+
+  /// No description provided for @descriptionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a description.'**
+  String get descriptionRequired;
+
+  /// No description provided for @addTipHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Best sunset views at 6 PM'**
+  String get addTipHint;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get saveChanges;
+
+  /// No description provided for @addPhotoOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Photo (Optional)'**
+  String get addPhotoOptional;
+
+  /// No description provided for @rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get rating;
+
+  /// No description provided for @locationSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Location Selected'**
+  String get locationSet;
+
+  /// No description provided for @useCurrentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Current Location'**
+  String get useCurrentLocation;
+
+  /// No description provided for @unblockUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock User'**
+  String get unblockUser;
+
+  /// No description provided for @blockUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Block User'**
+  String get blockUser;
+
+  /// No description provided for @couldNotLoadMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load messages.'**
+  String get couldNotLoadMessages;
+
+  /// No description provided for @sayHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Say hello to start the conversation!'**
+  String get sayHello;
+
+  /// No description provided for @messagingDisabledByOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging is disabled by the owner.'**
+  String get messagingDisabledByOwner;
+
+  /// No description provided for @ownerUnavailableNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner is currently unavailable according to their schedule.'**
+  String get ownerUnavailableNow;
+
+  /// No description provided for @ownerOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner is currently offline.'**
+  String get ownerOffline;
+
+  /// No description provided for @messagingDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging is disabled'**
+  String get messagingDisabled;
+
+  /// No description provided for @ownerUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner unavailable'**
+  String get ownerUnavailable;
+
+  /// No description provided for @minimumRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum Rating'**
+  String get minimumRating;
+
+  /// No description provided for @any.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get any;
+
+  /// No description provided for @maximumDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum Distance'**
+  String get maximumDistance;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @applyFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Filters'**
+  String get applyFilters;
+
+  /// No description provided for @welcomePremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to premium status! Enjoy unlimited uploads and rank boosts.'**
+  String get welcomePremium;
+
+  /// No description provided for @paymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed: {error}'**
+  String paymentFailed(String error);
+
+  /// No description provided for @upgradeToPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Premium'**
+  String get upgradeToPremium;
+
+  /// No description provided for @wanderlyPro.
+  ///
+  /// In en, this message translates to:
+  /// **'WANDERLY PRO'**
+  String get wanderlyPro;
+
+  /// No description provided for @elevateJourney.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevate Your Journey'**
+  String get elevateJourney;
+
+  /// No description provided for @premiumPitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the full power of Wanderly. Support local communities and gain exclusive privileges.'**
+  String get premiumPitch;
+
+  /// No description provided for @unlimitedPlaceSubmissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited place submissions'**
+  String get unlimitedPlaceSubmissions;
+
+  /// No description provided for @premiumBadgeProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Super User premium profile badge'**
+  String get premiumBadgeProfile;
+
+  /// No description provided for @priorityPlacement.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority placement in search results'**
+  String get priorityPlacement;
+
+  /// No description provided for @pricePerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'\$4.99 / month'**
+  String get pricePerMonth;
+
+  /// No description provided for @bestValue.
+  ///
+  /// In en, this message translates to:
+  /// **'BEST VALUE'**
+  String get bestValue;
+
+  /// No description provided for @unlockPremiumNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Premium Now'**
+  String get unlockPremiumNow;
+
+  /// No description provided for @maybeLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe Later'**
+  String get maybeLater;
+
+  /// No description provided for @chatWithUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with User'**
+  String get chatWithUser;
+
+  /// No description provided for @contributionScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribution Score'**
+  String get contributionScore;
+
+  /// No description provided for @pointsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points'**
+  String pointsValue(String points);
+
+  /// No description provided for @chats.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats'**
+  String get chats;
+
+  /// No description provided for @badges.
+  ///
+  /// In en, this message translates to:
+  /// **'Badges'**
+  String get badges;
 }
 
 class _AppLocalizationsDelegate

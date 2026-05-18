@@ -392,4 +392,186 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get continueWithGoogle => 'Continuar con Google';
+
+  @override
+  String get couldNotLoadConversations => 'Could not load conversations.';
+
+  @override
+  String get startConversationSubtitle =>
+      'Message a place owner to start a conversation.';
+
+  @override
+  String rePlace(String placeName) {
+    return 'Re: $placeName';
+  }
+
+  @override
+  String get conversation => 'Conversation';
+
+  @override
+  String get startConversationHint => 'Start a conversation...';
+
+  @override
+  String get wanderlyAi => 'Wanderly AI';
+
+  @override
+  String get premiumLocalCompanion => 'Premium Local Companion';
+
+  @override
+  String get chatbotHint => 'Ask Wanderly AI anything...';
+
+  @override
+  String get locationPermissionDenied => 'Location permission denied.';
+
+  @override
+  String get placeLimitReached => 'Upload Limit Reached';
+
+  @override
+  String get placeLimitDescription =>
+      'Free users are limited to 3 place submissions. Upgrade to premium for unlimited uploads and get featured!';
+
+  @override
+  String get upgrade => 'Upgrade';
+
+  @override
+  String get setPlaceLocationFirst => 'Please select a location first.';
+
+  @override
+  String failedToAddPlace(String error) {
+    return 'Failed to save place: $error';
+  }
+
+  @override
+  String get placeNameHint => 'Enter the name of the place...';
+
+  @override
+  String get nameRequired => 'Please enter a place name.';
+
+  @override
+  String get placeDescriptionHint =>
+      'Describe this place, its atmosphere, why travelers should visit...';
+
+  @override
+  String get descriptionRequired => 'Please enter a description.';
+
+  @override
+  String get addTipHint => 'e.g., Best sunset views at 6 PM';
+
+  @override
+  String get saveChanges => 'Save Changes';
+
+  @override
+  String get addPhotoOptional => 'Add Photo (Optional)';
+
+  @override
+  String get rating => 'Rating';
+
+  @override
+  String get locationSet => 'Location Selected';
+
+  @override
+  String get useCurrentLocation => 'Use Current Location';
+
+  @override
+  String get unblockUser => 'Unblock User';
+
+  @override
+  String get blockUser => 'Block User';
+
+  @override
+  String get couldNotLoadMessages => 'Could not load messages.';
+
+  @override
+  String get sayHello => 'Say hello to start the conversation!';
+
+  @override
+  String get messagingDisabledByOwner => 'Messaging is disabled by the owner.';
+
+  @override
+  String get ownerUnavailableNow =>
+      'Owner is currently unavailable according to their schedule.';
+
+  @override
+  String get ownerOffline => 'Owner is currently offline.';
+
+  @override
+  String get messagingDisabled => 'Messaging is disabled';
+
+  @override
+  String get ownerUnavailable => 'Owner unavailable';
+
+  @override
+  String get minimumRating => 'Minimum Rating';
+
+  @override
+  String get any => 'Any';
+
+  @override
+  String get maximumDistance => 'Maximum Distance';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get applyFilters => 'Apply Filters';
+
+  @override
+  String get welcomePremium =>
+      'Welcome to premium status! Enjoy unlimited uploads and rank boosts.';
+
+  @override
+  String paymentFailed(String error) {
+    return 'Payment failed: $error';
+  }
+
+  @override
+  String get upgradeToPremium => 'Upgrade to Premium';
+
+  @override
+  String get wanderlyPro => 'WANDERLY PRO';
+
+  @override
+  String get elevateJourney => 'Elevate Your Journey';
+
+  @override
+  String get premiumPitch =>
+      'Unlock the full power of Wanderly. Support local communities and gain exclusive privileges.';
+
+  @override
+  String get unlimitedPlaceSubmissions => 'Unlimited place submissions';
+
+  @override
+  String get premiumBadgeProfile => 'Super User premium profile badge';
+
+  @override
+  String get priorityPlacement => 'Priority placement in search results';
+
+  @override
+  String get pricePerMonth => '\$4.99 / month';
+
+  @override
+  String get bestValue => 'BEST VALUE';
+
+  @override
+  String get unlockPremiumNow => 'Unlock Premium Now';
+
+  @override
+  String get maybeLater => 'Maybe Later';
+
+  @override
+  String get chatWithUser => 'Chat with User';
+
+  @override
+  String get contributionScore => 'Contribution Score';
+
+  @override
+  String pointsValue(String points) {
+    return '$points points';
+  }
+
+  @override
+  String get chats => 'Chats';
+
+  @override
+  String get badges => 'Badges';
 }

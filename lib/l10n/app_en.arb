@@ -380,5 +380,197 @@
   "@orContinueWith": {},
 
   "continueWithGoogle": "Continue with Google",
-  "@continueWithGoogle": {}
+  "@continueWithGoogle": {},
+
+  "couldNotLoadConversations": "Could not load conversations.",
+  "@couldNotLoadConversations": {},
+
+  "startConversationSubtitle": "Message a place owner to start a conversation.",
+  "@startConversationSubtitle": {},
+
+  "rePlace": "Re: {placeName}",
+  "@rePlace": {
+    "placeholders": {
+      "placeName": {
+        "type": "String"
+      }
+    }
+  },
+
+  "conversation": "Conversation",
+  "@conversation": {},
+
+  "startConversationHint": "Start a conversation...",
+  "@startConversationHint": {},
+
+  "wanderlyAi": "Wanderly AI",
+  "@wanderlyAi": {},
+
+  "premiumLocalCompanion": "Premium Local Companion",
+  "@premiumLocalCompanion": {},
+
+  "chatbotHint": "Ask Wanderly AI anything...",
+  "@chatbotHint": {},
+
+  "locationPermissionDenied": "Location permission denied.",
+  "@locationPermissionDenied": {},
+
+  "placeLimitReached": "Upload Limit Reached",
+  "@placeLimitReached": {},
+
+  "placeLimitDescription": "Free users are limited to 3 place submissions. Upgrade to premium for unlimited uploads and get featured!",
+  "@placeLimitDescription": {},
+
+  "upgrade": "Upgrade",
+  "@upgrade": {},
+
+  "setPlaceLocationFirst": "Please select a location first.",
+  "@setPlaceLocationFirst": {},
+
+  "failedToAddPlace": "Failed to save place: {error}",
+  "@failedToAddPlace": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+
+  "placeNameHint": "Enter the name of the place...",
+  "@placeNameHint": {},
+
+  "nameRequired": "Please enter a place name.",
+  "@nameRequired": {},
+
+  "placeDescriptionHint": "Describe this place, its atmosphere, why travelers should visit...",
+  "@placeDescriptionHint": {},
+
+  "descriptionRequired": "Please enter a description.",
+  "@descriptionRequired": {},
+
+  "addTipHint": "e.g., Best sunset views at 6 PM",
+  "@addTipHint": {},
+
+  "saveChanges": "Save Changes",
+  "@saveChanges": {},
+
+  "addPhotoOptional": "Add Photo (Optional)",
+  "@addPhotoOptional": {},
+
+  "rating": "Rating",
+  "@rating": {},
+
+  "locationSet": "Location Selected",
+  "@locationSet": {},
+
+  "useCurrentLocation": "Use Current Location",
+  "@useCurrentLocation": {},
+
+  "unblockUser": "Unblock User",
+  "@unblockUser": {},
+
+  "blockUser": "Block User",
+  "@blockUser": {},
+
+  "couldNotLoadMessages": "Could not load messages.",
+  "@couldNotLoadMessages": {},
+
+  "sayHello": "Say hello to start the conversation!",
+  "@sayHello": {},
+
+  "messagingDisabledByOwner": "Messaging is disabled by the owner.",
+  "@messagingDisabledByOwner": {},
+
+  "ownerUnavailableNow": "Owner is currently unavailable according to their schedule.",
+  "@ownerUnavailableNow": {},
+
+  "ownerOffline": "Owner is currently offline.",
+  "@ownerOffline": {},
+
+  "messagingDisabled": "Messaging is disabled",
+  "@messagingDisabled": {},
+
+  "ownerUnavailable": "Owner unavailable",
+  "@ownerUnavailable": {},
+
+  "minimumRating": "Minimum Rating",
+  "@minimumRating": {},
+
+  "any": "Any",
+  "@any": {},
+
+  "maximumDistance": "Maximum Distance",
+  "@maximumDistance": {},
+
+  "reset": "Reset",
+  "@reset": {},
+
+  "applyFilters": "Apply Filters",
+  "@applyFilters": {},
+
+  "welcomePremium": "Welcome to premium status! Enjoy unlimited uploads and rank boosts.",
+  "@welcomePremium": {},
+
+  "paymentFailed": "Payment failed: {error}",
+  "@paymentFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+
+  "upgradeToPremium": "Upgrade to Premium",
+  "@upgradeToPremium": {},
+
+  "wanderlyPro": "WANDERLY PRO",
+  "@wanderlyPro": {},
+
+  "elevateJourney": "Elevate Your Journey",
+  "@elevateJourney": {},
+
+  "premiumPitch": "Unlock the full power of Wanderly. Support local communities and gain exclusive privileges.",
+  "@premiumPitch": {},
+
+  "unlimitedPlaceSubmissions": "Unlimited place submissions",
+  "@unlimitedPlaceSubmissions": {},
+
+  "premiumBadgeProfile": "Super User premium profile badge",
+  "@premiumBadgeProfile": {},
+
+  "priorityPlacement": "Priority placement in search results",
+  "@priorityPlacement": {},
+
+  "pricePerMonth": "$4.99 / month",
+  "@pricePerMonth": {},
+
+  "bestValue": "BEST VALUE",
+  "@bestValue": {},
+
+  "unlockPremiumNow": "Unlock Premium Now",
+  "@unlockPremiumNow": {},
+
+  "maybeLater": "Maybe Later",
+  "@maybeLater": {},
+
+  "chatWithUser": "Chat with User",
+  "@chatWithUser": {},
+
+  "contributionScore": "Contribution Score",
+  "@contributionScore": {},
+
+  "pointsValue": "{points} points",
+  "@pointsValue": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+
+  "chats": "Chats",
+  "@chats": {},
+
+  "badges": "Badges",
+  "@badges": {}
 }
