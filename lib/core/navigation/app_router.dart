@@ -6,6 +6,7 @@ import 'package:wanderly/features/auth/presentation/login_screen.dart';
 import 'package:wanderly/features/auth/presentation/onboarding_screen.dart';
 import 'package:wanderly/features/auth/presentation/providers/auth_provider.dart';
 import 'package:wanderly/features/auth/presentation/signup_screen.dart';
+import 'package:wanderly/features/auth/presentation/verify_email_screen.dart';
 import 'package:wanderly/features/home/presentation/main_shell.dart';
 import 'package:wanderly/features/profile/presentation/screens/edit_profile_screen.dart';
 
@@ -16,18 +17,25 @@ part 'app_router.g.dart';
 class RouterNotifier extends _$RouterNotifier implements Listenable {
   final _listeners = <VoidCallback>{};
   bool? _isAuthenticated; // null = still loading
+  bool _isEmailVerified = false;
 
   @override
   void build() {
     _isAuthenticated = ref.read(authStateProvider).when(
-          data: (user) => user != null,
+          data: (user) {
+            _isEmailVerified = user?.emailVerified ?? false;
+            return user != null;
+          },
           loading: () => null,
           error: (_, __) => false,
         );
 
     ref.listen<AsyncValue<User?>>(authStateProvider, (_, next) {
       _isAuthenticated = next.when(
-        data: (user) => user != null,
+        data: (user) {
+          _isEmailVerified = user?.emailVerified ?? false;
+          return user != null;
+        },
         loading: () => null,
         error: (_, __) => false,
       );
@@ -42,9 +50,22 @@ class RouterNotifier extends _$RouterNotifier implements Listenable {
 
     final loc = state.matchedLocation;
     final isAuthRoute = loc == '/onboarding' || loc == '/login' || loc == '/signup';
+    final isVerifyRoute = loc == '/verify-email';
 
-    if (!_isAuthenticated! && !isAuthRoute) return '/onboarding';
-    if (_isAuthenticated! && isAuthRoute) return '/home';
+    // Not authenticated
+    if (!_isAuthenticated!) {
+      if (!isAuthRoute) return '/onboarding';
+      return null;
+    }
+
+    // Authenticated but not verified
+    if (!_isEmailVerified) {
+      if (!isVerifyRoute) return '/verify-email';
+      return null;
+    }
+
+    // Authenticated and verified
+    if (isAuthRoute || isVerifyRoute) return '/home';
     return null;
   }
 
@@ -75,6 +96,10 @@ GoRouter appRouter(AppRouterRef ref) {
       GoRoute(
         path: '/signup',
         builder: (_, __) => const SignupScreen(),
+      ),
+      GoRoute(
+        path: '/verify-email',
+        builder: (_, __) => const VerifyEmailScreen(),
       ),
       GoRoute(
         path: '/home',

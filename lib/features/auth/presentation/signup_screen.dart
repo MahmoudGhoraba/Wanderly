@@ -241,6 +241,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                                 if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(v.trim())) {
                                   return 'Enter a valid email';
                                 }
+                                final domain = v.trim().split('@').last.toLowerCase();
+                                const typos = ['gamil.com', 'gmal.com', 'gmail.co', 'gmai.com'];
+                                if (typos.contains(domain)) {
+                                  return 'Did you mean gmail.com?';
+                                }
                                 return null;
                               },
                             ),
