@@ -1,0 +1,326 @@
+{
+  "@@locale": "en",
+
+  "appName": "Wanderly",
+  "@appName": { "description": "App name" },
+
+  "getDirections": "Get Directions",
+  "@getDirections": {},
+
+  "editPlace": "Edit Place",
+  "@editPlace": {},
+
+  "messageOwner": "Message Owner",
+  "@messageOwner": {},
+
+  "addReminder": "Add Reminder",
+  "@addReminder": {},
+
+  "editReminder": "Edit Reminder",
+  "@editReminder": {},
+
+  "saveToEnableReminders": "Save this place to enable reminders.",
+  "@saveToEnableReminders": {},
+
+  "localTips": "Local Tips",
+  "@localTips": {},
+
+  "reviews": "Reviews",
+  "@reviews": {},
+
+  "youAlreadyReviewed": "You already reviewed this place. Use the menu on your review to edit.",
+  "@youAlreadyReviewed": {},
+
+  "editingYourReview": "Editing your review",
+  "@editingYourReview": {},
+
+  "shareYourExperience": "Share your experience…",
+  "@shareYourExperience": {},
+
+  "submitReview": "Submit Review",
+  "@submitReview": {},
+
+  "updateReview": "Update Review",
+  "@updateReview": {},
+
+  "beFirstToReview": "Be the first to review this place!",
+  "@beFirstToReview": {},
+
+  "deleteReview": "Delete review?",
+  "@deleteReview": {},
+
+  "deleteCannotBeUndone": "This action cannot be undone.",
+  "@deleteCannotBeUndone": {},
+
+  "cancel": "Cancel",
+  "@cancel": {},
+
+  "delete": "Delete",
+  "@delete": {},
+
+  "edit": "Edit",
+  "@edit": {},
+
+  "showOriginal": "Show original",
+  "@showOriginal": {},
+
+  "showTranslation": "Show translation",
+  "@showTranslation": {},
+
+  "profile": "Profile",
+  "@profile": {},
+
+  "editProfile": "Edit Profile",
+  "@editProfile": {},
+
+  "email": "Email",
+  "@email": {},
+
+  "interests": "Interests",
+  "@interests": {},
+
+  "noInterestsSelected": "No interests selected",
+  "@noInterestsSelected": {},
+
+  "budgetRange": "Budget Range",
+  "@budgetRange": {},
+
+  "notSet": "Not set",
+  "@notSet": {},
+
+  "language": "Language",
+  "@language": {},
+
+  "systemDefault": "System default",
+  "@systemDefault": {},
+
+  "appLanguage": "App Language",
+  "@appLanguage": {},
+
+  "languageSubtitle": "Changing the language will also auto-translate place names and descriptions.",
+  "@languageSubtitle": {},
+
+  "apply": "Apply",
+  "@apply": {},
+
+  "chatAvailability": "Chat Availability",
+  "@chatAvailability": {},
+
+  "alwaysAvailable": "Always available",
+  "@alwaysAvailable": {},
+
+  "scheduled": "Scheduled",
+  "@scheduled": {},
+
+  "editSchedule": "Edit Schedule",
+  "@editSchedule": {},
+
+  "controlWhenOthersMessage": "Control when others can message you.",
+  "@controlWhenOthersMessage": {},
+
+  "useSchedule": "Use schedule",
+  "@useSchedule": {},
+
+  "outsideSchedule": "Outside schedule",
+  "@outsideSchedule": {},
+
+  "weeklySchedule": "Weekly schedule",
+  "@weeklySchedule": {},
+
+  "save": "Save",
+  "@save": {},
+
+  "savedPlaces": "Saved Places",
+  "@savedPlaces": {},
+
+  "noSavedPlaces": "No saved places yet",
+  "@noSavedPlaces": {},
+
+  "myPlaces": "My Places",
+  "@myPlaces": {},
+
+  "noPlacesAdded": "No places added yet",
+  "@noPlacesAdded": {},
+
+  "logout": "Logout",
+  "@logout": {},
+
+  "madeWithLove": "Made with ❤️ for travelers",
+  "@madeWithLove": {},
+
+  "leaderboard": "Leaderboard",
+  "@leaderboard": {},
+
+  "changeArea": "Change area",
+  "@changeArea": {},
+
+  "allUsers": "All users",
+  "@allUsers": {},
+
+  "superUsers": "Super users",
+  "@superUsers": {},
+
+  "customArea": "Custom area",
+  "@customArea": {},
+
+  "showingEveryone": "Showing everyone",
+  "@showingEveryone": {},
+
+  "kmRadius": "{km} km radius",
+  "@kmRadius": {
+    "placeholders": { "km": { "type": "String" } }
+  },
+
+  "superUser": "Super User",
+  "@superUser": {},
+
+  "yourPosition": "Your position",
+  "@yourPosition": {},
+
+  "notRankedInArea": "Not ranked in this area",
+  "@notRankedInArea": {},
+
+  "pts": "pts",
+  "@pts": {},
+
+  "places": "places",
+  "@places": {},
+
+  "noUsersYet": "No users yet.",
+  "@noUsersYet": {},
+
+  "noSuperUsersYet": "No super users yet.",
+  "@noSuperUsersYet": {},
+
+  "noUsersInArea": "No users in this area yet.",
+  "@noUsersInArea": {},
+
+  "noSuperUsersInArea": "No super users in this area yet.",
+  "@noSuperUsersInArea": {},
+
+  "couldNotLoadLeaderboard": "Could not load leaderboard.",
+  "@couldNotLoadLeaderboard": {},
+
+  "badgeTopExplorer": "Top Explorer",
+  "@badgeTopExplorer": {},
+
+  "badgeHelpfulReviewer": "Helpful Reviewer",
+  "@badgeHelpfulReviewer": {},
+
+  "badgeChatHelper": "Chat Helper",
+  "@badgeChatHelper": {},
+
+  "badgeCommunityHelper": "Community Helper",
+  "@badgeCommunityHelper": {},
+
+  "badgeRisingStar": "Rising Star",
+  "@badgeRisingStar": {},
+
+  "search": "Search",
+  "@search": {},
+
+  "searchPlaces": "Search places…",
+  "@searchPlaces": {},
+
+  "noResultsFound": "No results found.",
+  "@noResultsFound": {},
+
+  "explore": "Explore",
+  "@explore": {},
+
+  "messages": "Messages",
+  "@messages": {},
+
+  "noConversationsYet": "No conversations yet.",
+  "@noConversationsYet": {},
+
+  "typeMessage": "Type a message…",
+  "@typeMessage": {},
+
+  "completeYourProfile": "Complete your profile",
+  "@completeYourProfile": {},
+
+  "personalizeExperience": "Help us personalize your experience",
+  "@personalizeExperience": {},
+
+  "yourName": "Your name",
+  "@yourName": {},
+
+  "whatInterestsYou": "What interests you?",
+  "@whatInterestsYou": {},
+
+  "selectCategories": "Select your favorite categories (optional)",
+  "@selectCategories": {},
+
+  "preferredBudget": "Preferred budget range",
+  "@preferredBudget": {},
+
+  "selectOne": "Select one or more (optional)",
+  "@selectOne": {},
+
+  "continueBtn": "Continue",
+  "@continueBtn": {},
+
+  "name": "Name",
+  "@name": {},
+
+  "addPlace": "Add Place",
+  "@addPlace": {},
+
+  "placeName": "Place name",
+  "@placeName": {},
+
+  "description": "Description",
+  "@description": {},
+
+  "category": "Category",
+  "@category": {},
+
+  "tips": "Tips",
+  "@tips": {},
+
+  "addTip": "Add tip",
+  "@addTip": {},
+
+  "budget": "Budget",
+  "@budget": {},
+
+  "pickLocation": "Pick Location",
+  "@pickLocation": {},
+
+  "uploadImage": "Upload Image",
+  "@uploadImage": {},
+
+  "submit": "Submit",
+  "@submit": {},
+
+  "userNotFound": "User not found",
+  "@userNotFound": {},
+
+  "errorLoadingProfile": "Error loading profile",
+  "@errorLoadingProfile": {},
+
+  "retry": "Retry",
+  "@retry": {},
+
+  "welcomeBack": "Welcome back",
+  "@welcomeBack": {},
+
+  "login": "Login",
+  "@login": {},
+
+  "signUp": "Sign Up",
+  "@signUp": {},
+
+  "password": "Password",
+  "@password": {},
+
+  "forgotPassword": "Forgot password?",
+  "@forgotPassword": {},
+
+  "orContinueWith": "Or continue with",
+  "@orContinueWith": {},
+
+  "continueWithGoogle": "Continue with Google",
+  "@continueWithGoogle": {}
+}

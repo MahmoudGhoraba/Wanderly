@@ -32,17 +32,23 @@ class TranslationService {
   final http.Client _client;
   final Map<String, Future<TranslationResult>> _inFlight = {};
 
-  static const _endpoint = 'https://libretranslate.com/translate';
+  // MyMemory — free, no API key, 5 000 chars/day anonymous
+  // Docs: https://mymemory.translated.net/doc/spec.php
+  static const _endpoint = 'https://api.mymemory.translated.net/get';
 
   CollectionReference<Map<String, dynamic>> get _translations =>
       _firestore.collection('translations');
 
+  /// Translates [text] to [targetLanguage] (ISO-639-1 code, e.g. 'ar', 'fr').
+  /// Returns original text immediately if [targetLanguage] is empty / 'en'.
   Future<TranslationResult> translate({
     required String text,
     required String targetLanguage,
   }) {
     final normalized = text.trim();
-    if (normalized.isEmpty || targetLanguage.trim().isEmpty) {
+    final target = targetLanguage.trim().toLowerCase();
+
+    if (normalized.isEmpty || target.isEmpty || target == 'en') {
       return Future.value(
         TranslationResult(
           translatedText: text,
@@ -52,19 +58,21 @@ class TranslationService {
       );
     }
 
-    final key = _buildKey(normalized, targetLanguage);
-    return _inFlight.putIfAbsent(key, () => _translateInternal(
-          originalText: normalized,
-          targetLanguage: targetLanguage.trim(),
-        ));
+    final key = _buildKey(normalized, target);
+    return _inFlight.putIfAbsent(
+      key,
+      () => _translateInternal(originalText: normalized, targetLanguage: target),
+    );
   }
 
   Future<TranslationResult> _translateInternal({
     required String originalText,
     required String targetLanguage,
   }) async {
+    final key = _buildKey(originalText, targetLanguage);
     try {
-      final cached = await _translations.doc(_buildKey(originalText, targetLanguage)).get();
+      // ── 1. Firestore cache ──────────────────────────────────────────────
+      final cached = await _translations.doc(key).get();
       final data = cached.data();
       if (data != null) {
         return TranslationResult(
@@ -74,25 +82,29 @@ class TranslationService {
         );
       }
 
-      final response = await _client.post(
-        Uri.parse(_endpoint),
-        headers: const {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'q': originalText,
-          'source': 'auto',
-          'target': targetLanguage,
-          'format': 'text',
-        }),
-      );
+      // ── 2. MyMemory API ─────────────────────────────────────────────────
+      final uri = Uri.parse(_endpoint).replace(queryParameters: {
+        'q': originalText,
+        'langpair': 'en|$targetLanguage',
+        'de': 'wanderly@app.dev', // polite e-mail increases rate limit
+      });
+
+      final response = await _client.get(uri).timeout(const Duration(seconds: 10));
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-        final translated = (decoded['translatedText'] as String?)?.trim();
-        if (translated != null && translated.isNotEmpty) {
-          await _translations.doc(_buildKey(originalText, targetLanguage)).set({
+        final translated =
+            (decoded['responseData']?['translatedText'] as String?)?.trim();
+
+        if (translated != null &&
+            translated.isNotEmpty &&
+            translated != originalText) {
+          // ── 3. Cache in Firestore ───────────────────────────────────────
+          await _translations.doc(key).set({
             'originalText': originalText,
             'translatedText': translated,
             'targetLanguage': targetLanguage,
+            'createdAt': FieldValue.serverTimestamp(),
           }, SetOptions(merge: true));
 
           return TranslationResult(
@@ -103,9 +115,9 @@ class TranslationService {
         }
       }
     } catch (_) {
-      // Fall through to fallback below.
+      // Fall through to fallback.
     } finally {
-      _inFlight.remove(_buildKey(originalText, targetLanguage));
+      _inFlight.remove(key);
     }
 
     return TranslationResult(
@@ -117,6 +129,6 @@ class TranslationService {
 
   String _buildKey(String text, String targetLanguage) {
     final digest = sha1.convert(utf8.encode(text)).toString();
-    return 'translation_${digest}_$targetLanguage';
+    return 'tr_${digest}_$targetLanguage';
   }
 }

@@ -99,6 +99,7 @@ class PlaceListShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
+      shrinkWrap: true,
       padding: const EdgeInsets.fromLTRB(
         0,
         WanderlySpacing.xs,
@@ -122,6 +123,7 @@ class ChatListShimmer extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return ListView.separated(
+      shrinkWrap: true,
       padding: const EdgeInsets.symmetric(vertical: WanderlySpacing.md),
       physics: const NeverScrollableScrollPhysics(),
       itemCount: count,

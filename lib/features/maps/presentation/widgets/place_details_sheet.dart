@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:wanderly/core/l10n/l10n.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
 import 'package:wanderly/features/chat/data/chat_repository.dart';
 import 'package:wanderly/features/chat/presentation/screens/conversation_screen.dart';
@@ -145,17 +146,17 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
   Future<void> _deleteReview(ReviewModel review) async {
     final shouldDelete = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete review?'),
-        content: const Text('This action cannot be undone.'),
+      builder: (ctx) => AlertDialog(
+        title: Text(ctx.l10n.deleteReview),
+        content: Text(ctx.l10n.deleteCannotBeUndone),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(ctx.l10n.cancel),
           ),
           FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(ctx.l10n.delete),
           ),
         ],
       ),
@@ -190,6 +191,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      showDragHandle: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -239,20 +241,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Drag handle ─────────────────────────────────────────────
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: WanderlySpacing.md),
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: cs.outlineVariant.withAlpha(100),
-                    borderRadius: WanderlyRadius.pill,
-                  ),
-                ),
-              ),
-            ),
+            const SizedBox(height: WanderlySpacing.xs),
 
             // ── Place image ──────────────────────────────────────────────
             if (widget.place.imageUrl != null &&
@@ -385,7 +374,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
                   ],
                   const SizedBox(height: WanderlySpacing.lg),
                   WanderlyButton(
-                    label: 'Get Directions',
+                    label: context.l10n.getDirections,
                     onPressed: _launchDirections,
                     width: double.infinity,
                     leadingIcon:
@@ -394,7 +383,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
                   if (isOwner) ...[
                     const SizedBox(height: WanderlySpacing.sm),
                     WanderlyButton(
-                      label: 'Edit Place',
+                      label: context.l10n.editPlace,
                       variant: WanderlyButtonVariant.secondary,
                       width: double.infinity,
                       leadingIcon:
@@ -411,7 +400,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
                       widget.place.creatorUid != user.uid) ...[
                     const SizedBox(height: WanderlySpacing.sm),
                     WanderlyButton(
-                      label: 'Message Owner',
+                      label: context.l10n.messageOwner,
                       variant: WanderlyButtonVariant.secondary,
                       isLoading: _isStartingChat,
                       width: double.infinity,
@@ -425,8 +414,8 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
                     const SizedBox(height: WanderlySpacing.sm),
                     WanderlyButton(
                       label: existingReminder == null
-                          ? 'Add Reminder'
-                          : 'Edit Reminder',
+                          ? context.l10n.addReminder
+                          : context.l10n.editReminder,
                       variant: WanderlyButtonVariant.secondary,
                       width: double.infinity,
                       onPressed: isFavorited
@@ -440,7 +429,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
                     if (!isFavorited) ...[
                       const SizedBox(height: WanderlySpacing.xs),
                       Text(
-                        'Save this place to enable reminders.',
+                        context.l10n.saveToEnableReminders,
                         style: tt.bodySmall
                             ?.copyWith(color: cs.onSurfaceVariant),
                       ),
@@ -461,7 +450,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Local Tips', style: tt.titleMedium),
+                      Text(context.l10n.localTips, style: tt.titleMedium),
                       const SizedBox(height: WanderlySpacing.sm),
                       for (final tip in widget.place.tips)
                         Padding(
@@ -506,14 +495,14 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
                     height: 1,
                   ),
                   const SizedBox(height: WanderlySpacing.lg),
-                  Text('Reviews', style: tt.titleMedium),
+                  Text(context.l10n.reviews, style: tt.titleMedium),
                   const SizedBox(height: WanderlySpacing.md),
 
                   // ── Add review form ────────────────────────────────────
                   if (user != null && existingReview != null &&
                       _editingReview == null) ...[
                     Text(
-                      'You already reviewed this place. Use the menu on your review to edit.',
+                      context.l10n.youAlreadyReviewed,
                       style: tt.bodySmall
                           ?.copyWith(color: cs.onSurfaceVariant),
                     ),
@@ -526,13 +515,13 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
                           children: [
                             Expanded(
                               child: Text(
-                                'Editing your review',
+                                context.l10n.editingYourReview,
                                 style: tt.labelLarge
                                     ?.copyWith(color: cs.primary),
                               ),
                             ),
                             WanderlyButton(
-                              label: 'Cancel',
+                              label: context.l10n.cancel,
                               variant: WanderlyButtonVariant.ghost,
                               onPressed: _cancelEditReview,
                             ),
@@ -551,15 +540,15 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
                         bottom: MediaQuery.of(context).viewInsets.bottom +
                             WanderlySpacing.xl,
                       ),
-                      decoration: const InputDecoration(
-                        hintText: 'Share your experience…',
+                      decoration: InputDecoration(
+                        hintText: context.l10n.shareYourExperience,
                       ),
                     ),
                     const SizedBox(height: WanderlySpacing.md),
                     WanderlyButton(
                       label: _editingReview == null
-                          ? 'Submit Review'
-                          : 'Update Review',
+                          ? context.l10n.submitReview
+                          : context.l10n.updateReview,
                       isLoading: _isSubmitting,
                       width: double.infinity,
                       onPressed: user == null || !canCreateReview
@@ -585,7 +574,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
                               padding: const EdgeInsets.symmetric(
                                   vertical: WanderlySpacing.lg),
                               child: Text(
-                                'Be the first to review this place!',
+                                context.l10n.beFirstToReview,
                                 style: tt.bodyMedium
                                     ?.copyWith(color: cs.onSurfaceVariant),
                               ),
@@ -705,14 +694,14 @@ class _ReviewTile extends StatelessWidget {
                             onDelete();
                           }
                         },
-                        itemBuilder: (context) => [
-                          const PopupMenuItem(
+                        itemBuilder: (ctx) => [
+                          PopupMenuItem(
                             value: 'edit',
-                            child: Text('Edit'),
+                            child: Text(ctx.l10n.edit),
                           ),
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: 'delete',
-                            child: Text('Delete'),
+                            child: Text(ctx.l10n.delete),
                           ),
                         ],
                         icon: Icon(

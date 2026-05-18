@@ -21,7 +21,6 @@ _PlaceModel _$PlaceModelFromJson(Map<String, dynamic> json) => _PlaceModel(
       tips:
           (json['tips'] as List<dynamic>?)?.map((e) => e as String).toList() ??
               const [],
-      chatAvailability: json['chatAvailability'] as Map<String, dynamic>?,
     );
 
 Map<String, dynamic> _$PlaceModelToJson(_PlaceModel instance) =>
@@ -38,5 +37,4 @@ Map<String, dynamic> _$PlaceModelToJson(_PlaceModel instance) =>
       'creatorUid': instance.creatorUid,
       'budgetRange': instance.budgetRange,
       'tips': instance.tips,
-      'chatAvailability': instance.chatAvailability,
     };

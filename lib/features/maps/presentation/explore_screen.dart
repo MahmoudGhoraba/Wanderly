@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:wanderly/core/l10n/l10n.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
 import 'package:wanderly/features/maps/data/place_repository.dart';
 import 'package:wanderly/features/maps/presentation/providers/category_filter_provider.dart';
@@ -122,6 +123,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      showDragHandle: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -223,7 +225,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                                 size: 20, color: cs.onSurfaceVariant),
                             const SizedBox(width: WanderlySpacing.sm),
                             Text(
-                              'Search places...',
+                              context.l10n.searchPlaces,
                               style: Theme.of(context)
                                   .textTheme
                                   .bodyMedium
@@ -251,10 +253,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                                   right: WanderlySpacing.sm),
                               child: _CategoryPill(
                                 label: cat,
-                                selected: cat == selectedCategory,
+                                selected: selectedCategory.contains(cat),
                                 onTap: () => ref
                                     .read(categoryFilterProvider.notifier)
-                                    .set(cat),
+                                    .toggle(cat),
                               ),
                             ),
                         ],
@@ -277,7 +279,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               foregroundColor: cs.onPrimary,
               elevation: 2,
               icon: const Icon(Icons.near_me_rounded, size: 18),
-              label: const Text('Near Me'),
+              label: Text(context.l10n.explore),
             ),
           ),
 

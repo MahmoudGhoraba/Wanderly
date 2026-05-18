@@ -2,6 +2,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:wanderly/core/l10n/l10n.dart';
+import 'package:wanderly/core/providers/locale_provider.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
 import 'package:wanderly/features/auth/presentation/providers/auth_provider.dart';
 import 'package:wanderly/features/chat/presentation/providers/chat_availability_provider.dart';
@@ -29,7 +31,7 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(context.l10n.profile),
         centerTitle: true,
       ),
       body: userAsync.when(
@@ -43,36 +45,51 @@ class ProfileScreen extends ConsumerWidget {
                 const SizedBox(height: WanderlySpacing.lg),
                 _ProfileInfoCard(
                   icon: Icons.email_outlined,
-                  label: 'Email',
+                  label: context.l10n.email,
                   value: user.email,
                 ),
                 _ProfileInfoCard(
                   icon: Icons.local_offer_outlined,
-                  label: 'Interests',
+                  label: context.l10n.interests,
                   content: user.preferredCategories.isEmpty
-                      ? Text('No interests selected',
+                      ? Text(context.l10n.noInterestsSelected,
                           style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant))
                       : Wrap(
-                          spacing: 8,
+                          spacing: WanderlySpacing.xs,
+                          runSpacing: WanderlySpacing.xs,
                           children: user.preferredCategories
-                              .map((c) => Chip(
-                                    label: Text(c, style: tt.labelSmall),
-                                    visualDensity: VisualDensity.compact,
+                              .map((c) => Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: cs.primaryContainer.withAlpha(50),
+                                      borderRadius: WanderlyRadius.small,
+                                    ),
+                                    child: Text(
+                                      c,
+                                      style: tt.labelSmall?.copyWith(
+                                        color: cs.onPrimaryContainer,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
                                   ))
                               .toList(),
                         ),
                 ),
                 _ProfileInfoCard(
                   icon: Icons.euro_symbol_rounded,
-                  label: 'Budget Range',
-                  value: user.budgetRange.isEmpty ? 'Not set' : user.budgetRange,
+                  label: context.l10n.budgetRange,
+                  value: user.budgetRange.isEmpty ? context.l10n.notSet : user.budgetRange,
                 ),
+                _LanguageCard(user: user),
                 const SizedBox(height: WanderlySpacing.md),
                 _ChatAvailabilityCard(userId: user.uid),
                 const SizedBox(height: WanderlySpacing.lg),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: WanderlySpacing.lg),
-                  child: Text('Saved Places', style: tt.titleMedium),
+                  child: Text(context.l10n.savedPlaces, style: tt.titleMedium),
                 ),
                 const SizedBox(height: WanderlySpacing.sm),
                 favoritesAsync.when(
@@ -92,7 +109,7 @@ class ProfileScreen extends ConsumerWidget {
                 const SizedBox(height: WanderlySpacing.lg),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: WanderlySpacing.lg),
-                  child: Text('My Places', style: tt.titleMedium),
+                  child: Text(context.l10n.myPlaces, style: tt.titleMedium),
                 ),
                 const SizedBox(height: WanderlySpacing.sm),
                 placesAsync.when(
@@ -102,7 +119,7 @@ class ProfileScreen extends ConsumerWidget {
                       return Padding(
                         padding: const EdgeInsets.all(WanderlySpacing.xl),
                         child: Center(
-                          child: Text('No places added yet',
+                          child: Text(context.l10n.noPlacesAdded,
                               style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
                         ),
                       );
@@ -122,7 +139,7 @@ class ProfileScreen extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.all(WanderlySpacing.lg),
                   child: WanderlyButton(
-                    label: 'Logout',
+                    label: context.l10n.logout,
                     variant: WanderlyButtonVariant.ghost,
                     width: double.infinity,
                     leadingIcon: const Icon(Icons.logout_rounded, size: 18),
@@ -136,7 +153,7 @@ class ProfileScreen extends ConsumerWidget {
                       children: [
                         Text('Wanderly v1.0.0',
                             style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
-                        Text('Made with ❤️ for travelers',
+                        Text(context.l10n.madeWithLove,
                             style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
                       ],
                     ),
@@ -148,7 +165,7 @@ class ProfileScreen extends ConsumerWidget {
         },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, st) => WanderlyErrorWidget(
-          message: 'Error loading profile',
+          message: context.l10n.errorLoadingProfile,
           onRetry: () => ref.invalidate(currentUserProvider),
         ),
       ),
@@ -208,7 +225,7 @@ class _UserHeaderCard extends StatelessWidget {
           ),
           const SizedBox(height: WanderlySpacing.xl),
           WanderlyButton(
-            label: 'Edit Profile',
+            label: context.l10n.editProfile,
             width: double.infinity,
             leadingIcon: const Icon(Icons.edit_outlined, size: 18),
             onPressed: () => context.push('/edit-profile'),
@@ -278,6 +295,241 @@ class _ProfileInfoCard extends StatelessWidget {
   }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Language picker card + bottom sheet
+// ─────────────────────────────────────────────────────────────────────────────
+class _LanguageCard extends ConsumerWidget {
+  const _LanguageCard({required this.user});
+  final UserModel user;
+
+  void _openPicker(BuildContext context, WidgetRef ref) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(WanderlyRadius.xl),
+        ),
+      ),
+      builder: (_) => _LanguagePickerSheet(
+        currentCode: user.preferredLanguage,
+        onSelect: (code) async {
+          await ref.read(profileNotifierProvider.notifier).updateProfile(
+                preferredLanguage: code,
+              );
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final lang = languageByCode(user.preferredLanguage);
+    final displayLabel = lang != null
+        ? '${lang.flag}  ${lang.label}'
+        : context.l10n.systemDefault;
+
+    return GestureDetector(
+      onTap: () => _openPicker(context, ref),
+      child: Container(
+        margin: const EdgeInsets.symmetric(
+          horizontal: WanderlySpacing.lg,
+          vertical: WanderlySpacing.xs,
+        ),
+        padding: const EdgeInsets.all(WanderlySpacing.lg),
+        decoration: BoxDecoration(
+          color: cs.surfaceContainerLowest,
+          borderRadius: WanderlyRadius.medium,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: cs.primaryContainer.withAlpha(40),
+                borderRadius: WanderlyRadius.small,
+              ),
+              child: Icon(Icons.language_rounded, color: cs.primary, size: 20),
+            ),
+            const SizedBox(width: WanderlySpacing.lg),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(context.l10n.language, style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+                  const SizedBox(height: 4),
+                  Text(displayLabel,
+                      style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LanguagePickerSheet extends ConsumerStatefulWidget {
+  const _LanguagePickerSheet({
+    required this.currentCode,
+    required this.onSelect,
+  });
+
+  final String currentCode;
+  final Future<void> Function(String code) onSelect;
+
+  @override
+  ConsumerState<_LanguagePickerSheet> createState() =>
+      _LanguagePickerSheetState();
+}
+
+class _LanguagePickerSheetState extends ConsumerState<_LanguagePickerSheet> {
+  late String _selected;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _selected = widget.currentCode;
+  }
+
+  Future<void> _apply() async {
+    setState(() => _saving = true);
+    try {
+      await widget.onSelect(_selected);
+      if (mounted) Navigator.of(context).pop();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              WanderlySpacing.lg, WanderlySpacing.lg,
+              WanderlySpacing.lg, WanderlySpacing.sm,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(context.l10n.appLanguage, style: tt.titleLarge),
+                const SizedBox(height: 4),
+                Text(
+                  context.l10n.languageSubtitle,
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+          // ── Language list ────────────────────────────────────────────────
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.55,
+            ),
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                // System default option
+                _LangTile(
+                  flag: '🌐',
+                  label: context.l10n.systemDefault,
+                  selected: _selected.isEmpty,
+                  onTap: () => setState(() => _selected = ''),
+                ),
+                const Divider(height: 1, indent: 56),
+                for (final lang in kSupportedLanguages) ...[
+                  _LangTile(
+                    flag: lang.flag,
+                    label: lang.label,
+                    selected: _selected == lang.code,
+                    onTap: () => setState(() => _selected = lang.code),
+                  ),
+                  if (lang != kSupportedLanguages.last)
+                    const Divider(height: 1, indent: 56),
+                ],
+              ],
+            ),
+          ),
+          // ── Apply button ─────────────────────────────────────────────────
+          Padding(
+            padding: const EdgeInsets.all(WanderlySpacing.lg),
+            child: WanderlyButton(
+              label: context.l10n.apply,
+              width: double.infinity,
+              isLoading: _saving,
+              onPressed: _apply,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LangTile extends StatelessWidget {
+  const _LangTile({
+    required this.flag,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String flag;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: WanderlySpacing.lg,
+          vertical: WanderlySpacing.md,
+        ),
+        child: Row(
+          children: [
+            Text(flag, style: const TextStyle(fontSize: 22)),
+            const SizedBox(width: WanderlySpacing.md),
+            Expanded(
+              child: Text(
+                label,
+                style: tt.bodyLarge?.copyWith(
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.normal,
+                  color: selected ? cs.primary : cs.onSurface,
+                ),
+              ),
+            ),
+            if (selected)
+              Icon(Icons.check_circle_rounded, color: cs.primary, size: 22),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _ChatAvailabilityCard extends ConsumerWidget {
   const _ChatAvailabilityCard({required this.userId});
 
@@ -289,7 +541,7 @@ class _ChatAvailabilityCard extends ConsumerWidget {
     final tt = Theme.of(context).textTheme;
     final scheduleAsync = ref.watch(chatAvailabilityProvider(userId));
     final schedule = scheduleAsync.valueOrNull;
-    final status = schedule?.enabled == true ? 'Scheduled' : 'Always available';
+    final status = schedule?.enabled == true ? context.l10n.scheduled : context.l10n.alwaysAvailable;
 
     return Container(
       margin: const EdgeInsets.symmetric(
@@ -317,7 +569,7 @@ class _ChatAvailabilityCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Chat Availability', style: tt.labelLarge),
+                Text(context.l10n.chatAvailability, style: tt.labelLarge),
                 const SizedBox(height: 4),
                 Text(
                   status,
@@ -325,7 +577,7 @@ class _ChatAvailabilityCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: WanderlySpacing.sm),
                 WanderlyButton(
-                  label: 'Edit Schedule',
+                  label: context.l10n.editSchedule,
                   variant: WanderlyButtonVariant.secondary,
                   onPressed: () => _openAvailabilitySheet(
                     context,
@@ -349,6 +601,7 @@ class _ChatAvailabilityCard extends ConsumerWidget {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      showDragHandle: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -468,24 +721,24 @@ class _ChatAvailabilitySheetState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Chat Availability', style: tt.titleLarge),
+            Text(context.l10n.chatAvailability, style: tt.titleLarge),
             const SizedBox(height: WanderlySpacing.sm),
             Text(
-              'Control when others can message you.',
+              context.l10n.controlWhenOthersMessage,
               style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
             const SizedBox(height: WanderlySpacing.lg),
             SwitchListTile.adaptive(
               value: _enabled,
               onChanged: (value) => setState(() => _enabled = value),
-              title: const Text('Use schedule'),
+              title: Text(context.l10n.useSchedule),
               contentPadding: EdgeInsets.zero,
             ),
             const SizedBox(height: WanderlySpacing.sm),
             DropdownButtonFormField<ChatAvailabilityBehavior>(
               value: _behavior,
-              decoration: const InputDecoration(
-                labelText: 'Outside schedule',
+              decoration: InputDecoration(
+                labelText: context.l10n.outsideSchedule,
               ),
               items: [
                 for (final behavior in ChatAvailabilityBehavior.values)
@@ -499,7 +752,7 @@ class _ChatAvailabilitySheetState
               },
             ),
             const SizedBox(height: WanderlySpacing.lg),
-            Text('Weekly schedule', style: tt.titleSmall),
+            Text(context.l10n.weeklySchedule, style: tt.titleSmall),
             const SizedBox(height: WanderlySpacing.sm),
             for (int i = 0; i < _windows.length; i++)
               _DayWindowRow(
@@ -514,7 +767,7 @@ class _ChatAvailabilitySheetState
               ),
             const SizedBox(height: WanderlySpacing.lg),
             WanderlyButton(
-              label: 'Save',
+              label: context.l10n.save,
               width: double.infinity,
               isLoading: _isSaving,
               onPressed: _save,
@@ -753,7 +1006,7 @@ class _EmptyFavorites extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(WanderlySpacing.xl),
       child: Center(
-        child: Text('No saved places yet',
+        child: Text(context.l10n.noSavedPlaces,
             style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
       ),
     );

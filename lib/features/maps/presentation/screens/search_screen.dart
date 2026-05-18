@@ -67,11 +67,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     var budget = currentFilters.budgetRange;
     var minRating = currentFilters.minRating;
     var maxDistanceKm = currentFilters.maxDistanceKm;
-    var category = currentCategory;
+    var category = List<String>.from(currentCategory);
 
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      showDragHandle: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -117,8 +118,22 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       for (final cat in kCategories)
                         _FilterChip(
                           label: cat,
-                          selected: cat == category,
-                          onTap: () => setModalState(() => category = cat),
+                          selected: category.contains(cat),
+                          onTap: () => setModalState(() {
+                            if (cat == 'All') {
+                              category = ['All'];
+                            } else {
+                              category.remove('All');
+                              if (category.contains(cat)) {
+                                category.remove(cat);
+                              } else {
+                                category.add(cat);
+                              }
+                              if (category.isEmpty) {
+                                category = ['All'];
+                              }
+                            }
+                          }),
                         ),
                     ],
                   ),
@@ -199,7 +214,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             budget = '';
                             minRating = 0;
                             maxDistanceKm = 5;
-                            category = 'All';
+                            category = ['All'];
                           }),
                           child: const Text('Reset'),
                         ),
@@ -226,11 +241,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                 .updateProfile(
                                   budgetRange: budget,
                                   preferredCategories:
-                                      category == 'All' ? [] : [category],
+                                      category.contains('All') ? [] : category,
                                   minRating: minRating,
                                   maxDistanceKm: maxDistanceKm,
                                 );
-                            if (!mounted) return;
+                            if (!ctx.mounted) return;
                             Navigator.of(ctx).pop();
                           },
                           child: const Text('Apply Filters'),
@@ -251,6 +266,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final current = ref.read(searchFiltersProvider).sortOption;
     showModalBottomSheet<void>(
       context: context,
+      showDragHandle: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -329,7 +345,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final query = ref.watch(searchQueryProvider);
     final selectedCategory = ref.watch(categoryFilterProvider);
     final position = ref.watch(userLocationProvider).valueOrNull;
-    final hasActiveFilters = selectedCategory != 'All' ||
+    final hasActiveFilters = !selectedCategory.contains('All') ||
       filters.budgetRange.isNotEmpty ||
       filters.minRating > 0 ||
       filters.maxDistanceKm < 5;
@@ -417,7 +433,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         ref
                             .read(searchFiltersProvider.notifier)
                             .setSortOption(SearchSortOption.nearest);
-                        ref.read(categoryFilterProvider.notifier).set('All');
+                        ref.read(categoryFilterProvider.notifier).set(const ['All']);
                         _clearSearch();
 
                         await ref

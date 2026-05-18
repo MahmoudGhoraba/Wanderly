@@ -18,9 +18,9 @@ AsyncValue<List<PlaceModel>> searchResults(SearchResultsRef ref) {
   final scores = ref.watch(userScoresProvider).valueOrNull ?? {};
   final position = ref.watch(userLocationProvider).valueOrNull;
 
-  var result = category == 'All'
+  var result = category.contains('All')
       ? raw
-      : raw.where((p) => p.category == category).toList();
+      : raw.where((p) => category.contains(p.category)).toList();
 
   if (query.isNotEmpty) {
     final lower = query.toLowerCase();

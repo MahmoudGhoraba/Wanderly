@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:wanderly/core/l10n/l10n.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
 import 'package:wanderly/features/profile/presentation/providers/leaderboard_provider.dart';
 import 'package:wanderly/features/profile/presentation/providers/user_provider.dart';
@@ -36,11 +37,11 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
-        title: const Text('Leaderboard'),
+        title: Text(context.l10n.leaderboard),
         actions: [
           IconButton(
             icon: const Icon(Icons.place_rounded),
-            tooltip: 'Change area',
+            tooltip: context.l10n.changeArea,
             onPressed: _openAreaPicker,
           ),
         ],
@@ -57,7 +58,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                 WanderlySpacing.sm,
               ),
               child: _AreaSummary(
-                label: area?.label ?? 'All users',
+                label: area?.label ?? context.l10n.allUsers,
                 radiusKm: area?.radiusKm ?? 0,
                 onTap: _openAreaPicker,
               ),
@@ -80,7 +81,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                     Row(
                       children: [
                         ChoiceChip(
-                          label: const Text('All users'),
+                          label: Text(context.l10n.allUsers),
                           selected: showAll,
                           onSelected: (_) => ref
                               .read(leaderboardAllUsersProvider.notifier)
@@ -88,7 +89,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                         ),
                         const SizedBox(width: WanderlySpacing.sm),
                         ChoiceChip(
-                          label: const Text('Super users'),
+                          label: Text(context.l10n.superUsers),
                           selected: !showAll,
                           onSelected: (_) => ref
                               .read(leaderboardAllUsersProvider.notifier)
@@ -101,7 +102,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            'Custom area',
+                            context.l10n.customArea,
                             style: tt.labelLarge,
                           ),
                         ),
@@ -128,7 +129,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (_, __) => Center(
                   child: Text(
-                    'Could not load leaderboard.',
+                    context.l10n.couldNotLoadLeaderboard,
                     style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
                   ),
                 ),
@@ -138,11 +139,11 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                       child: Text(
                         area == null
                             ? (showAll
-                                ? 'No users yet.'
-                                : 'No super users yet.')
+                                ? context.l10n.noUsersYet
+                                : context.l10n.noSuperUsersYet)
                             : (showAll
-                                ? 'No users in this area yet.'
-                                : 'No super users in this area yet.'),
+                                ? context.l10n.noUsersInArea
+                                : context.l10n.noSuperUsersInArea),
                         style: tt.bodyMedium
                             ?.copyWith(color: cs.onSurfaceVariant),
                       ),
@@ -229,9 +230,9 @@ class _YourPositionCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Your position', style: tt.labelLarge),
+                  Text(context.l10n.yourPosition, style: tt.labelLarge),
                   Text(
-                    rank == null ? 'Not ranked in this area' : '#$rank',
+                    rank == null ? context.l10n.notRankedInArea : '#$rank',
                     style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                 ],
@@ -289,8 +290,8 @@ class _AreaSummary extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     radiusKm > 0
-                        ? '${radiusKm.toStringAsFixed(1)} km radius'
-                        : 'Showing everyone',
+                        ? context.l10n.kmRadius(radiusKm.toStringAsFixed(1))
+                        : context.l10n.showingEveryone,
                     style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                 ],
@@ -304,6 +305,60 @@ class _AreaSummary extends StatelessWidget {
   }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Badge metadata ── maps a badge key to its icon + colours
+// ─────────────────────────────────────────────────────────────────────────────
+class _BadgeMeta {
+  const _BadgeMeta({
+    required this.icon,
+    required this.bg,
+    required this.fg,
+  });
+  final IconData icon;
+  final Color bg;
+  final Color fg;
+}
+
+const Map<String, _BadgeMeta> _badgeMetaMap = {
+  'Top Explorer': _BadgeMeta(
+    icon: Icons.explore_rounded,
+    bg: Color(0xFF1B4332), // deep-green
+    fg: Color(0xFF52B788),
+  ),
+  'Helpful Reviewer': _BadgeMeta(
+    icon: Icons.rate_review_rounded,
+    bg: Color(0xFF1A237E), // deep-blue
+    fg: Color(0xFF7986CB),
+  ),
+  'Chat Helper': _BadgeMeta(
+    icon: Icons.forum_rounded,
+    bg: Color(0xFF3E1F47), // deep-purple
+    fg: Color(0xFFBA68C8),
+  ),
+  'Community Helper': _BadgeMeta(
+    icon: Icons.volunteer_activism_rounded,
+    bg: Color(0xFF7B1900), // deep-red/orange
+    fg: Color(0xFFFF8A65),
+  ),
+  'Rising Star': _BadgeMeta(
+    icon: Icons.auto_awesome_rounded,
+    bg: Color(0xFF1A1200), // deep-amber
+    fg: Color(0xFFFFD54F),
+  ),
+};
+
+// Fallback for unknown badge names
+_BadgeMeta _badgeMeta(String label) =>
+    _badgeMetaMap[label] ??
+    const _BadgeMeta(
+      icon: Icons.workspace_premium_rounded,
+      bg: Color(0xFF263238),
+      fg: Color(0xFF90A4AE),
+    );
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Leaderboard tile
+// ─────────────────────────────────────────────────────────────────────────────
 class _LeaderboardTile extends StatelessWidget {
   const _LeaderboardTile({required this.user, required this.rank});
 
@@ -331,18 +386,30 @@ class _LeaderboardTile extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(WanderlySpacing.lg),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                rank.toString(),
-                style: tt.labelLarge?.copyWith(color: cs.onSurfaceVariant),
+              // ── Rank number ──────────────────────────────────────────────
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: SizedBox(
+                  width: 24,
+                  child: Text(
+                    rank.toString(),
+                    style:
+                        tt.labelLarge?.copyWith(color: cs.onSurfaceVariant),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
               ),
               const SizedBox(width: WanderlySpacing.md),
+
+              // ── Avatar ───────────────────────────────────────────────────
               CircleAvatar(
-                radius: 20,
+                radius: 22,
                 backgroundColor: cs.primaryContainer,
                 backgroundImage:
-                  (user.photoUrl != null && user.photoUrl!.isNotEmpty)
-                    ? CachedNetworkImageProvider(user.photoUrl!)
+                    (user.photoUrl != null && user.photoUrl!.isNotEmpty)
+                        ? CachedNetworkImageProvider(user.photoUrl!)
                         : null,
                 child: (user.photoUrl == null || user.photoUrl!.isEmpty)
                     ? Text(
@@ -353,40 +420,91 @@ class _LeaderboardTile extends StatelessWidget {
                     : null,
               ),
               const SizedBox(width: WanderlySpacing.md),
+
+              // ── Name + super-user label + badges ─────────────────────────
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      user.displayName ?? user.email,
-                      style: tt.labelLarge,
-                      overflow: TextOverflow.ellipsis,
+                    // Name row ── with golden star for super users
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        if (user.isSuperUser) ...[
+                          const Icon(
+                            Icons.star_rounded,
+                            color: Color(0xFFFFD700), // golden
+                            size: 18,
+                          ),
+                          const SizedBox(width: 4),
+                        ],
+                        Flexible(
+                          child: Text(
+                            user.displayName ?? user.email,
+                            style: tt.labelLarge,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
+
+                    // "Super User" pill
                     if (user.isSuperUser) ...[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFD700).withAlpha(30),
+                          border: Border.all(
+                            color: const Color(0xFFFFD700).withAlpha(120),
+                          ),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          context.l10n.superUser,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFFFFD700),
+                            letterSpacing: 0.4,
+                          ),
+                        ),
+                      ),
+                    ],
+
+                    // Badge chips
+                    if (user.isSuperUser && user.superBadges.isNotEmpty) ...[
+                      const SizedBox(height: 6),
                       Wrap(
                         spacing: WanderlySpacing.xs,
-                        children: [
-                          if (user.superTier.isNotEmpty)
-                            _BadgeChip(label: user.superTier),
-                          for (final badge in user.superBadges.take(2))
-                            _BadgeChip(label: badge),
-                        ],
+                        runSpacing: WanderlySpacing.xs,
+                        children: user.superBadges
+                            .take(3)
+                            .map((b) => _BadgeChip(label: b))
+                            .toList(),
                       ),
                     ],
                   ],
                 ),
               ),
+
+              const SizedBox(width: WanderlySpacing.sm),
+
+              // ── Score ────────────────────────────────────────────────────
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    '${user.contributionScore} pts',
+                    '${user.contributionScore} ${context.l10n.pts}',
                     style: tt.labelLarge?.copyWith(color: cs.primary),
                   ),
                   Text(
-                    '${user.placesCount} places',
-                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    '${user.placesCount} ${context.l10n.places}',
+                    style:
+                        tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -398,6 +516,9 @@ class _LeaderboardTile extends StatelessWidget {
   }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Badge chip with icon + colour per badge type
+// ─────────────────────────────────────────────────────────────────────────────
 class _BadgeChip extends StatelessWidget {
   const _BadgeChip({required this.label});
 
@@ -405,22 +526,42 @@ class _BadgeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final meta = _badgeMeta(label);
+
+    String translatedLabel = label;
+    if (label == 'Top Explorer') {
+      translatedLabel = context.l10n.badgeTopExplorer;
+    } else if (label == 'Helpful Reviewer') {
+      translatedLabel = context.l10n.badgeHelpfulReviewer;
+    } else if (label == 'Chat Helper') {
+      translatedLabel = context.l10n.badgeChatHelper;
+    } else if (label == 'Community Helper') {
+      translatedLabel = context.l10n.badgeCommunityHelper;
+    } else if (label == 'Rising Star') {
+      translatedLabel = context.l10n.badgeRisingStar;
+    }
+
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: WanderlySpacing.xs,
-        vertical: 2,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: cs.secondaryContainer,
-        borderRadius: WanderlyRadius.extraSmall,
+        color: meta.bg,
+        borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
-        label,
-        style: Theme.of(context)
-            .textTheme
-            .labelSmall
-            ?.copyWith(color: cs.onSecondaryContainer),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(meta.icon, size: 12, color: meta.fg),
+          const SizedBox(width: 4),
+          Text(
+            translatedLabel,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: meta.fg,
+              letterSpacing: 0.2,
+            ),
+          ),
+        ],
       ),
     );
   }

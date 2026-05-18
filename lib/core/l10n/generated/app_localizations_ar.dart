@@ -1,0 +1,336 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appName => 'واندرلي';
+
+  @override
+  String get getDirections => 'الحصول على الاتجاهات';
+
+  @override
+  String get editPlace => 'تعديل المكان';
+
+  @override
+  String get messageOwner => 'مراسلة المالك';
+
+  @override
+  String get addReminder => 'إضافة تذكير';
+
+  @override
+  String get editReminder => 'تعديل التذكير';
+
+  @override
+  String get saveToEnableReminders => 'احفظ هذا المكان لتفعيل التذكيرات.';
+
+  @override
+  String get localTips => 'نصائح محلية';
+
+  @override
+  String get reviews => 'التقييمات';
+
+  @override
+  String get youAlreadyReviewed =>
+      'لقد قيّمت هذا المكان بالفعل. استخدم القائمة الموجودة في تقييمك للتعديل.';
+
+  @override
+  String get editingYourReview => 'تعديل تقييمك';
+
+  @override
+  String get shareYourExperience => 'شارك تجربتك…';
+
+  @override
+  String get submitReview => 'إرسال التقييم';
+
+  @override
+  String get updateReview => 'تحديث التقييم';
+
+  @override
+  String get beFirstToReview => 'كن أول من يقيّم هذا المكان!';
+
+  @override
+  String get deleteReview => 'حذف التقييم؟';
+
+  @override
+  String get deleteCannotBeUndone => 'لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get showOriginal => 'عرض النص الأصلي';
+
+  @override
+  String get showTranslation => 'عرض الترجمة';
+
+  @override
+  String get profile => 'الملف الشخصي';
+
+  @override
+  String get editProfile => 'تعديل الملف الشخصي';
+
+  @override
+  String get email => 'البريد الإلكتروني';
+
+  @override
+  String get interests => 'الاهتمامات';
+
+  @override
+  String get noInterestsSelected => 'لم يتم تحديد اهتمامات';
+
+  @override
+  String get budgetRange => 'نطاق الميزانية';
+
+  @override
+  String get notSet => 'غير محدد';
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get systemDefault => 'الافتراضي للنظام';
+
+  @override
+  String get appLanguage => 'لغة التطبيق';
+
+  @override
+  String get languageSubtitle =>
+      'تغيير اللغة سيترجم أيضًا أسماء الأماكن والأوصاف تلقائيًا.';
+
+  @override
+  String get apply => 'تطبيق';
+
+  @override
+  String get chatAvailability => 'توفر الدردشة';
+
+  @override
+  String get alwaysAvailable => 'متاح دائمًا';
+
+  @override
+  String get scheduled => 'مجدول';
+
+  @override
+  String get editSchedule => 'تعديل الجدول';
+
+  @override
+  String get controlWhenOthersMessage => 'تحكم في وقت مراسلة الآخرين لك.';
+
+  @override
+  String get useSchedule => 'استخدام جدول زمني';
+
+  @override
+  String get outsideSchedule => 'خارج الجدول الزمني';
+
+  @override
+  String get weeklySchedule => 'الجدول الأسبوعي';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get savedPlaces => 'الأماكن المحفوظة';
+
+  @override
+  String get noSavedPlaces => 'لا توجد أماكن محفوظة بعد';
+
+  @override
+  String get myPlaces => 'أماكني';
+
+  @override
+  String get noPlacesAdded => 'لم تتم إضافة أماكن بعد';
+
+  @override
+  String get logout => 'تسجيل الخروج';
+
+  @override
+  String get madeWithLove => 'صُنع بـ ❤️ للمسافرين';
+
+  @override
+  String get leaderboard => 'لوحة المتصدرين';
+
+  @override
+  String get changeArea => 'تغيير المنطقة';
+
+  @override
+  String get allUsers => 'جميع المستخدمين';
+
+  @override
+  String get superUsers => 'المستخدمون المميزون';
+
+  @override
+  String get customArea => 'منطقة مخصصة';
+
+  @override
+  String get showingEveryone => 'عرض الجميع';
+
+  @override
+  String kmRadius(String km) {
+    return 'دائرة $km كم';
+  }
+
+  @override
+  String get superUser => 'مستخدم مميز';
+
+  @override
+  String get yourPosition => 'موقعك';
+
+  @override
+  String get notRankedInArea => 'غير مصنف في هذه المنطقة';
+
+  @override
+  String get pts => 'نقطة';
+
+  @override
+  String get places => 'أماكن';
+
+  @override
+  String get noUsersYet => 'لا يوجد مستخدمون بعد.';
+
+  @override
+  String get noSuperUsersYet => 'لا يوجد مستخدمون مميزون بعد.';
+
+  @override
+  String get noUsersInArea => 'لا يوجد مستخدمون في هذه المنطقة بعد.';
+
+  @override
+  String get noSuperUsersInArea =>
+      'لا يوجد مستخدمون مميزون في هذه المنطقة بعد.';
+
+  @override
+  String get couldNotLoadLeaderboard => 'تعذر تحميل لوحة المتصدرين.';
+
+  @override
+  String get badgeTopExplorer => 'مستكشف متميز';
+
+  @override
+  String get badgeHelpfulReviewer => 'مقيّم مفيد';
+
+  @override
+  String get badgeChatHelper => 'مساعد الدردشة';
+
+  @override
+  String get badgeCommunityHelper => 'مساعد المجتمع';
+
+  @override
+  String get badgeRisingStar => 'نجم صاعد';
+
+  @override
+  String get search => 'بحث';
+
+  @override
+  String get searchPlaces => 'البحث عن أماكن…';
+
+  @override
+  String get noResultsFound => 'لم يتم العثور على نتائج.';
+
+  @override
+  String get explore => 'استكشاف';
+
+  @override
+  String get messages => 'الرسائل';
+
+  @override
+  String get noConversationsYet => 'لا توجد محادثات بعد.';
+
+  @override
+  String get typeMessage => 'اكتب رسالة…';
+
+  @override
+  String get completeYourProfile => 'أكمل ملفك الشخصي';
+
+  @override
+  String get personalizeExperience => 'ساعدنا في تخصيص تجربتك';
+
+  @override
+  String get yourName => 'اسمك';
+
+  @override
+  String get whatInterestsYou => 'ما الذي يثير اهتمامك؟';
+
+  @override
+  String get selectCategories => 'اختر فئاتك المفضلة (اختياري)';
+
+  @override
+  String get preferredBudget => 'نطاق الميزانية المفضل';
+
+  @override
+  String get selectOne => 'اختر واحدة أو أكثر (اختياري)';
+
+  @override
+  String get continueBtn => 'متابعة';
+
+  @override
+  String get name => 'الاسم';
+
+  @override
+  String get addPlace => 'إضافة مكان';
+
+  @override
+  String get placeName => 'اسم المكان';
+
+  @override
+  String get description => 'الوصف';
+
+  @override
+  String get category => 'الفئة';
+
+  @override
+  String get tips => 'نصائح';
+
+  @override
+  String get addTip => 'إضافة نصيحة';
+
+  @override
+  String get budget => 'الميزانية';
+
+  @override
+  String get pickLocation => 'اختر الموقع';
+
+  @override
+  String get uploadImage => 'رفع صورة';
+
+  @override
+  String get submit => 'إرسال';
+
+  @override
+  String get userNotFound => 'المستخدم غير موجود';
+
+  @override
+  String get errorLoadingProfile => 'خطأ في تحميل الملف الشخصي';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get welcomeBack => 'مرحبًا بعودتك';
+
+  @override
+  String get login => 'تسجيل الدخول';
+
+  @override
+  String get signUp => 'إنشاء حساب';
+
+  @override
+  String get password => 'كلمة المرور';
+
+  @override
+  String get forgotPassword => 'نسيت كلمة المرور؟';
+
+  @override
+  String get orContinueWith => 'أو تابع بـ';
+
+  @override
+  String get continueWithGoogle => 'تابع بحساب Google';
+}

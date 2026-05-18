@@ -8,6 +8,7 @@ import 'package:wanderly/core/services/connectivity_service.dart';
 import 'package:wanderly/core/services/notification_service.dart';
 import 'package:wanderly/features/chat/domain/chat_meta.dart';
 import 'package:wanderly/features/chat/presentation/providers/chat_provider.dart';
+import 'package:wanderly/core/l10n/l10n.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
 import 'package:wanderly/features/chat/presentation/screens/chat_list_screen.dart';
 import 'package:wanderly/features/chatbot/presentation/screens/chatbot_screen.dart';
@@ -39,28 +40,7 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// genuinely new incoming messages without re-notifying on app resume.
   Map<String, DateTime>? _knownChats;
 
-  static const _destinations = [
-    NavigationDestination(
-      icon: Icon(Icons.map_outlined),
-      selectedIcon: Icon(Icons.map_rounded),
-      label: 'Explore',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.leaderboard_outlined),
-      selectedIcon: Icon(Icons.leaderboard_rounded),
-      label: 'Leaderboard',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.forum_outlined),
-      selectedIcon: Icon(Icons.forum_rounded),
-      label: 'Chat',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.person_outline_rounded),
-      selectedIcon: Icon(Icons.person_rounded),
-      label: 'Profile',
-    ),
-  ];
+// No static const destinations since we translate labels dynamically.
 
   @override
   void initState() {
@@ -182,6 +162,29 @@ class _MainShellState extends ConsumerState<MainShell> {
       next.whenData(_handleChatUpdate);
     });
 
+    final destinations = [
+      NavigationDestination(
+        icon: const Icon(Icons.map_outlined),
+        selectedIcon: const Icon(Icons.map_rounded),
+        label: context.l10n.explore,
+      ),
+      NavigationDestination(
+        icon: const Icon(Icons.leaderboard_outlined),
+        selectedIcon: const Icon(Icons.leaderboard_rounded),
+        label: context.l10n.leaderboard,
+      ),
+      NavigationDestination(
+        icon: const Icon(Icons.forum_outlined),
+        selectedIcon: const Icon(Icons.forum_rounded),
+        label: context.l10n.messages,
+      ),
+      NavigationDestination(
+        icon: const Icon(Icons.person_outline_rounded),
+        selectedIcon: const Icon(Icons.person_rounded),
+        label: context.l10n.profile,
+      ),
+    ];
+
     return Scaffold(
       body: Column(
         children: [
@@ -203,7 +206,7 @@ class _MainShellState extends ConsumerState<MainShell> {
         selectedIndex: currentIndex,
         onDestinationSelected: (i) =>
             ref.read(currentTabProvider.notifier).state = i,
-        destinations: _destinations,
+        destinations: destinations,
       ),
       floatingActionButton: _ChatbotBall(onTap: () => _openChatbot(context)),
       floatingActionButtonLocation: FloatingActionButtonLocation.endTop,

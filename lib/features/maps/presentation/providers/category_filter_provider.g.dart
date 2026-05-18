@@ -6,7 +6,7 @@ part of 'category_filter_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$placesHash() => r'd6d4320e5c5efe02b1fa47d5ab7dfcbc6a4a753c';
+String _$placesHash() => r'd64f2414e46eb5c29b84353753bded93410fb50f';
 
 /// Derives from [nearbyPlacesProvider] — neither the category filter nor the
 /// search query ever reopens the Firestore socket; they re-filter the cache.
@@ -28,12 +28,12 @@ final placesProvider =
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef PlacesRef = AutoDisposeProviderRef<AsyncValue<List<PlaceModel>>>;
-String _$categoryFilterHash() => r'e7b6ab8b825bae7281943529ad0f9c49674d4d14';
+String _$categoryFilterHash() => r'adca4b82b2ecafc823a1870f3f84a3ca7193ed45';
 
 /// See also [CategoryFilter].
 @ProviderFor(CategoryFilter)
 final categoryFilterProvider =
-    AutoDisposeNotifierProvider<CategoryFilter, String>.internal(
+    AutoDisposeNotifierProvider<CategoryFilter, List<String>>.internal(
   CategoryFilter.new,
   name: r'categoryFilterProvider',
   debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -43,7 +43,7 @@ final categoryFilterProvider =
   allTransitiveDependencies: null,
 );
 
-typedef _$CategoryFilter = AutoDisposeNotifier<String>;
+typedef _$CategoryFilter = AutoDisposeNotifier<List<String>>;
 String _$searchQueryHash() => r'2907987995a715848d298deb4d29ad7516560e18';
 
 /// Debounced search query (300 ms). State only changes after the user stops

@@ -60,7 +60,6 @@ class RankingService {
           reviewsCount >= minReviewsForSuper &&
           chatsCount >= minChatsForSuper;
 
-      final superTier = _resolveTier(contributionScore, isSuperUser);
       final superBadges = _resolveBadges(
         placesCount: placesCount,
         reviewsCount: reviewsCount,
@@ -76,17 +75,9 @@ class RankingService {
         'helpfulCount': helpfulCount,
         'contributionScore': contributionScore,
         'isSuperUser': isSuperUser,
-        'superTier': superTier,
         'superBadges': superBadges,
       });
     });
-  }
-
-  String _resolveTier(int score, bool isSuperUser) {
-    if (!isSuperUser) return '';
-    if (score >= 200) return 'Gold';
-    if (score >= 100) return 'Silver';
-    return 'Bronze';
   }
 
   List<String> _resolveBadges({

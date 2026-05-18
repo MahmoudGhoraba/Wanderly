@@ -29,9 +29,37 @@ const kCategories = [
 @riverpod
 class CategoryFilter extends _$CategoryFilter {
   @override
-  String build() => 'All';
+  List<String> build() => const ['All'];
 
-  void set(String category) => state = category;
+  void set(List<String> categories) {
+    if (categories.isEmpty) {
+      state = const ['All'];
+    } else {
+      state = categories;
+    }
+  }
+
+  void toggle(String category) {
+    if (category == 'All') {
+      state = const ['All'];
+      return;
+    }
+
+    final current = List<String>.from(state);
+    current.remove('All');
+
+    if (current.contains(category)) {
+      current.remove(category);
+    } else {
+      current.add(category);
+    }
+
+    if (current.isEmpty) {
+      state = const ['All'];
+    } else {
+      state = current;
+    }
+  }
 }
 
 /// Debounced search query (300 ms). State only changes after the user stops
@@ -70,9 +98,9 @@ AsyncValue<List<PlaceModel>> places(PlacesRef ref) {
   final query = ref.watch(searchQueryProvider);
   final scores = ref.watch(userScoresProvider).valueOrNull ?? {};
 
-  var result = category == 'All'
+  var result = category.contains('All')
       ? raw
-      : raw.where((p) => p.category == category).toList();
+      : raw.where((p) => category.contains(p.category)).toList();
   if (query.isNotEmpty) {
     final lower = query.toLowerCase();
     result = result.where((p) => p.name.toLowerCase().contains(lower)).toList();
