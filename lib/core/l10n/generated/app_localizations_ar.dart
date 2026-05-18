@@ -498,19 +498,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ownerUnavailable => 'Owner unavailable';
 
   @override
-  String get minimumRating => 'Minimum Rating';
+  String get minimumRating => 'الحد الأدنى للتقييم';
 
   @override
-  String get any => 'Any';
+  String get any => 'أي';
 
   @override
-  String get maximumDistance => 'Maximum Distance';
+  String get maximumDistance => 'المسافة القصوى';
 
   @override
-  String get reset => 'Reset';
+  String get reset => 'إعادة تعيين';
 
   @override
-  String get applyFilters => 'Apply Filters';
+  String get applyFilters => 'تطبيق عوامل التصفية';
 
   @override
   String get welcomePremium =>
@@ -571,4 +571,113 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get badges => 'Badges';
+
+  @override
+  String get filters => 'عوامل التصفية';
+
+  @override
+  String get sortBy => 'فرز حسب';
+
+  @override
+  String get nearest => 'الأقرب';
+
+  @override
+  String get nearestSubtitle => 'عرض أقرب الأماكن أولاً';
+
+  @override
+  String get highestRated => 'الأعلى تقييماً';
+
+  @override
+  String get highestRatedSubtitle => 'عرض الأماكن ذات التقييم الأعلى أولاً';
+
+  @override
+  String get mostPopular => 'الأكثر شهرة';
+
+  @override
+  String get mostPopularSubtitle => 'عرض الأماكن الشهيرة أولاً';
+
+  @override
+  String get superUserPostsFirst => 'منشورات المستخدمين المميزين أولاً';
+
+  @override
+  String get superUserPostsFirstSubtitle =>
+      'الأماكن الموصى بها من الذكاء الاصطناعي أولاً';
+
+  @override
+  String get all => 'الكل';
+
+  @override
+  String get outdoor => 'خارجي';
+
+  @override
+  String get parks => 'متنزهات';
+
+  @override
+  String get historic => 'تاريخي';
+
+  @override
+  String get museums => 'متاحف';
+
+  @override
+  String get food => 'طعام';
+
+  @override
+  String get cafes => 'مقاهي';
+
+  @override
+  String get restaurants => 'مطاعم';
+
+  @override
+  String get shopping => 'تسوق';
+
+  @override
+  String get beaches => 'شواطئ';
+
+  @override
+  String get nature => 'طبيعة';
+
+  @override
+  String get landmarks => 'معالم';
+
+  @override
+  String get viewpoints => 'إطلالات';
+
+  @override
+  String get adventure => 'مغامرة';
+
+  @override
+  String get family => 'عائلة';
+
+  @override
+  String get clearAll => 'مسح الكل';
+
+  @override
+  String get forYou => 'لك';
+
+  @override
+  String placesFound(String count) {
+    return 'تم العثور على $count مكان';
+  }
+
+  @override
+  String get noPlacesInCategory => 'لا توجد أماكن في هذه الفئة';
+
+  @override
+  String get switchToAll => 'بدّل إلى \"الكل\" أو أضف مكانًا جديدًا.';
+
+  @override
+  String get tryDifferentName => 'جرب اسمًا أو فئة مختلفة.';
+
+  @override
+  String get sort => 'فرز';
+
+  @override
+  String get blockedUserLabel => 'محظور';
+
+  @override
+  String get nearbyAlerts => 'تنبيهات الأماكن القريبة';
+
+  @override
+  String get nearbyAlertsSubtitle =>
+      'تلقى إشعارات عندما تكون بالقرب من أماكن ذات تقييم عالٍ.';
 }

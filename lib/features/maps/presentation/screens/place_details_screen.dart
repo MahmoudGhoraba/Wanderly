@@ -17,6 +17,8 @@ import 'package:wanderly/shared/models/place_reminder.dart';
 import 'package:wanderly/shared/models/review_model.dart';
 import 'package:wanderly/shared/models/user_model.dart';
 import 'package:wanderly/shared/widgets/translated_text.dart';
+import 'package:wanderly/features/maps/presentation/providers/map_interaction_provider.dart';
+import 'package:wanderly/features/home/presentation/providers/shell_providers.dart';
 
 class PlaceDetailsScreen extends ConsumerStatefulWidget {
   const PlaceDetailsScreen({super.key, required this.place});
@@ -219,6 +221,128 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                       ),
                       child: Text(
                         l10n.submitReview,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showEditReviewSheet(UserModel currentUser, ReviewModel review) {
+    double selectedRating = review.rating;
+    final commentController = TextEditingController(text: review.comment);
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(WanderlyRadius.xl)),
+      ),
+      builder: (context) {
+        final cs = Theme.of(context).colorScheme;
+        final tt = Theme.of(context).textTheme;
+        final l10n = context.l10n;
+
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                left: WanderlySpacing.lg,
+                right: WanderlySpacing.lg,
+                bottom: MediaQuery.of(context).viewInsets.bottom + WanderlySpacing.xl,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.editingYourReview,
+                    style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: WanderlySpacing.sm),
+                  Text(
+                    l10n.shareExperienceWithCommunity,
+                    style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: WanderlySpacing.lg),
+
+                  // Rating Star Selector
+                  Center(
+                    child: Column(
+                      children: [
+                        Text(
+                          selectedRating.toStringAsFixed(1),
+                          style: tt.displaySmall?.copyWith(
+                            fontWeight: FontWeight.w900,
+                            color: Colors.amber[700],
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: List.generate(5, (index) {
+                            final starRating = index + 1.0;
+                            final isSelected = starRating <= selectedRating;
+                            return GestureDetector(
+                              onTap: () => setState(() => selectedRating = starRating),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                child: Icon(
+                                  isSelected ? Icons.star_rounded : Icons.star_border_rounded,
+                                  size: 40,
+                                  color: Colors.amber[700],
+                                ),
+                              ),
+                            );
+                          }),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: WanderlySpacing.lg),
+
+                  // Comment TextField
+                  TextField(
+                    controller: commentController,
+                    maxLines: 4,
+                    decoration: InputDecoration(
+                      hintText: l10n.reviewHint,
+                      hintStyle: TextStyle(color: cs.onSurfaceVariant.withOpacity(0.5)),
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: WanderlySpacing.xl),
+
+                  // Update Button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: FilledButton(
+                      onPressed: () async {
+                        Navigator.of(context).pop();
+                        await ref.read(addReviewNotifierProvider.notifier).updateReview(
+                              widget.place.id,
+                              review.id,
+                              rating: selectedRating,
+                              comment: commentController.text.trim(),
+                            );
+                      },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF00C853),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: WanderlyRadius.large,
+                        ),
+                      ),
+                      child: Text(
+                        l10n.updateReview,
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -776,6 +900,12 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                                               if (isMyReview) ...[
                                                 const SizedBox(width: WanderlySpacing.xs),
                                                 IconButton(
+                                                  icon: const Icon(Icons.edit_outlined, size: 18, color: Color(0xFF00C853)),
+                                                  onPressed: user == null
+                                                      ? null
+                                                      : () => _showEditReviewSheet(user, r),
+                                                ),
+                                                IconButton(
                                                   icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Colors.red),
                                                   onPressed: () {
                                                     ref.read(addReviewNotifierProvider.notifier).remove(place.id, r.id);
@@ -897,35 +1027,63 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
               ),
               child: SafeArea(
                 top: false,
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: FilledButton(
-                    onPressed: _launchDirections,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF00C853), // Premium Green
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: WanderlyRadius.large,
-                      ),
-                      elevation: 4,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.directions_rounded, size: 20),
-                        const SizedBox(width: WanderlySpacing.sm),
-                        Text(
-                          l10n.getDirections,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.3,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 56,
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            ref.read(selectedPlaceProvider.notifier).state = widget.place;
+                            ref.read(currentTabProvider.notifier).state = 0;
+                            Navigator.of(context).popUntil((route) => route.isFirst);
+                          },
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF00C853),
+                            side: const BorderSide(color: Color(0xFF00C853), width: 2),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: WanderlyRadius.large,
+                            ),
+                          ),
+                          icon: const Icon(Icons.map_rounded, size: 20),
+                          label: const Text(
+                            'Show in Map',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.3,
+                            ),
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: WanderlySpacing.sm),
+                    Expanded(
+                      child: SizedBox(
+                        height: 56,
+                        child: FilledButton.icon(
+                          onPressed: _launchDirections,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: const Color(0xFF00C853), // Premium Green
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: WanderlyRadius.large,
+                            ),
+                            elevation: 4,
+                          ),
+                          icon: const Icon(Icons.directions_rounded, size: 20),
+                          label: Text(
+                            l10n.getDirections,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

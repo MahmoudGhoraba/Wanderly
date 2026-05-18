@@ -212,42 +212,37 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                       WanderlySpacing.lg,
                       WanderlySpacing.sm,
                     ),
-                    child: InkWell(
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const SearchScreen(),
+                    child: Material(
+                      color: cs.surfaceContainerLowest,
+                      elevation: 4,
+                      shadowColor: WanderlyColors.shadow.withAlpha(50),
+                      borderRadius: WanderlyRadius.pill,
+                      child: InkWell(
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const SearchScreen(),
+                          ),
                         ),
-                      ),
-                      borderRadius: WanderlyRadius.large,
-                      child: Ink(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: WanderlySpacing.lg,
-                          vertical: WanderlySpacing.md,
-                        ),
-                        decoration: BoxDecoration(
-                          color: cs.surfaceContainerLowest,
-                          borderRadius: WanderlyRadius.large,
-                          boxShadow: [
-                            BoxShadow(
-                              color: WanderlyColors.shadow.withAlpha(20),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(Icons.search_rounded,
-                                size: 20, color: cs.onSurfaceVariant),
-                            const SizedBox(width: WanderlySpacing.sm),
-                            Text(
-                              context.l10n.searchPlaces,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(color: cs.onSurfaceVariant),
-                            ),
-                          ],
+                        borderRadius: WanderlyRadius.pill,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: WanderlySpacing.lg,
+                            vertical: WanderlySpacing.md,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(Icons.search_rounded,
+                                  size: 20, color: cs.onSurfaceVariant),
+                              const SizedBox(width: WanderlySpacing.sm),
+                              Text(
+                                context.l10n.searchPlaces,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(color: cs.onSurfaceVariant),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

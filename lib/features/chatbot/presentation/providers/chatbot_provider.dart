@@ -6,6 +6,7 @@ import 'package:wanderly/features/chatbot/data/chatbot_repository.dart';
 import 'package:wanderly/features/chatbot/domain/chat_message.dart';
 import 'package:wanderly/features/maps/data/place_repository.dart';
 import 'package:wanderly/features/profile/presentation/providers/user_provider.dart';
+import 'package:wanderly/features/chatbot/presentation/providers/ai_chat_calls_provider.dart';
 
 part 'chatbot_provider.g.dart';
 
@@ -47,6 +48,22 @@ class Chatbot extends _$Chatbot {
         position = null;
       }
 
+      // Check limits before sending
+      if (!(user?.isPremium ?? false)) {
+        final currentCalls = ref.read(aiChatCallsProvider);
+        if (currentCalls >= 10) {
+          state = [
+            ...state.where((m) => !m.isTyping),
+            ChatMessage(
+              text: 'You have reached your Free Tier limit of 10 AI Chat calls. Upgrade to Pro for unlimited AI interactions!',
+              isUser: false,
+              timestamp: DateTime.now(),
+            ),
+          ];
+          return;
+        }
+      }
+
       final reply = await ref.read(chatbotRepositoryProvider).sendMessage(
             trimmed,
             places: places,
@@ -59,6 +76,11 @@ class Chatbot extends _$Chatbot {
         ...state.where((m) => !m.isTyping),
         ChatMessage(text: reply, isUser: false, timestamp: DateTime.now()),
       ];
+      
+      // Increment only on success and if not premium
+      if (!(user?.isPremium ?? false)) {
+        ref.read(aiChatCallsProvider.notifier).increment();
+      }
     } catch (e, st) {
       debugPrint('[Chatbot] ❌ Error sending message: $e');
       debugPrint('[Chatbot] $st');

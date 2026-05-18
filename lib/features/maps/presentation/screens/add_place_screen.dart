@@ -10,6 +10,7 @@ import 'package:wanderly/core/services/supabase_storage_service.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
 import 'package:wanderly/core/utils/geohash_utils.dart';
 import 'package:wanderly/features/maps/data/place_repository.dart';
+import 'package:wanderly/features/monetization/presentation/screens/free_tier_limits_screen.dart';
 import 'package:wanderly/features/monetization/presentation/screens/premium_upgrade_screen.dart';
 import 'package:wanderly/features/profile/presentation/providers/user_provider.dart';
 import 'package:wanderly/shared/models/place_model.dart';
@@ -135,29 +136,9 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
   }
 
   void _showLimitDialog() {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: WanderlyRadius.large),
-        title: Text(context.l10n.placeLimitReached),
-        content: Text(context.l10n.placeLimitDescription),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(context.l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => const PremiumUpgradeScreen(),
-              ));
-            },
-            child: Text(context.l10n.upgrade),
-          ),
-        ],
-      ),
-    );
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => const FreeTierLimitsScreen(),
+    ));
   }
 
   Future<void> _submit() async {

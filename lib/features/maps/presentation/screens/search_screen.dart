@@ -85,7 +85,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         builder: (ctx, setModalState) {
           final cs = Theme.of(ctx).colorScheme;
           final tt = Theme.of(ctx).textTheme;
-          final clampedDistance = maxDistanceKm.clamp(0.5, 5.0);
+          final clampedDistance = maxDistanceKm.clamp(0.5, 500.0);
 
           return SafeArea(
             child: Padding(
@@ -103,7 +103,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Filters', style: tt.titleMedium),
+                      Text(l10n.filters, style: tt.titleMedium),
                       IconButton(
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () => Navigator.of(ctx).pop(),
@@ -119,7 +119,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     children: [
                       for (final cat in kCategories)
                         _FilterChip(
-                          label: cat,
+                          label: l10n.translateCategory(cat),
                           selected: category.contains(cat),
                           onTap: () => setModalState(() {
                             if (cat == 'All') {
@@ -195,7 +195,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     children: [
                       Text(l10n.maximumDistance, style: tt.labelLarge),
                       Text(
-                        l10n.kmRadius(clampedDistance.toStringAsFixed(1)),
+                        clampedDistance >= 500
+                            ? l10n.any
+                            : l10n.kmRadius(clampedDistance.toStringAsFixed(1)),
                         style: tt.labelSmall?.copyWith(color: cs.primary),
                       ),
                     ],
@@ -203,9 +205,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   Slider(
                     value: clampedDistance,
                     min: 0.5,
-                    max: 5,
-                    divisions: 9,
-                    label: '${clampedDistance.toStringAsFixed(1)} km',
+                    max: 500,
+                    label: clampedDistance >= 500
+                        ? l10n.any
+                        : '${clampedDistance.toStringAsFixed(1)} km',
                     onChanged: (value) =>
                         setModalState(() => maxDistanceKm = value),
                   ),
@@ -217,7 +220,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           onPressed: () => setModalState(() {
                             budget = '';
                             minRating = 0;
-                            maxDistanceKm = 5;
+                            maxDistanceKm = 500;
                             category = ['All'];
                           }),
                           child: Text(l10n.reset),
@@ -285,11 +288,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Sort By', style: Theme.of(ctx).textTheme.titleMedium),
+                Text(context.l10n.sortBy, style: Theme.of(ctx).textTheme.titleMedium),
                 const SizedBox(height: WanderlySpacing.sm),
                 _SortOptionTile(
-                  title: 'Nearest',
-                  subtitle: 'Show closest places first',
+                  title: context.l10n.nearest,
+                  subtitle: context.l10n.nearestSubtitle,
                   selected: current == SearchSortOption.nearest,
                   onTap: () {
                     ref
@@ -299,8 +302,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   },
                 ),
                 _SortOptionTile(
-                  title: 'Highest Rated',
-                  subtitle: 'Show top-rated places first',
+                  title: context.l10n.highestRated,
+                  subtitle: context.l10n.highestRatedSubtitle,
                   selected: current == SearchSortOption.highestRated,
                   onTap: () {
                     ref
@@ -310,8 +313,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   },
                 ),
                 _SortOptionTile(
-                  title: 'Most Popular',
-                  subtitle: 'Show popular places first',
+                  title: context.l10n.mostPopular,
+                  subtitle: context.l10n.mostPopularSubtitle,
                   selected: current == SearchSortOption.mostPopular,
                   onTap: () {
                     ref
@@ -321,8 +324,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   },
                 ),
                 _SortOptionTile(
-                  title: 'Super User Posts First',
-                  subtitle: 'AI-recommended places first',
+                  title: context.l10n.superUserPostsFirst,
+                  subtitle: context.l10n.superUserPostsFirstSubtitle,
                   selected: current == SearchSortOption.superUserFirst,
                   onTap: () {
                     ref
@@ -352,7 +355,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final hasActiveFilters = !selectedCategory.contains('All') ||
       filters.budgetRange.isNotEmpty ||
       filters.minRating > 0 ||
-      filters.maxDistanceKm < 5;
+      filters.maxDistanceKm < 500;
 
     ref.listen<AsyncValue<Position?>>(userLocationProvider, (_, next) {
       final pos = next.valueOrNull;
@@ -376,26 +379,52 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 horizontal: WanderlySpacing.lg,
                 vertical: WanderlySpacing.lg,
               ),
-              child: TextField(
-                controller: _controller,
-                textInputAction: TextInputAction.search,
-                onChanged: _onTextChanged,
-                onSubmitted: (_) {
-                  placesAsync.whenData((places) {
-                    if (places.length == 1) _selectPlace(places.first);
-                  });
-                },
-                decoration: InputDecoration(
-                  hintText: 'Search places…',
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: _hasText
-                      ? IconButton(
-                          icon: const Icon(Icons.close_rounded),
-                          tooltip: 'Clear',
-                          onPressed: _clearSearch,
-                        )
-                      : null,
-                ),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  const SizedBox(width: WanderlySpacing.sm),
+                  Expanded(
+                    child: TextField(
+                      controller: _controller,
+                      textInputAction: TextInputAction.search,
+                      onChanged: _onTextChanged,
+                      onSubmitted: (_) {
+                        placesAsync.whenData((places) {
+                          if (places.length == 1) _selectPlace(places.first);
+                        });
+                      },
+                      decoration: InputDecoration(
+                        hintText: context.l10n.searchPlaces,
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        filled: true,
+                        fillColor: cs.surfaceContainerHigh,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: WanderlySpacing.md),
+                        border: OutlineInputBorder(
+                          borderRadius: WanderlyRadius.pill,
+                          borderSide: BorderSide.none,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: WanderlyRadius.pill,
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: WanderlyRadius.pill,
+                          borderSide: BorderSide(color: cs.primary, width: 2),
+                        ),
+                        suffixIcon: _hasText
+                            ? IconButton(
+                                icon: const Icon(Icons.close_rounded),
+                                tooltip: 'Clear',
+                                onPressed: _clearSearch,
+                              )
+                            : null,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
 
@@ -410,14 +439,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 children: [
                   _ActionPill(
                     icon: Icons.tune_rounded,
-                    label: 'Filters',
+                    label: context.l10n.filters,
                     isActive: hasActiveFilters,
                     onTap: _openFiltersSheet,
                   ),
                   const SizedBox(width: WanderlySpacing.sm),
                   _ActionPill(
                     icon: Icons.swap_vert_rounded,
-                    label: 'Sort',
+                    label: context.l10n.sort,
                     isActive: filters.sortOption != SearchSortOption.nearest,
                     onTap: _openSortSheet,
                   ),
@@ -433,7 +462,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             .setMinRating(0);
                         ref
                             .read(searchFiltersProvider.notifier)
-                            .setMaxDistanceKm(5);
+                            .setMaxDistanceKm(500);
                         ref
                             .read(searchFiltersProvider.notifier)
                             .setSortOption(SearchSortOption.nearest);
@@ -446,10 +475,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                               budgetRange: '',
                               preferredCategories: const [],
                               minRating: 0,
-                              maxDistanceKm: 5,
+                              maxDistanceKm: 500,
                             );
                       },
-                      child: const Text('Clear all'),
+                      child: Text(context.l10n.clearAll),
                     ),
                 ],
               ),
@@ -474,7 +503,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         ),
                         child: Row(
                           children: [
-                            Text('For You', style: tt.titleSmall),
+                            Text(context.l10n.forYou, style: tt.titleSmall),
                           ],
                         ),
                       ),
@@ -512,7 +541,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 loading: () => const SizedBox.shrink(),
                 error: (_, __) => const SizedBox.shrink(),
                 data: (places) => Text(
-                  '${places.length} Places Found',
+                  context.l10n.placesFound(places.length.toString()),
                   style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
               ),
@@ -535,11 +564,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         child: WanderlyEmptyState(
                           icon: Icons.search_off_rounded,
                           title: query.isNotEmpty
-                              ? 'No results for "$query"'
-                              : 'No places in this category',
+                              ? context.l10n.noResultsFound
+                              : context.l10n.noPlacesInCategory,
                           subtitle: query.isNotEmpty
-                              ? 'Try a different name or category.'
-                              : 'Switch to "All" or add a new place.',
+                              ? context.l10n.tryDifferentName
+                              : context.l10n.switchToAll,
                         ),
                       ),
                     );

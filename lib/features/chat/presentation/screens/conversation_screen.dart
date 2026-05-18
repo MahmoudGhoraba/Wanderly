@@ -91,8 +91,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       .where((id) => id != currentUid)
       .firstOrNull;
     final isOwner = ownerId != null && ownerId == currentUid;
-    final isBlocked =
-      meta?.blockedUserIds.contains(currentUid) == true && !isOwner;
+    final isBlocked = meta?.blockedUserIds.isNotEmpty == true;
     final availabilityAsync = ownerId != null && ownerId != currentUid
       ? ref.watch(chatAvailabilityProvider(ownerId))
       : null;
@@ -129,7 +128,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           ],
         ),
         actions: [
-          if (isOwner && otherUserId != null)
+          if (otherUserId != null)
             PopupMenuButton<String>(
               onSelected: (value) {
                 if (value == 'block') {
@@ -207,9 +206,11 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           ),
           if (isBlocked)
             _StatusBanner(
-              message: l10n.messagingDisabledByOwner,
-              color: cs.errorContainer,
-              textColor: cs.onErrorContainer,
+              message: meta?.blockedUserIds.contains(otherUserId) == true
+                  ? 'You have blocked this conversation'
+                  : 'This conversation is blocked',
+              color: const Color(0xFFFDE8E8),
+              textColor: const Color(0xFFE53E3E),
             )
           else if (shouldBlockBySchedule)
             _StatusBanner(
@@ -308,13 +309,17 @@ class _MessageBubble extends StatelessWidget {
                     ? CrossAxisAlignment.end
                     : CrossAxisAlignment.start,
                 children: [
-                  TranslatedText(
-                    text: message.text,
-                    targetLanguage: targetLanguage,
-                    style: tt.bodyMedium?.copyWith(
-                      color: isMine ? cs.onPrimary : cs.onSurface,
+                  if (isMine)
+                    Text(
+                      message.text,
+                      style: tt.bodyMedium?.copyWith(color: cs.onPrimary),
+                    )
+                  else
+                    TranslatedText(
+                      text: message.text,
+                      targetLanguage: targetLanguage,
+                      style: tt.bodyMedium?.copyWith(color: cs.onSurface),
                     ),
-                  ),
                   const SizedBox(height: 2),
                   Text(
                     timeStr,

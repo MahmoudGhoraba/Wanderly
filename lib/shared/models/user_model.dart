@@ -15,7 +15,7 @@ sealed class UserModel with _$UserModel {
     @Default('') String preferredLanguage,
     @Default('') String budgetRange,
     @Default(0) double minRating,
-    @Default(5) double maxDistanceKm,
+    @Default(500) double maxDistanceKm,
     @Default(0) int contributionScore,
     @Default(0) int placesCount,
     @Default(0) int reviewsCount,

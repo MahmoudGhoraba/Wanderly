@@ -1173,6 +1173,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Badges'**
   String get badges;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort By'**
+  String get sortBy;
+
+  /// No description provided for @nearest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest'**
+  String get nearest;
+
+  /// No description provided for @nearestSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show closest places first'**
+  String get nearestSubtitle;
+
+  /// No description provided for @highestRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest Rated'**
+  String get highestRated;
+
+  /// No description provided for @highestRatedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show top-rated places first'**
+  String get highestRatedSubtitle;
+
+  /// No description provided for @mostPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Most Popular'**
+  String get mostPopular;
+
+  /// No description provided for @mostPopularSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show popular places first'**
+  String get mostPopularSubtitle;
+
+  /// No description provided for @superUserPostsFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Super User Posts First'**
+  String get superUserPostsFirst;
+
+  /// No description provided for @superUserPostsFirstSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI-recommended places first'**
+  String get superUserPostsFirstSubtitle;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @outdoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Outdoor'**
+  String get outdoor;
+
+  /// No description provided for @parks.
+  ///
+  /// In en, this message translates to:
+  /// **'Parks'**
+  String get parks;
+
+  /// No description provided for @historic.
+  ///
+  /// In en, this message translates to:
+  /// **'Historic'**
+  String get historic;
+
+  /// No description provided for @museums.
+  ///
+  /// In en, this message translates to:
+  /// **'Museums'**
+  String get museums;
+
+  /// No description provided for @food.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get food;
+
+  /// No description provided for @cafes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cafes'**
+  String get cafes;
+
+  /// No description provided for @restaurants.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurants'**
+  String get restaurants;
+
+  /// No description provided for @shopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get shopping;
+
+  /// No description provided for @beaches.
+  ///
+  /// In en, this message translates to:
+  /// **'Beaches'**
+  String get beaches;
+
+  /// No description provided for @nature.
+  ///
+  /// In en, this message translates to:
+  /// **'Nature'**
+  String get nature;
+
+  /// No description provided for @landmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Landmarks'**
+  String get landmarks;
+
+  /// No description provided for @viewpoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewpoints'**
+  String get viewpoints;
+
+  /// No description provided for @adventure.
+  ///
+  /// In en, this message translates to:
+  /// **'Adventure'**
+  String get adventure;
+
+  /// No description provided for @family.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get family;
+
+  /// No description provided for @clearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get clearAll;
+
+  /// No description provided for @forYou.
+  ///
+  /// In en, this message translates to:
+  /// **'For You'**
+  String get forYou;
+
+  /// No description provided for @placesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Places Found'**
+  String placesFound(String count);
+
+  /// No description provided for @noPlacesInCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No places in this category'**
+  String get noPlacesInCategory;
+
+  /// No description provided for @switchToAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to \"All\" or add a new place.'**
+  String get switchToAll;
+
+  /// No description provided for @tryDifferentName.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different name or category.'**
+  String get tryDifferentName;
+
+  /// No description provided for @sort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sort;
+
+  /// No description provided for @blockedUserLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get blockedUserLabel;
+
+  /// No description provided for @nearbyAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby Places Alerts'**
+  String get nearbyAlerts;
+
+  /// No description provided for @nearbyAlertsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get notified when you are close to highly-rated places.'**
+  String get nearbyAlertsSubtitle;
 }
 
 class _AppLocalizationsDelegate

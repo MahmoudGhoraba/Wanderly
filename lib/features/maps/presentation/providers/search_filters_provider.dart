@@ -71,7 +71,7 @@ class SearchFilters extends _$SearchFilters {
     return SearchFiltersState(
       budgetRange: user?.budgetRange ?? '',
       minRating: user?.minRating ?? 0,
-      maxDistanceKm: user?.maxDistanceKm ?? 5,
+      maxDistanceKm: user?.maxDistanceKm ?? 500,
       sortOption: SearchSortOption.nearest,
     );
   }

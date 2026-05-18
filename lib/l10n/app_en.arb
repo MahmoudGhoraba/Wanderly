@@ -572,5 +572,116 @@
   "@chats": {},
 
   "badges": "Badges",
-  "@badges": {}
+  "@badges": {},
+
+  "filters": "Filters",
+  "@filters": {},
+
+  "sortBy": "Sort By",
+  "@sortBy": {},
+
+  "nearest": "Nearest",
+  "@nearest": {},
+
+  "nearestSubtitle": "Show closest places first",
+  "@nearestSubtitle": {},
+
+  "highestRated": "Highest Rated",
+  "@highestRated": {},
+
+  "highestRatedSubtitle": "Show top-rated places first",
+  "@highestRatedSubtitle": {},
+
+  "mostPopular": "Most Popular",
+  "@mostPopular": {},
+
+  "mostPopularSubtitle": "Show popular places first",
+  "@mostPopularSubtitle": {},
+
+  "superUserPostsFirst": "Super User Posts First",
+  "@superUserPostsFirst": {},
+
+  "superUserPostsFirstSubtitle": "AI-recommended places first",
+  "@superUserPostsFirstSubtitle": {},
+
+  "all": "All",
+  "@all": {},
+
+  "outdoor": "Outdoor",
+  "@outdoor": {},
+
+  "parks": "Parks",
+  "@parks": {},
+
+  "historic": "Historic",
+  "@historic": {},
+
+  "museums": "Museums",
+  "@museums": {},
+
+  "food": "Food",
+  "@food": {},
+
+  "cafes": "Cafes",
+  "@cafes": {},
+
+  "restaurants": "Restaurants",
+  "@restaurants": {},
+
+  "shopping": "Shopping",
+  "@shopping": {},
+
+  "beaches": "Beaches",
+  "@beaches": {},
+
+  "nature": "Nature",
+  "@nature": {},
+
+  "landmarks": "Landmarks",
+  "@landmarks": {},
+
+  "viewpoints": "Viewpoints",
+  "@viewpoints": {},
+
+  "adventure": "Adventure",
+  "@adventure": {},
+
+  "family": "Family",
+  "@family": {},
+
+  "clearAll": "Clear all",
+  "@clearAll": {},
+
+  "forYou": "For You",
+  "@forYou": {},
+
+  "placesFound": "{count} Places Found",
+  "@placesFound": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+
+  "noPlacesInCategory": "No places in this category",
+  "@noPlacesInCategory": {},
+
+  "switchToAll": "Switch to \"All\" or add a new place.",
+  "@switchToAll": {},
+
+  "tryDifferentName": "Try a different name or category.",
+  "@tryDifferentName": {},
+
+  "sort": "Sort",
+  "@sort": {},
+
+  "blockedUserLabel": "Blocked",
+  "@blockedUserLabel": {},
+
+  "nearbyAlerts": "Nearby Places Alerts",
+  "@nearbyAlerts": {},
+
+  "nearbyAlertsSubtitle": "Get notified when you are close to highly-rated places.",
+  "@nearbyAlertsSubtitle": {}
 }

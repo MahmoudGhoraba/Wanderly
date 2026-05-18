@@ -28,7 +28,7 @@ class TranslatedText extends ConsumerStatefulWidget {
 
 class _TranslatedTextState extends ConsumerState<TranslatedText> {
   String? _translated;
-  bool _showTranslated = true;
+  bool _showTranslated = false;
   bool _hasError = false;
 
   @override
@@ -52,7 +52,7 @@ class _TranslatedTextState extends ConsumerState<TranslatedText> {
 
     setState(() {
       _translated = null;
-      _showTranslated = true;
+      _showTranslated = false;
       _hasError = false;
     });
 
@@ -65,9 +65,6 @@ class _TranslatedTextState extends ConsumerState<TranslatedText> {
     setState(() {
       _translated = result.translatedText;
       _hasError = result.hadError;
-      if (result.hadError || result.translatedText == widget.text) {
-        _showTranslated = false;
-      }
     });
   }
 
@@ -94,10 +91,18 @@ class _TranslatedTextState extends ConsumerState<TranslatedText> {
         if (hasTranslation)
           const SizedBox(height: WanderlySpacing.xs),
         if (hasTranslation)
-          TextButton(
-            onPressed: () => setState(() => _showTranslated = !_showTranslated),
-            child: Text(
-              _showTranslated ? l10n.showOriginal : l10n.showTranslation,
+          GestureDetector(
+            onTap: () => setState(() => _showTranslated = !_showTranslated),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                _showTranslated ? l10n.showOriginal : l10n.showTranslation,
+                style: tt.labelSmall?.copyWith(
+                  color: cs.primary,
+                  fontWeight: FontWeight.bold,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
             ),
           )
         else if (_hasError) ...[

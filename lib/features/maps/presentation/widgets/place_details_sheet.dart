@@ -67,7 +67,26 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
     required PlaceModel place,
     required String userId,
     PlaceReminder? reminder,
+    required int remindersCount,
+    required bool isPremium,
   }) {
+    if (reminder == null && !isPremium && remindersCount >= 5) {
+      showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Limit Reached'),
+          content: const Text('You have reached the free tier limit of 5 Location Reminders. Upgrade to Pro for unlimited reminders!'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Okay'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -405,6 +424,8 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
                                 place: place,
                                 userId: user.uid,
                                 reminder: existingReminder,
+                                remindersCount: remindersAsync.valueOrNull?.length ?? 0,
+                                isPremium: user.isPremium,
                               )
                           : null,
                       style: OutlinedButton.styleFrom(
@@ -738,9 +759,8 @@ class PlaceReminderSheetState extends ConsumerState<PlaceReminderSheet> {
               controller: _noteController,
             ),
             const SizedBox(height: WanderlySpacing.md),
-            SwitchListTile.adaptive(
+            SwitchListTile(
               value: _enabled,
-              activeColor: const Color(0xFF00C853),
               onChanged: (value) => setState(() => _enabled = value),
               title: const Text('Enable Reminder Notification', style: TextStyle(fontWeight: FontWeight.w500)),
               contentPadding: EdgeInsets.zero,

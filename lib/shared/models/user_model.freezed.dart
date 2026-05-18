@@ -541,7 +541,7 @@ class _UserModel implements UserModel {
       this.preferredLanguage = '',
       this.budgetRange = '',
       this.minRating = 0,
-      this.maxDistanceKm = 5,
+      this.maxDistanceKm = 500,
       this.contributionScore = 0,
       this.placesCount = 0,
       this.reviewsCount = 0,

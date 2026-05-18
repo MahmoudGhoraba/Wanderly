@@ -22,7 +22,7 @@ _UserModel _$UserModelFromJson(Map<String, dynamic> json) => _UserModel(
       preferredLanguage: json['preferredLanguage'] as String? ?? '',
       budgetRange: json['budgetRange'] as String? ?? '',
       minRating: (json['minRating'] as num?)?.toDouble() ?? 0,
-      maxDistanceKm: (json['maxDistanceKm'] as num?)?.toDouble() ?? 5,
+      maxDistanceKm: (json['maxDistanceKm'] as num?)?.toDouble() ?? 500,
       contributionScore: (json['contributionScore'] as num?)?.toInt() ?? 0,
       placesCount: (json['placesCount'] as num?)?.toInt() ?? 0,
       reviewsCount: (json['reviewsCount'] as num?)?.toInt() ?? 0,

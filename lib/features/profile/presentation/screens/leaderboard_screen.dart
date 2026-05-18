@@ -136,7 +136,6 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                         ),
                         Switch(
                           value: area != null,
-                          activeThumbColor: cs.primary,
                           onChanged: (value) {
                             if (!value) {
                               ref.read(leaderboardAreaProvider.notifier).state = null;

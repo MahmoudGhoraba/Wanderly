@@ -574,4 +574,112 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get badges => 'Badges';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get sortBy => 'Sort By';
+
+  @override
+  String get nearest => 'Nearest';
+
+  @override
+  String get nearestSubtitle => 'Show closest places first';
+
+  @override
+  String get highestRated => 'Highest Rated';
+
+  @override
+  String get highestRatedSubtitle => 'Show top-rated places first';
+
+  @override
+  String get mostPopular => 'Most Popular';
+
+  @override
+  String get mostPopularSubtitle => 'Show popular places first';
+
+  @override
+  String get superUserPostsFirst => 'Super User Posts First';
+
+  @override
+  String get superUserPostsFirstSubtitle => 'AI-recommended places first';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get outdoor => 'Outdoor';
+
+  @override
+  String get parks => 'Parks';
+
+  @override
+  String get historic => 'Historic';
+
+  @override
+  String get museums => 'Museums';
+
+  @override
+  String get food => 'Food';
+
+  @override
+  String get cafes => 'Cafes';
+
+  @override
+  String get restaurants => 'Restaurants';
+
+  @override
+  String get shopping => 'Shopping';
+
+  @override
+  String get beaches => 'Beaches';
+
+  @override
+  String get nature => 'Nature';
+
+  @override
+  String get landmarks => 'Landmarks';
+
+  @override
+  String get viewpoints => 'Viewpoints';
+
+  @override
+  String get adventure => 'Adventure';
+
+  @override
+  String get family => 'Family';
+
+  @override
+  String get clearAll => 'Clear all';
+
+  @override
+  String get forYou => 'For You';
+
+  @override
+  String placesFound(String count) {
+    return '$count Places Found';
+  }
+
+  @override
+  String get noPlacesInCategory => 'No places in this category';
+
+  @override
+  String get switchToAll => 'Switch to \"All\" or add a new place.';
+
+  @override
+  String get tryDifferentName => 'Try a different name or category.';
+
+  @override
+  String get sort => 'Sort';
+
+  @override
+  String get blockedUserLabel => 'Blocked';
+
+  @override
+  String get nearbyAlerts => 'Nearby Places Alerts';
+
+  @override
+  String get nearbyAlertsSubtitle =>
+      'Get notified when you are close to highly-rated places.';
 }
