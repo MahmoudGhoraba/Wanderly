@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:wanderly/core/l10n/l10n.dart';
 import 'package:wanderly/core/services/ranking_service.dart';
 import 'package:wanderly/core/services/supabase_storage_service.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
@@ -116,7 +117,7 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
           perm == LocationPermission.deniedForever) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Location permission denied.')),
+            SnackBar(content: Text(context.l10n.locationPermissionDenied)),
           );
         }
         return;
@@ -138,15 +139,12 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: WanderlyRadius.large),
-        title: const Text('Place Limit Reached'),
-        content: const Text(
-          'Free accounts can add up to 3 places.\n'
-          'Upgrade to Premium for unlimited contributions.',
-        ),
+        title: Text(context.l10n.placeLimitReached),
+        content: Text(context.l10n.placeLimitDescription),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           TextButton(
             onPressed: () {
@@ -155,7 +153,7 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
                 builder: (_) => const PremiumUpgradeScreen(),
               ));
             },
-            child: const Text('Upgrade'),
+            child: Text(context.l10n.upgrade),
           ),
         ],
       ),
@@ -166,7 +164,7 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_lat == null || _lng == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please set the place location first.')),
+        SnackBar(content: Text(context.l10n.setPlaceLocationFirst)),
       );
       return;
     }
@@ -224,7 +222,7 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to add place: $e')),
+          SnackBar(content: Text(context.l10n.failedToAddPlace(e.toString()))),
         );
       }
     } finally {
@@ -246,9 +244,12 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: Text(_isEditing ? 'Edit Place' : 'Add a Place')),
+      appBar: AppBar(
+        title: Text(_isEditing ? l10n.editPlace : l10n.addPlace),
+      ),
       body: Stack(
         children: [
           Form(
@@ -264,13 +265,13 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
                 const SizedBox(height: WanderlySpacing.lg),
 
                 WanderlyInput(
-                  label: 'Place Name',
-                  hint: 'e.g. Al-Azhar Park',
+                  label: l10n.placeName,
+                  hint: l10n.placeNameHint,
                   controller: _nameController,
                   prefixIcon: Icons.place_rounded,
                   textInputAction: TextInputAction.next,
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Name is required'
+                      ? l10n.nameRequired
                       : null,
                 ),
                 const SizedBox(height: WanderlySpacing.lg),
@@ -280,11 +281,11 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
                   maxLines: 3,
                   textInputAction: TextInputAction.newline,
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Description is required'
+                      ? l10n.descriptionRequired
                       : null,
-                  decoration: const InputDecoration(
-                    labelText: 'Description',
-                    hintText: 'What makes this place special?',
+                  decoration: InputDecoration(
+                    labelText: l10n.description,
+                    hintText: l10n.placeDescriptionHint,
                     alignLabelWithHint: true,
                   ),
                 ),
@@ -292,9 +293,9 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
 
                 DropdownButtonFormField<String>(
                   initialValue: _category,
-                  decoration: const InputDecoration(
-                    labelText: 'Category',
-                    prefixIcon: Icon(Icons.category_rounded),
+                  decoration: InputDecoration(
+                    labelText: l10n.category,
+                    prefixIcon: const Icon(Icons.category_rounded),
                   ),
                   items: _categories
                       .map((c) => DropdownMenuItem(value: c, child: Text(c)))
@@ -307,7 +308,7 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
                 ),
                 const SizedBox(height: WanderlySpacing.xxl),
 
-                Text('Budget Range', style: tt.titleSmall),
+                Text(l10n.budgetRange, style: tt.titleSmall),
                 const SizedBox(height: WanderlySpacing.sm),
                 Row(
                   children: _budgets.map((b) {
@@ -348,15 +349,15 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
                 ),
                 const SizedBox(height: WanderlySpacing.xxl),
 
-                Text('Local Tips', style: tt.titleSmall),
+                Text(l10n.localTips, style: tt.titleSmall),
                 const SizedBox(height: WanderlySpacing.sm),
                 Row(
                   children: [
                     Expanded(
                       child: TextField(
                         controller: _tipController,
-                        decoration: const InputDecoration(
-                          hintText: 'Add a tip (e.g. Best visited at sunset)',
+                        decoration: InputDecoration(
+                          hintText: l10n.addTipHint,
                         ),
                       ),
                     ),
@@ -403,7 +404,7 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
                 const SizedBox(height: WanderlySpacing.xxxl),
 
                 WanderlyButton(
-                  label: _isEditing ? 'Save Changes' : 'Add Place',
+                  label: _isEditing ? l10n.saveChanges : l10n.addPlace,
                   isLoading: _isSubmitting,
                   onPressed: _submit,
                 ),
@@ -469,7 +470,7 @@ class _ImagePickerTile extends StatelessWidget {
                       ),
                       const SizedBox(height: WanderlySpacing.sm),
                       Text(
-                        'Add Photo (optional)',
+                        context.l10n.addPhotoOptional,
                         style:
                             tt.labelLarge?.copyWith(color: cs.onSurfaceVariant),
                       ),
@@ -498,7 +499,7 @@ class _RatingRow extends StatelessWidget {
           children: [
             Icon(Icons.star_rounded, color: cs.primary, size: 20),
             const SizedBox(width: WanderlySpacing.sm),
-            Text('Rating', style: tt.titleSmall),
+            Text(context.l10n.rating, style: tt.titleSmall),
             const Spacer(),
             Text(
               rating.toStringAsFixed(1),
@@ -563,7 +564,9 @@ class _LocationTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      hasLocation ? 'Location Set' : 'Use Current Location',
+                      hasLocation
+                          ? context.l10n.locationSet
+                          : context.l10n.useCurrentLocation,
                       style: tt.titleSmall?.copyWith(
                         color: hasLocation
                             ? cs.onPrimaryContainer

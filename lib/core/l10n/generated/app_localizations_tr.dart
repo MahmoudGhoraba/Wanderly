@@ -37,6 +37,60 @@ class AppLocalizationsTr extends AppLocalizations {
   String get reviews => 'Yorumlar';
 
   @override
+  String get about => 'Hakkında';
+
+  @override
+  String get communityReviews => 'Topluluk Yorumları';
+
+  @override
+  String get writeReview => 'Yorum Yaz';
+
+  @override
+  String get noReviewsYet => 'Henüz yorum yok';
+
+  @override
+  String get shareExperienceWithCommunity => 'Deneyiminizi toplulukla paylaşın';
+
+  @override
+  String get reviewHint =>
+      'Ziyaretinizi anlatın, neyi beğendiniz ya da beğenmediniz? (isteğe bağlı)';
+
+  @override
+  String get wanderlySpot => 'Wanderly Mekanı';
+
+  @override
+  String get defaultPlaceDescription =>
+      'Wanderly topluluğu tarafından eklenen bu güzel mekanı keşfedin.';
+
+  @override
+  String get chat => 'Sohbet';
+
+  @override
+  String reviewsCount(String count) {
+    return 'yorum $count';
+  }
+
+  @override
+  String kmAway(String km) {
+    return '$km km uzaklıkta';
+  }
+
+  @override
+  String mAway(String m) {
+    return '$m m uzaklıkta';
+  }
+
+  @override
+  String sharePlace(String name, String description) {
+    return 'Wanderly\'de $name konumuna göz atın! $description';
+  }
+
+  @override
+  String errorLoadingReviews(String error) {
+    return 'Yorumlar yüklenemedi: $error';
+  }
+
+  @override
   String get youAlreadyReviewed =>
       'Bu mekanı zaten değerlendirdiniz. Düzenlemek için yorumunuzdaki menüyü kullanın.';
 
@@ -75,6 +129,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get showTranslation => 'Çeviriyi Göster';
+
+  @override
+  String get translationUnavailable => 'Çeviri kullanılamıyor';
 
   @override
   String get profile => 'Profil';

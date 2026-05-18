@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:wanderly/core/l10n/l10n.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
 import 'package:wanderly/features/profile/data/user_repository.dart';
 import 'package:wanderly/shared/widgets/wanderly_button.dart';
@@ -28,12 +29,12 @@ class _PremiumUpgradeScreenState extends ConsumerState<PremiumUpgradeScreen> {
       if (mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             behavior: SnackBarBehavior.floating,
             backgroundColor: Color(0xFF00C853),
             content: Text(
-              '🎉 Welcome to Premium! Add unlimited places.',
-              style: TextStyle(fontWeight: FontWeight.bold),
+              context.l10n.welcomePremium,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
         );
@@ -44,7 +45,7 @@ class _PremiumUpgradeScreenState extends ConsumerState<PremiumUpgradeScreen> {
           SnackBar(
             behavior: SnackBarBehavior.floating,
             backgroundColor: Colors.red[800],
-            content: Text('Payment failed: $e'),
+            content: Text(context.l10n.paymentFailed(e.toString())),
           ),
         );
       }
@@ -57,13 +58,14 @@ class _PremiumUpgradeScreenState extends ConsumerState<PremiumUpgradeScreen> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
-        title: const Text(
-          'Upgrade to Premium',
-          style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.5),
+        title: Text(
+          l10n.upgradeToPremium,
+          style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.5),
         ),
         elevation: 0,
         backgroundColor: Colors.transparent,
@@ -166,7 +168,7 @@ class _PremiumUpgradeScreenState extends ConsumerState<PremiumUpgradeScreen> {
 
                   // ── Title & Intro ──
                   Text(
-                    'WANDERLY PRO',
+                    l10n.wanderlyPro,
                     style: tt.labelLarge?.copyWith(
                       color: const Color(0xFF00C853),
                       fontWeight: FontWeight.w900,
@@ -176,7 +178,7 @@ class _PremiumUpgradeScreenState extends ConsumerState<PremiumUpgradeScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Elevate Your Travel Journey',
+                    l10n.elevateJourney,
                     style: tt.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w900,
                       color: cs.onSurface,
@@ -186,7 +188,7 @@ class _PremiumUpgradeScreenState extends ConsumerState<PremiumUpgradeScreen> {
                   ),
                   const SizedBox(height: WanderlySpacing.sm),
                   Text(
-                    'Join the elite community of explorers and contribute Cairo\'s gems without restrictions.',
+                    l10n.premiumPitch,
                     style: tt.bodyMedium?.copyWith(
                       color: cs.onSurfaceVariant,
                       height: 1.5,
@@ -210,7 +212,7 @@ class _PremiumUpgradeScreenState extends ConsumerState<PremiumUpgradeScreen> {
                       children: [
                         _FeatureRow(
                           icon: Icons.add_location_alt_rounded,
-                          label: 'Unlimited place submissions',
+                          label: l10n.unlimitedPlaceSubmissions,
                           cs: cs,
                           tt: tt,
                         ),
@@ -220,7 +222,7 @@ class _PremiumUpgradeScreenState extends ConsumerState<PremiumUpgradeScreen> {
                         ),
                         _FeatureRow(
                           icon: Icons.verified_rounded,
-                          label: 'Premium badge on your profile',
+                          label: l10n.premiumBadgeProfile,
                           cs: cs,
                           tt: tt,
                         ),
@@ -230,7 +232,7 @@ class _PremiumUpgradeScreenState extends ConsumerState<PremiumUpgradeScreen> {
                         ),
                         _FeatureRow(
                           icon: Icons.trending_up_rounded,
-                          label: 'Priority placement in search results',
+                          label: l10n.priorityPlacement,
                           cs: cs,
                           tt: tt,
                         ),
@@ -253,7 +255,7 @@ class _PremiumUpgradeScreenState extends ConsumerState<PremiumUpgradeScreen> {
                         const Icon(Icons.flash_on_rounded, color: Color(0xFF00C853), size: 20),
                         const SizedBox(width: 8),
                         Text(
-                          '\$4.99 / month',
+                          l10n.pricePerMonth,
                           style: tt.titleLarge?.copyWith(
                             color: const Color(0xFF00C853),
                             fontWeight: FontWeight.w900,
@@ -267,9 +269,9 @@ class _PremiumUpgradeScreenState extends ConsumerState<PremiumUpgradeScreen> {
                             color: const Color(0xFF00C853),
                             borderRadius: WanderlyRadius.pill,
                           ),
-                          child: const Text(
-                            'BEST VALUE',
-                            style: TextStyle(
+                          child: Text(
+                            l10n.bestValue,
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 9,
                               fontWeight: FontWeight.w900,
@@ -284,7 +286,7 @@ class _PremiumUpgradeScreenState extends ConsumerState<PremiumUpgradeScreen> {
 
                   // ── CTA Buttons ──
                   WanderlyButton(
-                    label: 'Unlock Premium Now',
+                    label: l10n.unlockPremiumNow,
                     isLoading: _isProcessing,
                     leadingIcon: const Icon(Icons.lock_open_rounded, size: 18, color: Colors.white),
                     onPressed: _onPayNow,
@@ -293,7 +295,7 @@ class _PremiumUpgradeScreenState extends ConsumerState<PremiumUpgradeScreen> {
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
                     child: Text(
-                      'Maybe Later',
+                      l10n.maybeLater,
                       style: TextStyle(
                         color: cs.onSurfaceVariant.withOpacity(0.8),
                         fontWeight: FontWeight.bold,

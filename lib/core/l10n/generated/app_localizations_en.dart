@@ -36,6 +36,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviews => 'Reviews';
 
   @override
+  String get about => 'About';
+
+  @override
+  String get communityReviews => 'Community Reviews';
+
+  @override
+  String get writeReview => 'Write Review';
+
+  @override
+  String get noReviewsYet => 'No reviews yet';
+
+  @override
+  String get shareExperienceWithCommunity =>
+      'Share your experience with the community';
+
+  @override
+  String get reviewHint =>
+      'Describe your visit, what did you like or dislike? (optional)';
+
+  @override
+  String get wanderlySpot => 'Wanderly Spot';
+
+  @override
+  String get defaultPlaceDescription =>
+      'Explore this beautiful global place added by our Wanderly community.';
+
+  @override
+  String get chat => 'Chat';
+
+  @override
+  String reviewsCount(String count) {
+    return 'reviews $count';
+  }
+
+  @override
+  String kmAway(String km) {
+    return '$km km away';
+  }
+
+  @override
+  String mAway(String m) {
+    return '$m m away';
+  }
+
+  @override
+  String sharePlace(String name, String description) {
+    return 'Check out $name on Wanderly! $description';
+  }
+
+  @override
+  String errorLoadingReviews(String error) {
+    return 'Error loading reviews: $error';
+  }
+
+  @override
   String get youAlreadyReviewed =>
       'You already reviewed this place. Use the menu on your review to edit.';
 
@@ -74,6 +129,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showTranslation => 'Show translation';
+
+  @override
+  String get translationUnavailable => 'Translation unavailable';
 
   @override
   String get profile => 'Profile';

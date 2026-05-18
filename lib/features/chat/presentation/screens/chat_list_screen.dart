@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:wanderly/core/l10n/l10n.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
 import 'package:wanderly/features/chat/domain/chat_meta.dart';
 import 'package:wanderly/features/chat/presentation/providers/chat_provider.dart';
@@ -20,21 +21,20 @@ class ChatListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Messages', style: tt.titleLarge),
+        title: Text(context.l10n.messages, style: tt.titleLarge),
       ),
       body: chatsAsync.when(
         loading: () => const ChatListShimmer(),
         error: (_, __) => WanderlyErrorWidget(
-          message: 'Could not load conversations.',
+          message: context.l10n.couldNotLoadConversations,
           onRetry: () => ref.invalidate(chatListProvider),
         ),
         data: (chats) {
           if (chats.isEmpty) {
-            return const WanderlyEmptyState(
+            return WanderlyEmptyState(
               icon: Icons.forum_outlined,
-              title: 'No conversations yet',
-              subtitle:
-                  'Tap "Message Owner" on any place to start chatting with its contributor.',
+              title: context.l10n.noConversationsYet,
+              subtitle: context.l10n.startConversationSubtitle,
             );
           }
 
@@ -66,9 +66,10 @@ class _ChatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final title = (meta.placeName?.isNotEmpty ?? false)
-        ? 'Re: ${meta.placeName}'
-        : 'Conversation';
+      ? l10n.rePlace(meta.placeName!)
+      : l10n.conversation;
     final timeLabel = _formatTime(meta.lastMessageAt);
 
     return ListTile(
@@ -92,7 +93,7 @@ class _ChatTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             )
           : Text(
-              'Start the conversation…',
+              l10n.startConversationHint,
               style: tt.bodyMedium?.copyWith(
                 color: cs.onSurfaceVariant,
                 fontStyle: FontStyle.italic,
@@ -107,7 +108,7 @@ class _ChatTile extends StatelessWidget {
           MaterialPageRoute<void>(
             builder: (_) => ConversationScreen(
               chatId: meta.id,
-              placeName: meta.placeName ?? 'Conversation',
+              placeName: meta.placeName ?? l10n.conversation,
             ),
           ),
         );

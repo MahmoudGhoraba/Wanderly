@@ -16,6 +16,7 @@ import 'package:wanderly/shared/models/place_model.dart';
 import 'package:wanderly/shared/models/place_reminder.dart';
 import 'package:wanderly/shared/models/review_model.dart';
 import 'package:wanderly/shared/models/user_model.dart';
+import 'package:wanderly/shared/widgets/translated_text.dart';
 
 class PlaceDetailsScreen extends ConsumerStatefulWidget {
   const PlaceDetailsScreen({super.key, required this.place});
@@ -96,8 +97,9 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
   }
 
   void _sharePlace() {
+    final l10n = context.l10n;
     Share.share(
-      'Check out ${widget.place.name} on Wanderly! ${widget.place.description}',
+      l10n.sharePlace(widget.place.name, widget.place.description),
     );
   }
 
@@ -116,6 +118,7 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
       builder: (context) {
         final cs = Theme.of(context).colorScheme;
         final tt = Theme.of(context).textTheme;
+        final l10n = context.l10n;
 
         return StatefulBuilder(
           builder: (context, setState) {
@@ -129,10 +132,13 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Write a Review', style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+                  Text(
+                    l10n.writeReview,
+                    style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: WanderlySpacing.sm),
                   Text(
-                    'Share your experience with the community',
+                    l10n.shareExperienceWithCommunity,
                     style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
                   ),
                   const SizedBox(height: WanderlySpacing.lg),
@@ -177,7 +183,7 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                     controller: commentController,
                     maxLines: 4,
                     decoration: InputDecoration(
-                      hintText: 'Describe your visit, what did you like or dislike? (optional)',
+                      hintText: l10n.reviewHint,
                       hintStyle: TextStyle(color: cs.onSurfaceVariant.withOpacity(0.5)),
                       border: const OutlineInputBorder(),
                     ),
@@ -211,9 +217,9 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                           borderRadius: WanderlyRadius.large,
                         ),
                       ),
-                      child: const Text(
-                        'Submit Review',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      child: Text(
+                        l10n.submitReview,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
@@ -231,6 +237,8 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
     final place = widget.place;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    final targetLanguage = Localizations.localeOf(context).languageCode;
 
     final userAsync = ref.watch(currentUserProvider);
     final user = userAsync.valueOrNull;
@@ -252,9 +260,9 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
         place.lng,
       );
       if (meters >= 1000) {
-        distanceText = '${(meters / 1000).toStringAsFixed(1)} km away';
+        distanceText = l10n.kmAway((meters / 1000).toStringAsFixed(1));
       } else {
-        distanceText = '${meters.toStringAsFixed(0)} m away';
+        distanceText = l10n.mAway(meters.toStringAsFixed(0));
       }
     }
 
@@ -306,7 +314,7 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                                       ),
                                       const SizedBox(height: 12),
                                       Text(
-                                        'Wanderly Spot',
+                                        l10n.wanderlySpot,
                                         style: tt.titleMedium?.copyWith(
                                           color: const Color(0xFF00C853).withOpacity(0.7),
                                           fontWeight: FontWeight.bold,
@@ -395,7 +403,7 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                                 avg = total / reviews.length;
                               }
                               return Text(
-                                '${avg.toStringAsFixed(1)} ★ (reviews ${reviews.length})',
+                                '${avg.toStringAsFixed(1)} ★ (${l10n.reviewsCount(reviews.length.toString())})',
                                 style: tt.bodyMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: cs.onSurface,
@@ -428,22 +436,30 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
 
                       // About Section
                       Text(
-                        'About',
+                        l10n.about,
                         style: tt.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: cs.onSurface,
                         ),
                       ),
                       const SizedBox(height: WanderlySpacing.sm),
-                      Text(
-                        place.description.isNotEmpty
-                            ? place.description
-                            : 'Explore this beautiful global place added by our Wanderly community.',
-                        style: tt.bodyLarge?.copyWith(
-                          color: cs.onSurfaceVariant,
-                          height: 1.5,
+                      if (place.description.isNotEmpty)
+                        TranslatedText(
+                          text: place.description,
+                          targetLanguage: targetLanguage,
+                          style: tt.bodyLarge?.copyWith(
+                            color: cs.onSurfaceVariant,
+                            height: 1.5,
+                          ),
+                        )
+                      else
+                        Text(
+                          l10n.defaultPlaceDescription,
+                          style: tt.bodyLarge?.copyWith(
+                            color: cs.onSurfaceVariant,
+                            height: 1.5,
+                          ),
                         ),
-                      ),
                       const SizedBox(height: WanderlySpacing.xl),
 
                       // ── Interactive Actions (Chat & Reminders) ──────────────────────
@@ -476,7 +492,9 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                                   color: isFavorited ? const Color(0xFF00C853) : cs.onSurfaceVariant.withOpacity(0.4),
                                 ),
                                 label: Text(
-                                  existingReminder == null ? 'Set Reminder' : 'Edit Reminder',
+                                  existingReminder == null
+                                      ? l10n.addReminder
+                                      : l10n.editReminder,
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     color: isFavorited ? const Color(0xFF00C853) : cs.onSurfaceVariant.withOpacity(0.5),
@@ -508,9 +526,9 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                                           ),
                                         )
                                       : const Icon(Icons.chat_bubble_outline_rounded, size: 18),
-                                  label: const Text(
-                                    'Chat',
-                                    style: TextStyle(fontWeight: FontWeight.bold),
+                                  label: Text(
+                                    l10n.chat,
+                                    style: const TextStyle(fontWeight: FontWeight.bold),
                                   ),
                                 ),
                               ),
@@ -521,7 +539,7 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                           const SizedBox(height: 6),
                           Center(
                             child: Text(
-                              '★ Save this place to enable proximity reminders',
+                              l10n.saveToEnableReminders,
                               style: tt.bodySmall?.copyWith(
                                 color: cs.onSurfaceVariant.withOpacity(0.6),
                                 fontStyle: FontStyle.italic,
@@ -535,7 +553,7 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                       // Local Tips Section
                       if (place.tips.isNotEmpty) ...[
                         Text(
-                          'Local Tips',
+                          l10n.localTips,
                           style: tt.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: cs.onSurface,
@@ -591,7 +609,7 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    'Community Reviews',
+                                    l10n.communityReviews,
                                     style: tt.titleLarge?.copyWith(
                                       fontWeight: FontWeight.bold,
                                       color: cs.onSurface,
@@ -601,9 +619,9 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                                     TextButton.icon(
                                       onPressed: () => _showAddReviewSheet(user),
                                       icon: const Icon(Icons.rate_review_rounded, size: 18, color: Color(0xFF00C853)),
-                                      label: const Text(
-                                        'Write Review',
-                                        style: TextStyle(
+                                      label: Text(
+                                        l10n.writeReview,
+                                        style: const TextStyle(
                                           color: Color(0xFF00C853),
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -626,7 +644,7 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                                       Icon(Icons.star_border_rounded, size: 36, color: cs.onSurfaceVariant.withOpacity(0.5)),
                                       const SizedBox(height: WanderlySpacing.xs),
                                       Text(
-                                        'No reviews yet',
+                                        l10n.noReviewsYet,
                                         style: tt.titleMedium?.copyWith(
                                           fontWeight: FontWeight.bold,
                                           color: cs.onSurfaceVariant,
@@ -634,7 +652,7 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        'Be the first to share your thoughts about this spot!',
+                                        l10n.beFirstToReview,
                                         style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant.withOpacity(0.8)),
                                         textAlign: TextAlign.center,
                                       ),
@@ -708,7 +726,7 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                                                                         const Icon(Icons.star_rounded, size: 10, color: Color(0xFFD4AF37)),
                                                                         const SizedBox(width: 2),
                                                                         Text(
-                                                                          u.superTier.isNotEmpty ? u.superTier : 'Super User',
+                                                                          u.superTier.isNotEmpty ? u.superTier : l10n.superUser,
                                                                           style: const TextStyle(
                                                                             fontSize: 8,
                                                                             fontWeight: FontWeight.bold,
@@ -768,8 +786,9 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                                           ),
                                           if (r.comment.isNotEmpty) ...[
                                             const SizedBox(height: WanderlySpacing.xs),
-                                            Text(
-                                              r.comment,
+                                            TranslatedText(
+                                              text: r.comment,
+                                              targetLanguage: targetLanguage,
                                               style: tt.bodyMedium?.copyWith(color: cs.onSurface),
                                             ),
                                           ],
@@ -782,9 +801,11 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                           );
                         },
                         loading: () => const Center(child: CircularProgressIndicator(color: Color(0xFF00C853))),
-                        error: (err, _) => Text('Error loading reviews: $err'),
+                        error: (err, _) => Text(l10n.errorLoadingReviews(err.toString())),
                       ),
-                      const SizedBox(height: WanderlySpacing.xxl * 2), // Spacing for bottom button
+                      SizedBox(
+                        height: 56 + (WanderlySpacing.lg * 2) + MediaQuery.of(context).padding.bottom,
+                      ), // Space for bottom button bar + safe area
                     ],
                   ),
                 ),
@@ -891,12 +912,12 @@ class _PlaceDetailsScreenState extends ConsumerState<PlaceDetailsScreen> {
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: const [
-                        Icon(Icons.directions_rounded, size: 20),
-                        SizedBox(width: WanderlySpacing.sm),
+                      children: [
+                        const Icon(Icons.directions_rounded, size: 20),
+                        const SizedBox(width: WanderlySpacing.sm),
                         Text(
-                          'Get Directions',
-                          style: TextStyle(
+                          l10n.getDirections,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 0.3,

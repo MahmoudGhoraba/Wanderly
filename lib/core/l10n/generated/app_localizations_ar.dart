@@ -36,6 +36,59 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reviews => 'التقييمات';
 
   @override
+  String get about => 'حول';
+
+  @override
+  String get communityReviews => 'تقييمات المجتمع';
+
+  @override
+  String get writeReview => 'اكتب تقييمًا';
+
+  @override
+  String get noReviewsYet => 'لا توجد تقييمات بعد';
+
+  @override
+  String get shareExperienceWithCommunity => 'شارك تجربتك مع المجتمع';
+
+  @override
+  String get reviewHint => 'صف زيارتك، ماذا أعجبك أو لم يعجبك؟ (اختياري)';
+
+  @override
+  String get wanderlySpot => 'مكان واندرلي';
+
+  @override
+  String get defaultPlaceDescription =>
+      'استكشف هذا المكان الجميل الذي أضافه مجتمع واندرلي.';
+
+  @override
+  String get chat => 'دردشة';
+
+  @override
+  String reviewsCount(String count) {
+    return 'تقييمات $count';
+  }
+
+  @override
+  String kmAway(String km) {
+    return '$km كم بعيدًا';
+  }
+
+  @override
+  String mAway(String m) {
+    return '$m م بعيدًا';
+  }
+
+  @override
+  String sharePlace(String name, String description) {
+    return 'تعرّف على $name في واندرلي! $description';
+  }
+
+  @override
+  String errorLoadingReviews(String error) {
+    return 'تعذر تحميل التقييمات: $error';
+  }
+
+  @override
   String get youAlreadyReviewed =>
       'لقد قيّمت هذا المكان بالفعل. استخدم القائمة الموجودة في تقييمك للتعديل.';
 
@@ -74,6 +127,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get showTranslation => 'عرض الترجمة';
+
+  @override
+  String get translationUnavailable => 'الترجمة غير متوفرة';
 
   @override
   String get profile => 'الملف الشخصي';

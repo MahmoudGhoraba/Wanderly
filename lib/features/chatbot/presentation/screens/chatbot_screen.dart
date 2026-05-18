@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:wanderly/core/l10n/l10n.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
 import 'package:wanderly/features/chatbot/domain/chat_message.dart';
 import 'package:wanderly/features/chatbot/presentation/providers/chatbot_provider.dart';
@@ -65,6 +66,7 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final messages = ref.watch(chatbotProvider);
     final places = ref.watch(rawPlacesProvider).valueOrNull ?? [];
 
@@ -102,12 +104,12 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Wanderly AI',
-                  style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -0.5, fontSize: 16),
+                Text(
+                  l10n.wanderlyAi,
+                  style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: -0.5, fontSize: 16),
                 ),
                 Text(
-                  'Your Premium Local Companion',
+                  l10n.premiumLocalCompanion,
                   style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withOpacity(0.8), fontWeight: FontWeight.bold),
                 ),
               ],
@@ -493,7 +495,7 @@ class _InputBar extends StatelessWidget {
                 minLines: 1,
                 style: const TextStyle(fontWeight: FontWeight.w600),
                 decoration: InputDecoration(
-                  hintText: 'Ask about Cairo places…',
+                  hintText: context.l10n.chatbotHint,
                   fillColor: cs.surfaceContainerHigh,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(WanderlyRadius.md),

@@ -2,12 +2,14 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:wanderly/core/l10n/l10n.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
 import 'package:wanderly/features/chat/data/chat_repository.dart';
 import 'package:wanderly/features/chat/domain/chat_message.dart';
 import 'package:wanderly/features/chat/presentation/providers/chat_availability_provider.dart';
 import 'package:wanderly/features/chat/presentation/providers/chat_provider.dart';
 import 'package:wanderly/shared/models/chat_availability.dart';
+import 'package:wanderly/shared/widgets/translated_text.dart';
 
 class ConversationScreen extends ConsumerStatefulWidget {
   const ConversationScreen({
@@ -77,6 +79,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    final targetLanguage = Localizations.localeOf(context).languageCode;
     final currentUid = FirebaseAuth.instance.currentUser?.uid ?? '';
     final messagesAsync =
         ref.watch(chatMessagesProvider(widget.chatId));
@@ -118,7 +122,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           children: [
             Text(widget.placeName, style: tt.titleMedium),
             Text(
-              'Conversation',
+              l10n.conversation,
               style: tt.labelSmall
                   ?.copyWith(color: cs.onSurfaceVariant),
             ),
@@ -148,7 +152,9 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                 return [
                   PopupMenuItem(
                     value: isBlockedUser ? 'unblock' : 'block',
-                    child: Text(isBlockedUser ? 'Unblock user' : 'Block user'),
+                    child: Text(
+                      isBlockedUser ? l10n.unblockUser : l10n.blockUser,
+                    ),
                   ),
                 ];
               },
@@ -163,7 +169,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                   const Center(child: CircularProgressIndicator()),
               error: (_, __) => Center(
                 child: Text(
-                  'Could not load messages.',
+                  l10n.couldNotLoadMessages,
                   style: tt.bodyMedium
                       ?.copyWith(color: cs.onSurfaceVariant),
                 ),
@@ -175,7 +181,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                       padding:
                           const EdgeInsets.all(WanderlySpacing.xxxl),
                       child: Text(
-                        'Say hello! Ask the owner anything about this place.',
+                        l10n.sayHello,
                         style: tt.bodyMedium
                             ?.copyWith(color: cs.onSurfaceVariant),
                         textAlign: TextAlign.center,
@@ -193,6 +199,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                   itemBuilder: (_, i) => _MessageBubble(
                     message: messages[i],
                     isMine: messages[i].senderId == currentUid,
+                    targetLanguage: targetLanguage,
                   ),
                 );
               },
@@ -200,19 +207,19 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           ),
           if (isBlocked)
             _StatusBanner(
-              message: 'Messaging disabled by the owner.',
+              message: l10n.messagingDisabledByOwner,
               color: cs.errorContainer,
               textColor: cs.onErrorContainer,
             )
           else if (shouldBlockBySchedule)
             _StatusBanner(
-              message: 'Owner is unavailable right now.',
+              message: l10n.ownerUnavailableNow,
               color: cs.surfaceContainerHigh,
               textColor: cs.onSurfaceVariant,
             )
           else if (showOffline)
             _StatusBanner(
-              message: 'Owner is currently offline.',
+              message: l10n.ownerOffline,
               color: cs.surfaceContainerHigh,
               textColor: cs.onSurfaceVariant,
             ),
@@ -221,10 +228,10 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
             isSending: _isSending,
             enabled: canSend,
             hintText: isBlocked
-                ? 'Messaging disabled'
+                ? l10n.messagingDisabled
                 : shouldBlockBySchedule
-                    ? 'Owner unavailable'
-                    : 'Type a message…',
+                    ? l10n.ownerUnavailable
+                    : l10n.typeMessage,
             onSend: _send,
           ),
         ],
@@ -239,10 +246,12 @@ class _MessageBubble extends StatelessWidget {
   const _MessageBubble({
     required this.message,
     required this.isMine,
+    required this.targetLanguage,
   });
 
   final ChatMessage message;
   final bool isMine;
+  final String targetLanguage;
 
   @override
   Widget build(BuildContext context) {
@@ -299,8 +308,9 @@ class _MessageBubble extends StatelessWidget {
                     ? CrossAxisAlignment.end
                     : CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    message.text,
+                  TranslatedText(
+                    text: message.text,
+                    targetLanguage: targetLanguage,
                     style: tt.bodyMedium?.copyWith(
                       color: isMine ? cs.onPrimary : cs.onSurface,
                     ),

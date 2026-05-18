@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:wanderly/core/l10n/l10n.dart';
 import 'package:wanderly/core/services/location_service.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
 import 'package:wanderly/features/home/presentation/providers/shell_providers.dart';
@@ -63,6 +64,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   void _openFiltersSheet() {
     final currentFilters = ref.read(searchFiltersProvider);
     final currentCategory = ref.read(categoryFilterProvider);
+    final l10n = context.l10n;
 
     var budget = currentFilters.budgetRange;
     var minRating = currentFilters.minRating;
@@ -109,7 +111,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ],
                   ),
                   const SizedBox(height: WanderlySpacing.sm),
-                  Text('Category', style: tt.labelLarge),
+                  Text(l10n.category, style: tt.labelLarge),
                   const SizedBox(height: WanderlySpacing.sm),
                   Wrap(
                     spacing: WanderlySpacing.sm,
@@ -138,7 +140,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ],
                   ),
                   const SizedBox(height: WanderlySpacing.lg),
-                  Text('Budget', style: tt.labelLarge),
+                  Text(l10n.budget, style: tt.labelLarge),
                   const SizedBox(height: WanderlySpacing.sm),
                   Row(
                     children: [
@@ -168,9 +170,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Minimum Rating', style: tt.labelLarge),
+                      Text(l10n.minimumRating, style: tt.labelLarge),
                       Text(
-                        minRating <= 0 ? 'Any' : '${minRating.toStringAsFixed(1)}+',
+                        minRating <= 0
+                            ? l10n.any
+                            : '${minRating.toStringAsFixed(1)}+',
                         style: tt.labelSmall?.copyWith(color: cs.primary),
                       ),
                     ],
@@ -181,7 +185,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     max: 5,
                     divisions: 10,
                     label: minRating <= 0
-                        ? 'Any'
+                        ? l10n.any
                         : '${minRating.toStringAsFixed(1)}+',
                     onChanged: (value) =>
                         setModalState(() => minRating = value),
@@ -189,9 +193,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Maximum Distance', style: tt.labelLarge),
+                      Text(l10n.maximumDistance, style: tt.labelLarge),
                       Text(
-                        '${clampedDistance.toStringAsFixed(1)} km',
+                        l10n.kmRadius(clampedDistance.toStringAsFixed(1)),
                         style: tt.labelSmall?.copyWith(color: cs.primary),
                       ),
                     ],
@@ -216,7 +220,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             maxDistanceKm = 5;
                             category = ['All'];
                           }),
-                          child: const Text('Reset'),
+                          child: Text(l10n.reset),
                         ),
                       ),
                       const SizedBox(width: WanderlySpacing.sm),
@@ -248,7 +252,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             if (!ctx.mounted) return;
                             Navigator.of(ctx).pop();
                           },
-                          child: const Text('Apply Filters'),
+                          child: Text(l10n.applyFilters),
                         ),
                       ),
                     ],

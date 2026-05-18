@@ -13,6 +13,7 @@ import 'package:wanderly/features/profile/presentation/providers/user_provider.d
 import 'package:wanderly/shared/models/place_model.dart';
 import 'package:wanderly/shared/models/place_reminder.dart';
 import 'package:wanderly/shared/models/user_model.dart';
+import 'package:wanderly/shared/widgets/translated_text.dart';
 import 'package:wanderly/shared/widgets/wanderly_input.dart';
 import 'package:wanderly/shared/widgets/wanderly_button.dart';
 
@@ -90,6 +91,8 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
     final place = widget.place;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    final targetLanguage = Localizations.localeOf(context).languageCode;
     final position = ref.watch(userLocationProvider).valueOrNull;
     final userAsync = ref.watch(currentUserProvider);
     final user = userAsync.valueOrNull;
@@ -292,17 +295,27 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
             const SizedBox(height: WanderlySpacing.sm),
 
             // ── Description ──────────────────────────────────────────────────
-            Text(
-              place.description.isNotEmpty
-                  ? place.description
-                  : 'A beautiful location to discover and explore.',
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: tt.bodyMedium?.copyWith(
-                color: cs.onSurfaceVariant,
-                height: 1.4,
+            if (place.description.isNotEmpty)
+              TranslatedText(
+                text: place.description,
+                targetLanguage: targetLanguage,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: tt.bodyMedium?.copyWith(
+                  color: cs.onSurfaceVariant,
+                  height: 1.4,
+                ),
+              )
+            else
+              Text(
+                l10n.defaultPlaceDescription,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: tt.bodyMedium?.copyWith(
+                  color: cs.onSurfaceVariant,
+                  height: 1.4,
+                ),
               ),
-            ),
             const SizedBox(height: WanderlySpacing.sm),
 
             // ── See More Expandable Option ───────────────────────────────────

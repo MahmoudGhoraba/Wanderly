@@ -1,9 +1,14 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:wanderly/core/l10n/l10n.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
+import 'package:wanderly/features/chat/data/chat_repository.dart';
+import 'package:wanderly/features/chat/presentation/screens/conversation_screen.dart';
 import 'package:wanderly/features/profile/data/user_repository.dart';
+import 'package:wanderly/features/profile/presentation/providers/user_provider.dart';
 import 'package:wanderly/shared/models/user_model.dart';
+import 'package:wanderly/shared/widgets/wanderly_button.dart';
 
 class UserProfileScreen extends ConsumerWidget {
   const UserProfileScreen({super.key, required this.userId});
@@ -14,10 +19,12 @@ class UserProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    final currentUser = ref.watch(currentUserProvider).valueOrNull;
 
     return Scaffold(
       backgroundColor: cs.surface,
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(title: Text(l10n.profile)),
       body: FutureBuilder<UserModel?>(
         future: ref.read(userRepositoryProvider).getUser(userId),
         builder: (context, snapshot) {
@@ -28,31 +35,55 @@ class UserProfileScreen extends ConsumerWidget {
           if (user == null) {
             return Center(
               child: Text(
-                'User not found',
+                l10n.userNotFound,
                 style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               ),
             );
           }
+
+          final canChat = currentUser != null && currentUser.uid != user.uid;
 
           return ListView(
             padding: const EdgeInsets.all(WanderlySpacing.lg),
             children: [
               _UserHeader(user: user),
               const SizedBox(height: WanderlySpacing.lg),
+              if (canChat)
+                WanderlyButton(
+                  label: l10n.chatWithUser,
+                  leadingIcon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+                  onPressed: () async {
+                    final chatId = await ref.read(chatRepositoryProvider).getOrCreateChat(
+                          currentUid: currentUser.uid,
+                          otherUid: user.uid,
+                          ownerUid: user.uid,
+                        );
+                    if (!context.mounted) return;
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ConversationScreen(
+                          chatId: chatId,
+                          placeName: l10n.conversation,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              if (canChat) const SizedBox(height: WanderlySpacing.lg),
               _InfoCard(
-                label: 'Contribution Score',
-                value: '${user.contributionScore} pts',
+                label: l10n.contributionScore,
+                value: l10n.pointsValue(user.contributionScore.toString()),
               ),
               _InfoCard(
-                label: 'Places',
+                label: l10n.places,
                 value: user.placesCount.toString(),
               ),
               _InfoCard(
-                label: 'Reviews',
+                label: l10n.reviews,
                 value: user.reviewsCount.toString(),
               ),
               _InfoCard(
-                label: 'Chats',
+                label: l10n.chats,
                 value: user.chatsCount.toString(),
               ),
               const SizedBox(height: WanderlySpacing.md),
@@ -183,7 +214,7 @@ class _BadgesCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Badges', style: tt.labelLarge),
+          Text(context.l10n.badges, style: tt.labelLarge),
           const SizedBox(height: WanderlySpacing.sm),
           Wrap(
             spacing: WanderlySpacing.sm,

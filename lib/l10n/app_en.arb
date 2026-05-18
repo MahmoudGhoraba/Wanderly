@@ -28,6 +28,61 @@
   "reviews": "Reviews",
   "@reviews": {},
 
+  "about": "About",
+  "@about": {},
+
+  "communityReviews": "Community Reviews",
+  "@communityReviews": {},
+
+  "writeReview": "Write Review",
+  "@writeReview": {},
+
+  "noReviewsYet": "No reviews yet",
+  "@noReviewsYet": {},
+
+  "shareExperienceWithCommunity": "Share your experience with the community",
+  "@shareExperienceWithCommunity": {},
+
+  "reviewHint": "Describe your visit, what did you like or dislike? (optional)",
+  "@reviewHint": {},
+
+  "wanderlySpot": "Wanderly Spot",
+  "@wanderlySpot": {},
+
+  "defaultPlaceDescription": "Explore this beautiful global place added by our Wanderly community.",
+  "@defaultPlaceDescription": {},
+
+  "chat": "Chat",
+  "@chat": {},
+
+  "reviewsCount": "reviews {count}",
+  "@reviewsCount": {
+    "placeholders": { "count": { "type": "String" } }
+  },
+
+  "kmAway": "{km} km away",
+  "@kmAway": {
+    "placeholders": { "km": { "type": "String" } }
+  },
+
+  "mAway": "{m} m away",
+  "@mAway": {
+    "placeholders": { "m": { "type": "String" } }
+  },
+
+  "sharePlace": "Check out {name} on Wanderly! {description}",
+  "@sharePlace": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "description": { "type": "String" }
+    }
+  },
+
+  "errorLoadingReviews": "Error loading reviews: {error}",
+  "@errorLoadingReviews": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+
   "youAlreadyReviewed": "You already reviewed this place. Use the menu on your review to edit.",
   "@youAlreadyReviewed": {},
 
@@ -66,6 +121,9 @@
 
   "showTranslation": "Show translation",
   "@showTranslation": {},
+
+  "translationUnavailable": "Translation unavailable",
+  "@translationUnavailable": {},
 
   "profile": "Profile",
   "@profile": {},

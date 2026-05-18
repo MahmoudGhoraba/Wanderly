@@ -37,6 +37,61 @@ class AppLocalizationsDe extends AppLocalizations {
   String get reviews => 'Bewertungen';
 
   @override
+  String get about => 'Über';
+
+  @override
+  String get communityReviews => 'Community-Bewertungen';
+
+  @override
+  String get writeReview => 'Bewertung schreiben';
+
+  @override
+  String get noReviewsYet => 'Noch keine Bewertungen';
+
+  @override
+  String get shareExperienceWithCommunity =>
+      'Teile deine Erfahrung mit der Community';
+
+  @override
+  String get reviewHint =>
+      'Beschreibe deinen Besuch – was hat dir gefallen oder nicht? (optional)';
+
+  @override
+  String get wanderlySpot => 'Wanderly-Ort';
+
+  @override
+  String get defaultPlaceDescription =>
+      'Entdecke diesen wunderschönen Ort, der von der Wanderly-Community hinzugefügt wurde.';
+
+  @override
+  String get chat => 'Chat';
+
+  @override
+  String reviewsCount(String count) {
+    return 'Bewertungen $count';
+  }
+
+  @override
+  String kmAway(String km) {
+    return '$km km entfernt';
+  }
+
+  @override
+  String mAway(String m) {
+    return '$m m entfernt';
+  }
+
+  @override
+  String sharePlace(String name, String description) {
+    return 'Schau dir $name auf Wanderly an! $description';
+  }
+
+  @override
+  String errorLoadingReviews(String error) {
+    return 'Fehler beim Laden der Bewertungen: $error';
+  }
+
+  @override
   String get youAlreadyReviewed =>
       'Du hast diesen Ort bereits bewertet. Nutze das Menü deiner Bewertung zum Bearbeiten.';
 
@@ -76,6 +131,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get showTranslation => 'Übersetzung anzeigen';
+
+  @override
+  String get translationUnavailable => 'Übersetzung nicht verfügbar';
 
   @override
   String get profile => 'Profil';

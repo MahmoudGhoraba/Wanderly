@@ -160,6 +160,90 @@ abstract class AppLocalizations {
   /// **'Reviews'**
   String get reviews;
 
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @communityReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Community Reviews'**
+  String get communityReviews;
+
+  /// No description provided for @writeReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Write Review'**
+  String get writeReview;
+
+  /// No description provided for @noReviewsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet'**
+  String get noReviewsYet;
+
+  /// No description provided for @shareExperienceWithCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your experience with the community'**
+  String get shareExperienceWithCommunity;
+
+  /// No description provided for @reviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe your visit, what did you like or dislike? (optional)'**
+  String get reviewHint;
+
+  /// No description provided for @wanderlySpot.
+  ///
+  /// In en, this message translates to:
+  /// **'Wanderly Spot'**
+  String get wanderlySpot;
+
+  /// No description provided for @defaultPlaceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore this beautiful global place added by our Wanderly community.'**
+  String get defaultPlaceDescription;
+
+  /// No description provided for @chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get chat;
+
+  /// No description provided for @reviewsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'reviews {count}'**
+  String reviewsCount(String count);
+
+  /// No description provided for @kmAway.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km away'**
+  String kmAway(String km);
+
+  /// No description provided for @mAway.
+  ///
+  /// In en, this message translates to:
+  /// **'{m} m away'**
+  String mAway(String m);
+
+  /// No description provided for @sharePlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Check out {name} on Wanderly! {description}'**
+  String sharePlace(String name, String description);
+
+  /// No description provided for @errorLoadingReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading reviews: {error}'**
+  String errorLoadingReviews(String error);
+
   /// No description provided for @youAlreadyReviewed.
   ///
   /// In en, this message translates to:
@@ -237,6 +321,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show translation'**
   String get showTranslation;
+
+  /// No description provided for @translationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation unavailable'**
+  String get translationUnavailable;
 
   /// No description provided for @profile.
   ///
