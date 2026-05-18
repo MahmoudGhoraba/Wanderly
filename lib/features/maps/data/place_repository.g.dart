@@ -6,7 +6,7 @@ part of 'place_repository.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$placeRepositoryHash() => r'12d76eb6c754bb0e79077e9b9b2c2ad396590bab';
+String _$placeRepositoryHash() => r'b133279dac53bcee668b468e147f576414f304fa';
 
 /// See also [placeRepository].
 @ProviderFor(placeRepository)

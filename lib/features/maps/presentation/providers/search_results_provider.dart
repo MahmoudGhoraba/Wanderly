@@ -1,5 +1,6 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:wanderly/core/services/algolia_service.dart';
 import 'package:wanderly/core/services/location_service.dart';
 import 'package:wanderly/features/maps/data/place_repository.dart';
 import 'package:wanderly/features/maps/presentation/providers/category_filter_provider.dart';
@@ -10,22 +11,29 @@ import 'package:wanderly/shared/models/place_model.dart';
 part 'search_results_provider.g.dart';
 
 @riverpod
-AsyncValue<List<PlaceModel>> searchResults(SearchResultsRef ref) {
-  final raw = ref.watch(placesCacheProvider);
-  final category = ref.watch(categoryFilterProvider);
+Future<List<PlaceModel>> searchResults(SearchResultsRef ref) async {
   final query = ref.watch(searchQueryProvider);
+  final category = ref.watch(categoryFilterProvider);
   final filters = ref.watch(searchFiltersProvider);
   final scores = ref.watch(userScoresProvider).valueOrNull ?? {};
   final position = ref.watch(userLocationProvider).valueOrNull;
+  final algoliaService = ref.watch(algoliaServiceProvider);
 
-  var result = category.contains('All')
-      ? raw
-      : raw.where((p) => category.contains(p.category)).toList();
+  // Watch raw places from local Firestore stream
+  final raw = ref.watch(rawPlacesProvider).valueOrNull ?? const [];
 
-  if (query.isNotEmpty) {
-    final lower = query.toLowerCase();
-    result = result.where((p) => p.name.toLowerCase().contains(lower)).toList();
+  List<PlaceModel> matchedPlaces;
+  if (query.trim().isEmpty) {
+    matchedPlaces = raw;
+  } else {
+    final matchedIds = await algoliaService.searchPlaces(query);
+    matchedPlaces = raw.where((p) => matchedIds.contains(p.id)).toList();
   }
+
+  // 2. Filter hits locally
+  var result = category.contains('All')
+      ? matchedPlaces
+      : matchedPlaces.where((p) => category.contains(p.category)).toList();
 
   if (filters.budgetRange.isNotEmpty) {
     result =
@@ -36,7 +44,8 @@ AsyncValue<List<PlaceModel>> searchResults(SearchResultsRef ref) {
     result = result.where((p) => p.rating >= filters.minRating).toList();
   }
 
-  if (filters.maxDistanceKm > 0 && position != null) {
+  // 3. Only apply local distance filter if there is no active text query
+  if (query.trim().isEmpty && filters.maxDistanceKm > 0 && position != null) {
     final maxMeters = filters.maxDistanceKm * 1000;
     result = result.where((p) {
       final distance = Geolocator.distanceBetween(
@@ -99,5 +108,5 @@ AsyncValue<List<PlaceModel>> searchResults(SearchResultsRef ref) {
       break;
   }
 
-  return AsyncData(sorted);
+  return sorted;
 }

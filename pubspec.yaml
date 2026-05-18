@@ -62,10 +62,11 @@ dependencies:
   permission_handler: ^11.3.1
   shared_preferences: ^2.3.2
   connectivity_plus: ^6.0.3
-  http: ^1.2.2
+  http: ^1.6.0
   crypto: ^3.0.3
   flutter_localizations:
     sdk: flutter
+  algolia_client_search: ^1.49.1
 
 dev_dependencies:
   flutter_test:

@@ -55,6 +55,7 @@ Future<void> main() async {
   await FirestoreSeeder.seedDemoSuperUsers();
   await FirestoreSeeder.seedNewCairoPlaces();
   await FirestoreSeeder.seedCairoPlaces();
+  await FirestoreSeeder.seedWorldPlaces();
 
   runApp(const ProviderScope(child: WanderlyApp()));
 }

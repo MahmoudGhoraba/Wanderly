@@ -355,4 +355,139 @@ class FirestoreSeeder {
     debugPrint(
         "🌆 Successfully seeded ${newCairoPlaces.length} places to New Cairo!");
   }
+
+  static Future<void> seedWorldPlaces() async {
+    final firestore = FirebaseFirestore.instance;
+    final batch = firestore.batch();
+    final collection = firestore.collection(_collectionPath);
+
+    final List<Map<String, dynamic>> worldPlaces = [
+      {
+        'name': 'Eiffel Tower',
+        'description': 'An iconic 19th-century iron landmark on the Champ de Mars in Paris, France.',
+        'lat': 48.8584,
+        'lng': 2.2945,
+        'category': 'Historic',
+        'rating': 4.8,
+        'creatorUid': demoGoldUid,
+      },
+      {
+        'name': 'Statue of Liberty',
+        'description': 'Colossal neoclassical sculpture on Liberty Island in New York Harbor.',
+        'lat': 40.6892,
+        'lng': -74.0445,
+        'category': 'Historic',
+        'rating': 4.7,
+        'creatorUid': demoSilverUid,
+      },
+      {
+        'name': 'The Colosseum',
+        'description': 'An iconic Roman amphitheater located in the heart of Rome, Italy.',
+        'lat': 41.8902,
+        'lng': 12.4922,
+        'category': 'Historic',
+        'rating': 4.9,
+        'creatorUid': demoGoldUid,
+      },
+      {
+        'name': 'Taj Mahal',
+        'description': 'An immense mausoleum of white marble in Agra, Uttar Pradesh, India.',
+        'lat': 27.1751,
+        'lng': 78.0421,
+        'category': 'Historic',
+        'rating': 4.9,
+        'creatorUid': demoSilverUid,
+      },
+      {
+        'name': 'Sydney Opera House',
+        'description': 'A multi-venue performing arts centre in Sydney, Australia.',
+        'lat': -33.8568,
+        'lng': 151.2153,
+        'category': 'Landmarks',
+        'rating': 4.8,
+        'creatorUid': demoGoldUid,
+      },
+      {
+        'name': 'Mount Fuji',
+        'description': 'Japan\'s active volcano and tallest peak, famous for its symmetrical snow-capped cone.',
+        'lat': 35.3606,
+        'lng': 138.7274,
+        'category': 'Nature',
+        'rating': 4.9,
+        'creatorUid': demoBronzeUid,
+      },
+      {
+        'name': 'Machu Picchu',
+        'description': 'An Incan citadel set high in the Andes Mountains in Peru.',
+        'lat': -13.1631,
+        'lng': -72.5450,
+        'category': 'Historic',
+        'rating': 4.9,
+        'creatorUid': demoGoldUid,
+      },
+      {
+        'name': 'Central Park',
+        'description': 'An expansive and famous urban park in the center of Manhattan, New York.',
+        'lat': 40.7851,
+        'lng': -73.9682,
+        'category': 'Parks',
+        'rating': 4.7,
+        'creatorUid': demoBronzeUid,
+      },
+      {
+        'name': 'Grand Canyon National Park',
+        'description': 'Powerful and inspiring landscape in Arizona, USA, with immense canyon views.',
+        'lat': 36.0544,
+        'lng': -112.1401,
+        'category': 'Nature',
+        'rating': 4.9,
+        'creatorUid': demoSilverUid,
+      },
+      {
+        'name': 'Christ the Redeemer',
+        'description': 'Art Deco statue of Jesus Christ in Rio de Janeiro, Brazil.',
+        'lat': -22.9519,
+        'lng': -43.2105,
+        'category': 'Landmarks',
+        'rating': 4.8,
+        'creatorUid': demoGoldUid,
+      },
+      {
+        'name': 'Great Wall of China',
+        'description': 'Ancient defensive walls built across the historical northern borders of China.',
+        'lat': 40.4319,
+        'lng': 116.5704,
+        'category': 'Historic',
+        'rating': 4.8,
+        'creatorUid': demoSilverUid,
+      },
+      {
+        'name': 'Table Mountain',
+        'description': 'A flat-topped mountain forming a prominent landmark overlooking Cape Town in South Africa.',
+        'lat': -33.9628,
+        'lng': 18.4098,
+        'category': 'Nature',
+        'rating': 4.9,
+        'creatorUid': demoBronzeUid,
+      },
+    ];
+
+    for (var place in worldPlaces) {
+      place['geohash'] = GeoHashUtils.encode(
+        place['lat'] as double,
+        place['lng'] as double,
+        precision: 5,
+      );
+      final existing =
+          await collection.where('name', isEqualTo: place['name']).get();
+      if (existing.docs.isEmpty) {
+        final docRef = collection.doc();
+        batch.set(docRef, place);
+      }
+    }
+
+    await batch.commit();
+    debugPrint(
+        "🌍 Successfully seeded ${worldPlaces.length} world-famous places!");
+  }
 }

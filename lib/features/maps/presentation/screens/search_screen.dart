@@ -452,54 +452,49 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
 
             // ── For You (AI) ───────────────────────────────────────────
-            recommendationsAsync.when(
-              loading: () => const SizedBox.shrink(),
-              error: (_, __) => const SizedBox.shrink(),
-              data: (items) {
-                if (items.isEmpty) return const SizedBox.shrink();
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        WanderlySpacing.lg,
-                        WanderlySpacing.sm,
-                        WanderlySpacing.lg,
-                        WanderlySpacing.xs,
+            if (query.isEmpty)
+              recommendationsAsync.when(
+                loading: () => const SizedBox.shrink(),
+                error: (_, __) => const SizedBox.shrink(),
+                data: (items) {
+                  if (items.isEmpty) return const SizedBox.shrink();
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          WanderlySpacing.lg,
+                          WanderlySpacing.sm,
+                          WanderlySpacing.lg,
+                          WanderlySpacing.xs,
+                        ),
+                        child: Row(
+                          children: [
+                            Text('For You', style: tt.titleSmall),
+                          ],
+                        ),
                       ),
-                      child: Row(
-                        children: [
-                          Text('For You', style: tt.titleSmall),
-                          const Spacer(),
-                          Text(
-                            'AI-Powered',
-                            style: tt.labelSmall
-                                ?.copyWith(color: cs.onSurfaceVariant),
+                      SizedBox(
+                        height: 152,
+                        child: ListView.separated(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: WanderlySpacing.lg,
                           ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(
-                      height: 152,
-                      child: ListView.separated(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: WanderlySpacing.lg,
+                          scrollDirection: Axis.horizontal,
+                          itemBuilder: (_, i) => _ForYouCard(
+                            place: items[i],
+                            onTap: () => _selectPlace(items[i]),
+                            distance: _distanceTo(items[i], position),
+                          ),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(width: WanderlySpacing.sm),
+                          itemCount: items.length,
                         ),
-                        scrollDirection: Axis.horizontal,
-                        itemBuilder: (_, i) => _ForYouCard(
-                          place: items[i],
-                          onTap: () => _selectPlace(items[i]),
-                          distance: _distanceTo(items[i], position),
-                        ),
-                        separatorBuilder: (_, __) =>
-                            const SizedBox(width: WanderlySpacing.sm),
-                        itemCount: items.length,
                       ),
-                    ),
-                  ],
-                );
-              },
-            ),
+                    ],
+                  );
+                },
+              ),
 
             // ── Results header ─────────────────────────────────────────
             Padding(
@@ -529,14 +524,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ),
                 data: (rawPlaces) {
                   if (rawPlaces.isEmpty) {
-                    return WanderlyEmptyState(
-                      icon: Icons.search_off_rounded,
-                      title: query.isNotEmpty
-                          ? 'No results for "$query"'
-                          : 'No places in this category',
-                      subtitle: query.isNotEmpty
-                          ? 'Try a different name or category.'
-                          : 'Switch to "All" or add a new place.',
+                    return SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: WanderlySpacing.xl),
+                        child: WanderlyEmptyState(
+                          icon: Icons.search_off_rounded,
+                          title: query.isNotEmpty
+                              ? 'No results for "$query"'
+                              : 'No places in this category',
+                          subtitle: query.isNotEmpty
+                              ? 'Try a different name or category.'
+                              : 'Switch to "All" or add a new place.',
+                        ),
+                      ),
                     );
                   }
 

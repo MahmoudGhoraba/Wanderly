@@ -6,12 +6,12 @@ part of 'search_results_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$searchResultsHash() => r'07aa640cb1a4bb51df24c70f7f06033e05dc9991';
+String _$searchResultsHash() => r'951a2f733b32f8883f2dc4517c42ede3344f1960';
 
 /// See also [searchResults].
 @ProviderFor(searchResults)
 final searchResultsProvider =
-    AutoDisposeProvider<AsyncValue<List<PlaceModel>>>.internal(
+    AutoDisposeFutureProvider<List<PlaceModel>>.internal(
   searchResults,
   name: r'searchResultsProvider',
   debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -23,6 +23,6 @@ final searchResultsProvider =
 
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
-typedef SearchResultsRef = AutoDisposeProviderRef<AsyncValue<List<PlaceModel>>>;
+typedef SearchResultsRef = AutoDisposeFutureProviderRef<List<PlaceModel>>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
