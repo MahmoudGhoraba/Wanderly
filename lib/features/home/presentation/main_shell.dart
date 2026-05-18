@@ -15,6 +15,7 @@ import 'package:wanderly/features/chatbot/presentation/screens/chatbot_screen.da
 import 'package:wanderly/features/home/presentation/providers/shell_providers.dart';
 import 'package:wanderly/features/maps/data/place_repository.dart';
 import 'package:wanderly/features/maps/presentation/explore_screen.dart';
+import 'package:wanderly/features/maps/presentation/screens/add_place_screen.dart';
 import 'package:wanderly/features/maps/presentation/providers/map_interaction_provider.dart';
 import 'package:wanderly/features/notifications/data/proximity_service.dart';
 import 'package:wanderly/features/notifications/data/place_reminder_service.dart';
@@ -162,29 +163,6 @@ class _MainShellState extends ConsumerState<MainShell> {
       next.whenData(_handleChatUpdate);
     });
 
-    final destinations = [
-      NavigationDestination(
-        icon: const Icon(Icons.map_outlined),
-        selectedIcon: const Icon(Icons.map_rounded),
-        label: context.l10n.explore,
-      ),
-      NavigationDestination(
-        icon: const Icon(Icons.leaderboard_outlined),
-        selectedIcon: const Icon(Icons.leaderboard_rounded),
-        label: context.l10n.leaderboard,
-      ),
-      NavigationDestination(
-        icon: const Icon(Icons.forum_outlined),
-        selectedIcon: const Icon(Icons.forum_rounded),
-        label: context.l10n.messages,
-      ),
-      NavigationDestination(
-        icon: const Icon(Icons.person_outline_rounded),
-        selectedIcon: const Icon(Icons.person_rounded),
-        label: context.l10n.profile,
-      ),
-    ];
-
     return Scaffold(
       body: Column(
         children: [
@@ -202,14 +180,101 @@ class _MainShellState extends ConsumerState<MainShell> {
           ),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: currentIndex,
-        onDestinationSelected: (i) =>
-            ref.read(currentTabProvider.notifier).state = i,
-        destinations: destinations,
+      bottomNavigationBar: Container(
+        height: 76,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 10,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child: SafeArea(
+          top: false,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _buildNavItem(0, Icons.map_outlined, Icons.map_rounded, context.l10n.explore, currentIndex),
+              _buildNavItem(1, Icons.leaderboard_outlined, Icons.leaderboard_rounded, context.l10n.leaderboard, currentIndex),
+              _buildCenterAddButton(context),
+              _buildNavItem(2, Icons.forum_outlined, Icons.forum_rounded, context.l10n.messages, currentIndex),
+              _buildNavItem(3, Icons.person_outline_rounded, Icons.person_rounded, context.l10n.profile, currentIndex),
+            ],
+          ),
+        ),
       ),
       floatingActionButton: _ChatbotBall(onTap: () => _openChatbot(context)),
       floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
+    );
+  }
+
+  Widget _buildNavItem(int index, IconData outlineIcon, IconData filledIcon, String label, int currentIndex) {
+    final isSelected = index == currentIndex;
+    final Color color = isSelected ? const Color(0xFF00C853) : Colors.grey[500]!;
+    
+    return Expanded(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            ref.read(currentTabProvider.notifier).state = index;
+          },
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                isSelected ? filledIcon : outlineIcon,
+                color: color,
+                size: 24,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 11,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCenterAddButton(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const AddPlaceScreen(),
+          ),
+        );
+      },
+      child: Container(
+        width: 48,
+        height: 48,
+        decoration: const BoxDecoration(
+          color: Color(0xFF00C853), // Premium Bright Green
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x3D00C853),
+              blurRadius: 8,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: const Icon(
+          Icons.add_rounded,
+          color: Colors.white,
+          size: 26,
+        ),
+      ),
     );
   }
 }

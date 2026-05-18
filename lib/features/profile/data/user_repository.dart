@@ -91,7 +91,7 @@ class UserRepository {
       );
       final snap = await _users.where(FieldPath.documentId, whereIn: chunk).get();
       for (final doc in snap.docs) {
-        results.add(UserModel.fromJson({'uid': doc.id, ...?doc.data()}));
+        results.add(UserModel.fromJson({'uid': doc.id, ...doc.data()}));
       }
     }
     return results;
@@ -118,7 +118,7 @@ class UserRepository {
     }
     return query.snapshots().map((snap) {
       final users = snap.docs
-          .map((doc) => UserModel.fromJson({'uid': doc.id, ...?doc.data()}))
+          .map((doc) => UserModel.fromJson({'uid': doc.id, ...doc.data()}))
           .toList();
       if (superOnly) {
         users.sort((a, b) =>

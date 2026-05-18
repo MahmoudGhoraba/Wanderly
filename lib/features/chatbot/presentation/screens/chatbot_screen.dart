@@ -68,7 +68,6 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
     final messages = ref.watch(chatbotProvider);
     final places = ref.watch(rawPlacesProvider).valueOrNull ?? [];
 
-    // Scroll to bottom whenever a new message is appended.
     ref.listen<List<ChatMessage>>(chatbotProvider, (_, __) => _scrollToBottom());
 
     return Scaffold(
@@ -78,16 +77,24 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
         title: Row(
           children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 38,
+              height: 38,
               decoration: BoxDecoration(
-                color: cs.primaryContainer,
                 borderRadius: WanderlyRadius.medium,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF00C853).withOpacity(0.12),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
-              child: Icon(
-                Icons.auto_awesome_rounded,
-                color: cs.onPrimaryContainer,
-                size: 20,
+              child: ClipRRect(
+                borderRadius: WanderlyRadius.medium,
+                child: Image.asset(
+                  'assets/images/app_logo.jpg',
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             const SizedBox(width: WanderlySpacing.sm),
@@ -95,46 +102,79 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Wanderly AI', style: tt.titleMedium),
+                const Text(
+                  'Wanderly AI',
+                  style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -0.5, fontSize: 16),
+                ),
                 Text(
-                  'Cairo travel guide',
-                  style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                  'Your Premium Local Companion',
+                  style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withOpacity(0.8), fontWeight: FontWeight.bold),
                 ),
               ],
             ),
           ],
         ),
+        elevation: 0,
       ),
-      body: Column(
+      body: Stack(
         children: [
-          Expanded(
-            child: ListView.builder(
-              controller: _scrollController,
-              padding: const EdgeInsets.symmetric(
-                horizontal: WanderlySpacing.lg,
-                vertical: WanderlySpacing.md,
-              ),
-              itemCount: messages.length,
-              itemBuilder: (_, i) => _MessageBubble(
-                message: messages[i],
-                places: places,
-                onPlaceTapped: _openPlaceSheet,
+          // ── Beautiful ambient background glows ──
+          Positioned(
+            top: 40,
+            left: -100,
+            child: Container(
+              width: 250,
+              height: 250,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: cs.primary.withOpacity(0.04),
               ),
             ),
           ),
-          _InputBar(
-            controller: _controller,
-            hasText: _hasText,
-            onChanged: (v) => setState(() => _hasText = v.isNotEmpty),
-            onSend: _send,
+          Positioned(
+            bottom: 80,
+            right: -100,
+            child: Container(
+              width: 280,
+              height: 280,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFFFBC02D).withOpacity(0.03),
+              ),
+            ),
+          ),
+
+          Column(
+            children: [
+              Expanded(
+                child: ListView.builder(
+                  controller: _scrollController,
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: WanderlySpacing.lg,
+                    vertical: WanderlySpacing.md,
+                  ),
+                  itemCount: messages.length,
+                  itemBuilder: (_, i) => _MessageBubble(
+                    message: messages[i],
+                    places: places,
+                    onPlaceTapped: _openPlaceSheet,
+                  ),
+                ),
+              ),
+              _InputBar(
+                controller: _controller,
+                hasText: _hasText,
+                onChanged: (v) => setState(() => _hasText = v.isNotEmpty),
+                onSend: _send,
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 }
-
-// ─── Message bubble ───────────────────────────────────────────────────────────
 
 class _MessageBubble extends StatelessWidget {
   const _MessageBubble({
@@ -152,7 +192,7 @@ class _MessageBubble extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: WanderlySpacing.sm),
+      padding: const EdgeInsets.only(bottom: WanderlySpacing.md),
       child: Row(
         mainAxisAlignment:
             message.isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
@@ -160,16 +200,23 @@ class _MessageBubble extends StatelessWidget {
         children: [
           if (!message.isUser) ...[
             Container(
-              width: 28,
-              height: 28,
+              width: 32,
+              height: 32,
               decoration: BoxDecoration(
-                color: cs.primaryContainer,
-                borderRadius: WanderlyRadius.small,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF00C853).withOpacity(0.1),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
-              child: Icon(
-                Icons.auto_awesome_rounded,
-                color: cs.onPrimaryContainer,
-                size: 15,
+              child: ClipOval(
+                child: Image.asset(
+                  'assets/images/app_logo.jpg',
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             const SizedBox(width: WanderlySpacing.sm),
@@ -177,21 +224,45 @@ class _MessageBubble extends StatelessWidget {
           Flexible(
             child: Container(
               padding: const EdgeInsets.symmetric(
-                horizontal: WanderlySpacing.md,
-                vertical: WanderlySpacing.sm,
+                horizontal: WanderlySpacing.lg,
+                vertical: WanderlySpacing.md,
               ),
               decoration: BoxDecoration(
-                color: message.isUser ? cs.primary : cs.surfaceContainerLow,
+                gradient: message.isUser
+                    ? const LinearGradient(
+                        colors: [Color(0xFF00C853), Color(0xFF00E676)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      )
+                    : null,
+                color: message.isUser ? null : cs.surfaceContainerLow,
                 borderRadius: BorderRadius.only(
-                  topLeft: const Radius.circular(WanderlyRadius.xl),
-                  topRight: const Radius.circular(WanderlyRadius.xl),
+                  topLeft: const Radius.circular(WanderlyRadius.md),
+                  topRight: const Radius.circular(WanderlyRadius.md),
                   bottomLeft: Radius.circular(
-                    message.isUser ? WanderlyRadius.xl : WanderlyRadius.xs,
+                    message.isUser ? WanderlyRadius.md : WanderlyRadius.xs,
                   ),
                   bottomRight: Radius.circular(
-                    message.isUser ? WanderlyRadius.xs : WanderlyRadius.xl,
+                    message.isUser ? WanderlyRadius.xs : WanderlyRadius.md,
                   ),
                 ),
+                boxShadow: [
+                  if (message.isUser)
+                    BoxShadow(
+                      color: const Color(0xFF00C853).withOpacity(0.18),
+                      blurRadius: 12,
+                      offset: const Offset(0, 6),
+                    )
+                  else
+                    BoxShadow(
+                      color: cs.shadow.withOpacity(0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 5),
+                    ),
+                ],
+                border: message.isUser
+                    ? null
+                    : Border.all(color: cs.outlineVariant.withOpacity(0.15)),
               ),
               child: message.isTyping
                   ? const _TypingIndicator()
@@ -207,8 +278,6 @@ class _MessageBubble extends StatelessWidget {
     );
   }
 }
-
-// ─── Message text with tappable **Place Name** spans ─────────────────────────
 
 class _MessageContent extends StatefulWidget {
   const _MessageContent({
@@ -295,23 +364,24 @@ class _MessageContentState extends State<_MessageContent> {
     final isUser = widget.message.isUser;
 
     final baseStyle = tt.bodyMedium?.copyWith(
-      color: isUser ? cs.onPrimary : cs.onSurface,
+      color: isUser ? Colors.white : cs.onSurface,
+      fontWeight: FontWeight.w600,
+      height: 1.45,
     );
     final linkStyle = baseStyle?.copyWith(
-      color: isUser ? cs.onPrimary : cs.primary,
-      fontWeight: FontWeight.w600,
+      color: isUser ? Colors.white : cs.primary,
+      fontWeight: FontWeight.w900,
       decoration: TextDecoration.underline,
-      decorationColor: isUser ? cs.onPrimary : cs.primary,
+      decorationThickness: 1.5,
+      decorationColor: isUser ? Colors.white : cs.primary,
     );
-    final boldStyle = baseStyle?.copyWith(fontWeight: FontWeight.w600);
+    final boldStyle = baseStyle?.copyWith(fontWeight: FontWeight.w800);
 
     return RichText(
       text: TextSpan(children: _buildSpans(baseStyle, linkStyle, boldStyle)),
     );
   }
 }
-
-// ─── Animated typing indicator (three pulsing dots) ──────────────────────────
 
 class _TypingIndicator extends StatefulWidget {
   const _TypingIndicator();
@@ -333,8 +403,6 @@ class _TypingIndicatorState extends State<_TypingIndicator>
       duration: const Duration(milliseconds: 1000),
     )..repeat();
 
-    // Each dot covers a 50% window of the cycle, offset by 25% from the previous.
-    // Dot 0: 0.00→0.50 | Dot 1: 0.25→0.75 | Dot 2: 0.50→1.00
     _dotAnims = List.generate(3, (i) {
       final start = i * 0.25;
       final end = start + 0.50;
@@ -375,7 +443,7 @@ class _TypingIndicatorState extends State<_TypingIndicator>
                   height: 7,
                   margin: const EdgeInsets.symmetric(horizontal: 3),
                   decoration: BoxDecoration(
-                    color: cs.onSurfaceVariant,
+                    color: cs.onSurfaceVariant.withOpacity(0.7),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -386,8 +454,6 @@ class _TypingIndicatorState extends State<_TypingIndicator>
     );
   }
 }
-
-// ─── Input bar ────────────────────────────────────────────────────────────────
 
 class _InputBar extends StatelessWidget {
   const _InputBar({
@@ -425,9 +491,23 @@ class _InputBar extends StatelessWidget {
                 textInputAction: TextInputAction.send,
                 maxLines: 4,
                 minLines: 1,
-                decoration: const InputDecoration(
+                style: const TextStyle(fontWeight: FontWeight.w600),
+                decoration: InputDecoration(
                   hintText: 'Ask about Cairo places…',
-                  contentPadding: EdgeInsets.symmetric(
+                  fillColor: cs.surfaceContainerHigh,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(WanderlyRadius.md),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(WanderlyRadius.md),
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(WanderlyRadius.md),
+                    borderSide: BorderSide(color: cs.primary.withOpacity(0.5), width: 1.5),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
                     horizontal: WanderlySpacing.lg,
                     vertical: WanderlySpacing.md,
                   ),
@@ -438,8 +518,23 @@ class _InputBar extends StatelessWidget {
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               decoration: BoxDecoration(
-                color: hasText ? cs.primary : cs.surfaceContainerHigh,
+                gradient: hasText
+                    ? const LinearGradient(
+                        colors: [Color(0xFF00C853), Color(0xFF00E676)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      )
+                    : null,
+                color: hasText ? null : cs.surfaceContainerHigh,
                 borderRadius: WanderlyRadius.medium,
+                boxShadow: [
+                  if (hasText)
+                    BoxShadow(
+                      color: const Color(0xFF00C853).withOpacity(0.3),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                ],
               ),
               child: Material(
                 color: Colors.transparent,
@@ -451,7 +546,7 @@ class _InputBar extends StatelessWidget {
                     child: Icon(
                       Icons.send_rounded,
                       size: 22,
-                      color: hasText ? cs.onPrimary : cs.onSurfaceVariant,
+                      color: hasText ? Colors.white : cs.onSurfaceVariant.withOpacity(0.5),
                     ),
                   ),
                 ),

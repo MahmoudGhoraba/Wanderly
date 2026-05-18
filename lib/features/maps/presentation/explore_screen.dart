@@ -12,6 +12,7 @@ import 'package:wanderly/features/maps/presentation/providers/map_interaction_pr
 import 'package:wanderly/features/maps/presentation/screens/add_place_screen.dart';
 import 'package:wanderly/features/maps/presentation/screens/search_screen.dart';
 import 'package:wanderly/features/maps/presentation/widgets/place_details_sheet.dart';
+import 'package:wanderly/features/maps/presentation/widgets/custom_marker_helper.dart';
 import 'package:wanderly/shared/models/place_model.dart';
 
 class ExploreScreen extends ConsumerStatefulWidget {
@@ -27,6 +28,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   LatLng? _cameraTarget;
   double _cameraZoom = _defaultCamera.zoom;
   Timer? _loadAreaTimer;
+  final Map<String, BitmapDescriptor> _markerIcons = {};
 
   static const double _loadAreaMinZoom = 14.5;
 
@@ -40,6 +42,18 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   void initState() {
     super.initState();
     _setNearMe();
+    _initMarkerIcons();
+  }
+
+  Future<void> _initMarkerIcons() async {
+    for (final cat in kCategories) {
+      final icon = await CustomMarkerHelper.getCustomMarker(cat);
+      if (mounted) {
+        setState(() {
+          _markerIcons[cat] = icon;
+        });
+      }
+    }
   }
 
   @override
@@ -140,6 +154,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         Marker(
           markerId: MarkerId(place.id),
           position: LatLng(place.lat, place.lng),
+          icon: _markerIcons[place.category] ?? BitmapDescriptor.defaultMarker,
+          anchor: const Offset(0.5, 0.92), // Pin tip aligns perfectly with coordinate
           infoWindow: InfoWindow.noText,
           onTap: () => _onMarkerTapped(place),
         ),
@@ -275,31 +291,20 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             child: FloatingActionButton.extended(
               heroTag: 'near_me',
               onPressed: _recenter,
-              backgroundColor: cs.primary,
-              foregroundColor: cs.onPrimary,
-              elevation: 2,
+              backgroundColor: const Color(0xFF00C853), // Match prototype premium green
+              foregroundColor: Colors.white,
+              elevation: 4,
+              shape: RoundedRectangleBorder(
+                borderRadius: WanderlyRadius.large,
+              ),
               icon: const Icon(Icons.near_me_rounded, size: 18),
-              label: Text(context.l10n.explore),
+              label: const Text(
+                'Near Me',
+                style: TextStyle(fontWeight: FontWeight.w600, letterSpacing: 0.2),
+              ),
             ),
           ),
 
-          // ── Add place FAB ─────────────────────────────────────────────
-          Positioned(
-            bottom: WanderlySpacing.xxl,
-            left: WanderlySpacing.lg,
-            child: FloatingActionButton.small(
-              heroTag: 'add_place',
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const AddPlaceScreen(),
-                ),
-              ),
-              backgroundColor: cs.primaryContainer,
-              foregroundColor: cs.onPrimaryContainer,
-              elevation: 2,
-              child: const Icon(Icons.add_rounded),
-            ),
-          ),
         ],
       ),
     );

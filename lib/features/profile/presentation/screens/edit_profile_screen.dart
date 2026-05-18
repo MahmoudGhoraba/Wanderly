@@ -22,16 +22,24 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   String? _photoUrl;
   File? _localPhoto;
   List<String> _selectedCategories = [];
-  String _selectedBudget = '';
+  List<String> _selectedBudgets = [];
   bool _isUploading = false;
 
   final _categories = [
-    'Restaurant',
-    'Café',
-    'Cultural Site',
     'Outdoor',
-    'Nightlife',
-    'Hidden Gems',
+    'Parks',
+    'Historic',
+    'Museums',
+    'Food',
+    'Cafes',
+    'Restaurants',
+    'Shopping',
+    'Beaches',
+    'Nature',
+    'Landmarks',
+    'Viewpoints',
+    'Adventure',
+    'Family',
   ];
 
   final _budgets = [
@@ -49,7 +57,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         _nameController.text = user.displayName ?? '';
         _photoUrl = user.photoUrl;
         _selectedCategories = List.from(user.preferredCategories);
-        _selectedBudget = user.budgetRange;
+        _selectedBudgets = user.budgetRange
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
         setState(() {});
       }
     });
@@ -110,7 +122,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           displayName: _nameController.text.trim(),
           photoUrl: finalPhotoUrl,
           preferredCategories: _selectedCategories,
-          budgetRange: _selectedBudget,
+          budgetRange: _selectedBudgets.join(', '),
         );
 
     if (mounted) context.pop();
@@ -220,12 +232,21 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             const SizedBox(height: WanderlySpacing.md),
             Row(
               children: _budgets.map((b) {
-                final isSelected = _selectedBudget == b['value'];
+                final val = b['value']!;
+                final isSelected = _selectedBudgets.contains(val);
                 return Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: InkWell(
-                      onTap: () => setState(() => _selectedBudget = b['value']!),
+                      onTap: () {
+                        setState(() {
+                          if (isSelected) {
+                            _selectedBudgets.remove(val);
+                          } else {
+                            _selectedBudgets.add(val);
+                          }
+                        });
+                      },
                       borderRadius: WanderlyRadius.medium,
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: WanderlySpacing.lg),
@@ -238,7 +259,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         ),
                         child: Column(
                           children: [
-                            Text(b['value']!,
+                            Text(val,
                                 style: tt.titleMedium?.copyWith(
                                   color: isSelected ? cs.onPrimary : cs.onSurface,
                                   fontWeight: FontWeight.bold,

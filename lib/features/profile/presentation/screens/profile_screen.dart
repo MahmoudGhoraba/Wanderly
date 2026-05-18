@@ -736,7 +736,7 @@ class _ChatAvailabilitySheetState
             ),
             const SizedBox(height: WanderlySpacing.sm),
             DropdownButtonFormField<ChatAvailabilityBehavior>(
-              value: _behavior,
+              initialValue: _behavior,
               decoration: InputDecoration(
                 labelText: context.l10n.outsideSchedule,
               ),
@@ -932,7 +932,7 @@ class _FavoriteTile extends ConsumerWidget {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.favorite_rounded, color: Colors.red),
+            icon: const Icon(Icons.star_rounded, color: Color(0xFF00C853)),
             onPressed: () => ref
                 .read(favoritesNotifierProvider.notifier)
                 .toggle(place.id, currentlyFavorited: true),

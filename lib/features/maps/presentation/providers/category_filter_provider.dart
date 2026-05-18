@@ -17,7 +17,6 @@ const kCategories = [
   'Cafes',
   'Restaurants',
   'Shopping',
-  'Nightlife',
   'Beaches',
   'Nature',
   'Landmarks',

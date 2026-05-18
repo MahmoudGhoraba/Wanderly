@@ -51,7 +51,6 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
     'Cafes',
     'Restaurants',
     'Shopping',
-    'Nightlife',
     'Beaches',
     'Nature',
     'Landmarks',

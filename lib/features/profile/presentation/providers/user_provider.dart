@@ -82,3 +82,7 @@ class ProfileNotifier extends _$ProfileNotifier {
         );
   }
 }
+
+final fetchUserProvider = FutureProvider.family<UserModel?, String>((ref, uid) {
+  return ref.watch(userRepositoryProvider).getUser(uid);
+});

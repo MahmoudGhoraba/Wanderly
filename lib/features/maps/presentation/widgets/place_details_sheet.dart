@@ -1,21 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wanderly/core/l10n/l10n.dart';
 import 'package:wanderly/core/theme/stitch_theme.dart';
+import 'package:wanderly/core/services/location_service.dart';
 import 'package:wanderly/features/chat/data/chat_repository.dart';
 import 'package:wanderly/features/chat/presentation/screens/conversation_screen.dart';
-import 'package:wanderly/features/maps/presentation/screens/add_place_screen.dart';
+import 'package:wanderly/features/maps/presentation/screens/place_details_screen.dart';
 import 'package:wanderly/features/notifications/presentation/providers/place_reminder_provider.dart';
 import 'package:wanderly/features/profile/presentation/providers/user_provider.dart';
-import 'package:wanderly/features/reviews/presentation/providers/review_provider.dart';
 import 'package:wanderly/shared/models/place_model.dart';
 import 'package:wanderly/shared/models/place_reminder.dart';
-import 'package:wanderly/shared/models/review_model.dart';
 import 'package:wanderly/shared/models/user_model.dart';
-import 'package:wanderly/shared/widgets/wanderly_button.dart';
 import 'package:wanderly/shared/widgets/wanderly_input.dart';
-import 'package:wanderly/shared/widgets/translated_text.dart';
+import 'package:wanderly/shared/widgets/wanderly_button.dart';
 
 class PlaceDetailsSheet extends ConsumerStatefulWidget {
   const PlaceDetailsSheet({super.key, required this.place});
@@ -27,28 +26,8 @@ class PlaceDetailsSheet extends ConsumerStatefulWidget {
 }
 
 class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
-  final _commentController = TextEditingController();
-  int _selectedStars = 0;
-  bool _isSubmitting = false;
+  bool _isExpanded = false;
   bool _isStartingChat = false;
-  ReviewModel? _editingReview;
-
-  @override
-  void dispose() {
-    _commentController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _launchDirections() async {
-    final lat = widget.place.lat;
-    final lng = widget.place.lng;
-    final uri = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=$lat,$lng',
-    );
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-  }
 
   Future<void> _startChat(UserModel currentUser) async {
     final creatorUid = widget.place.creatorUid;
@@ -58,7 +37,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
       final chatId = await ref.read(chatRepositoryProvider).getOrCreateChat(
             currentUid: currentUser.uid,
             otherUid: creatorUid,
-        ownerUid: creatorUid,
+            ownerUid: creatorUid,
             placeId: widget.place.id,
             placeName: widget.place.name,
           );
@@ -73,106 +52,6 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
       );
     } finally {
       if (mounted) setState(() => _isStartingChat = false);
-    }
-  }
-
-  Future<void> _submitReview(UserModel user) async {
-    final comment = _commentController.text.trim();
-    if (_selectedStars == 0 || comment.isEmpty) return;
-
-    setState(() => _isSubmitting = true);
-    try {
-      final notifier = ref.read(addReviewNotifierProvider.notifier);
-      final editingReview = _editingReview;
-      if (editingReview != null) {
-        await notifier.updateReview(
-          widget.place.id,
-          editingReview.id,
-          rating: _selectedStars.toDouble(),
-          comment: comment,
-        );
-      } else {
-        await notifier.submit(
-          widget.place.id,
-          ReviewModel(
-            id: '',
-            userId: user.uid,
-            userName: user.displayName ?? user.email.split('@').first,
-            userPhotoUrl: user.photoUrl,
-            rating: _selectedStars.toDouble(),
-            comment: comment,
-            createdAt: DateTime.now(),
-          ),
-        );
-      }
-      if (mounted) {
-        _commentController.clear();
-        setState(() {
-          _selectedStars = 0;
-          _editingReview = null;
-        });
-      }
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
-    }
-  }
-
-  void _startEditReview(ReviewModel review) {
-    setState(() {
-      _editingReview = review;
-      _selectedStars = review.rating.round();
-      _commentController.text = review.comment;
-      _commentController.selection = TextSelection.collapsed(
-        offset: _commentController.text.length,
-      );
-    });
-  }
-
-  void _cancelEditReview() {
-    _commentController.clear();
-    setState(() {
-      _editingReview = null;
-      _selectedStars = 0;
-    });
-  }
-
-  ReviewModel? _findUserReview(List<ReviewModel> reviews, String uid) {
-    for (final review in reviews) {
-      if (review.userId == uid) return review;
-    }
-    return null;
-  }
-
-  Future<void> _deleteReview(ReviewModel review) async {
-    final shouldDelete = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(ctx.l10n.deleteReview),
-        content: Text(ctx.l10n.deleteCannotBeUndone),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(ctx.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(ctx.l10n.delete),
-          ),
-        ],
-      ),
-    );
-    if (shouldDelete != true) return;
-
-    setState(() => _isSubmitting = true);
-    try {
-      await ref
-          .read(addReviewNotifierProvider.notifier)
-          .remove(widget.place.id, review.id);
-      if (mounted && _editingReview?.id == review.id) {
-        _cancelEditReview();
-      }
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
     }
   }
 
@@ -198,7 +77,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
           top: Radius.circular(WanderlyRadius.xl),
         ),
       ),
-      builder: (_) => _PlaceReminderSheet(
+      builder: (_) => PlaceReminderSheet(
         place: place,
         userId: userId,
         reminder: reminder,
@@ -208,392 +87,415 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final place = widget.place;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final position = ref.watch(userLocationProvider).valueOrNull;
     final userAsync = ref.watch(currentUserProvider);
     final user = userAsync.valueOrNull;
-    final isFavorited = user?.favoriteIds.contains(widget.place.id) ?? false;
-    final reviewsAsync = ref.watch(reviewsProvider(widget.place.id));
-    final isOwner = user != null && widget.place.creatorUid == user.uid;
-    final currentUserId = user?.uid;
+    final isFavorited = user?.favoriteIds.contains(place.id) ?? false;
     final remindersAsync = ref.watch(userRemindersProvider);
     final existingReminder = _findReminder(
       remindersAsync.valueOrNull ?? const <PlaceReminder>[],
     );
-    final targetLanguage = (user?.preferredLanguage.isNotEmpty == true)
-        ? user!.preferredLanguage
-        : Localizations.localeOf(context).languageCode;
-    final existingReview = user == null
-        ? null
-        : reviewsAsync.maybeWhen(
-            data: (reviews) => _findUserReview(reviews, user.uid),
-            orElse: () => null,
-          );
-    final canCreateReview = existingReview == null || _editingReview != null;
 
-    return SafeArea(
-      child: SingleChildScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
+    // Calculate distance
+    String distanceText = '';
+    if (position != null) {
+      final meters = Geolocator.distanceBetween(
+        position.latitude,
+        position.longitude,
+        place.lat,
+        place.lng,
+      );
+      if (meters >= 1000) {
+        distanceText = '${(meters / 1000).toStringAsFixed(1)} km away';
+      } else {
+        distanceText = '${meters.toStringAsFixed(0)} m away';
+      }
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(WanderlyRadius.xl),
         ),
+      ),
+      padding: const EdgeInsets.fromLTRB(
+        WanderlySpacing.lg,
+        WanderlySpacing.xs,
+        WanderlySpacing.lg,
+        WanderlySpacing.lg,
+      ),
+      child: SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // ── Place Image + Close Button ──────────────────────────────────
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: WanderlyRadius.large,
+                  child: Hero(
+                    tag: 'place_image_sheet_${place.id}',
+                    child: place.imageUrl != null && place.imageUrl!.isNotEmpty
+                        ? Image.network(
+                            place.imageUrl!,
+                            height: 180,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          )
+                        : Container(
+                            height: 180,
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  const Color(0xFF00C853).withOpacity(0.15),
+                                  const Color(0xFF00C853).withOpacity(0.02),
+                                ],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                            ),
+                            child: Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.landscape_rounded,
+                                    size: 48,
+                                    color: const Color(0xFF00C853).withOpacity(0.6),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'Wanderly Spot',
+                                    style: tt.labelLarge?.copyWith(
+                                      color: const Color(0xFF00C853).withOpacity(0.7),
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: 1.2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                  ),
+                ),
+                // Save (Star) bubble button top left of image
+                Positioned(
+                  top: WanderlySpacing.sm,
+                  left: WanderlySpacing.sm,
+                  child: GestureDetector(
+                    onTap: () {
+                      ref.read(favoritesNotifierProvider.notifier).toggle(
+                            place.id,
+                            currentlyFavorited: isFavorited,
+                          );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        isFavorited ? Icons.star_rounded : Icons.star_border_rounded,
+                        color: isFavorited ? const Color(0xFF00C853) : Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ),
+                // Close ("X") bubble button top right of image
+                Positioned(
+                  top: WanderlySpacing.sm,
+                  right: WanderlySpacing.sm,
+                  child: GestureDetector(
+                    onTap: () => Navigator.of(context).pop(),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.close_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: WanderlySpacing.md),
+
+            // ── Category Pill (Soft Green) ──────────────────────────────────
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: WanderlySpacing.md,
+                vertical: WanderlySpacing.xs,
+              ),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE8F5E9), // Clean soft green
+                borderRadius: WanderlyRadius.pill,
+              ),
+              child: Text(
+                place.category,
+                style: tt.labelMedium?.copyWith(
+                  color: const Color(0xFF00C853), // Premium dark green text
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(height: WanderlySpacing.sm),
+
+            // ── Place Title ──────────────────────────────────────────────────
+            Text(
+              place.name,
+              style: tt.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: cs.onSurface,
+              ),
+            ),
             const SizedBox(height: WanderlySpacing.xs),
 
-            // ── Place image ──────────────────────────────────────────────
-            if (widget.place.imageUrl != null &&
-                widget.place.imageUrl!.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  WanderlySpacing.lg,
-                  0,
-                  WanderlySpacing.lg,
-                  WanderlySpacing.md,
+            // ── Rating + Distance Row ────────────────────────────────────────
+            Row(
+              children: [
+                Icon(Icons.star_rounded, size: 20, color: Colors.amber[700]),
+                const SizedBox(width: 4),
+                Text(
+                  place.rating.toStringAsFixed(1),
+                  style: tt.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: cs.onSurface,
+                  ),
                 ),
-                child: ClipRRect(
-                  borderRadius: WanderlyRadius.large,
-                  child: Image.network(
-                    widget.place.imageUrl!,
-                    height: 180,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    loadingBuilder: (context, child, progress) {
-                      if (progress == null) return child;
-                      return Container(
-                        height: 180,
-                        color: cs.surfaceContainerHigh,
-                        child: const Center(child: CircularProgressIndicator()),
-                      );
-                    },
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      height: 180,
-                      color: cs.surfaceContainerHigh,
-                      child: Icon(
-                        Icons.broken_image_rounded,
-                        size: 40,
-                        color: cs.onSurfaceVariant,
-                      ),
+                if (distanceText.isNotEmpty) ...[
+                  const SizedBox(width: WanderlySpacing.md),
+                  Icon(Icons.location_on_rounded, size: 16, color: cs.onSurfaceVariant),
+                  const SizedBox(width: 4),
+                  Text(
+                    distanceText,
+                    style: tt.bodyMedium?.copyWith(
+                      color: cs.onSurfaceVariant,
+                      fontWeight: FontWeight.w500,
                     ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: WanderlySpacing.sm),
+
+            // ── Description ──────────────────────────────────────────────────
+            Text(
+              place.description.isNotEmpty
+                  ? place.description
+                  : 'A beautiful location to discover and explore.',
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: tt.bodyMedium?.copyWith(
+                color: cs.onSurfaceVariant,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: WanderlySpacing.sm),
+
+            // ── See More Expandable Option ───────────────────────────────────
+            if (place.tips.isNotEmpty) ...[
+              GestureDetector(
+                onTap: () => setState(() => _isExpanded = !_isExpanded),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: WanderlySpacing.xs),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _isExpanded ? 'See less' : 'See more',
+                        style: tt.labelLarge?.copyWith(
+                          color: const Color(0xFF00C853), // Premium green
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        _isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                        color: const Color(0xFF00C853),
+                        size: 20,
+                      ),
+                    ],
                   ),
                 ),
               ),
 
-            // ── Place info ───────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                WanderlySpacing.lg,
-                0,
-                WanderlySpacing.lg,
-                WanderlySpacing.lg,
+              // Expandable Local Tips Section
+              AnimatedSize(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeInOut,
+                child: _isExpanded
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: WanderlySpacing.xs),
+                          Text(
+                            'Local Tips',
+                            style: tt.titleSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: cs.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: WanderlySpacing.xs),
+                          ...place.tips.map((tip) => Padding(
+                                padding: const EdgeInsets.only(bottom: 6.0),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Padding(
+                                      padding: EdgeInsets.only(top: 6.0),
+                                      child: Icon(
+                                        Icons.circle,
+                                        size: 6,
+                                        color: Color(0xFF00C853),
+                                      ),
+                                    ),
+                                    const SizedBox(width: WanderlySpacing.sm),
+                                    Expanded(
+                                      child: Text(
+                                        tip,
+                                        style: tt.bodyMedium?.copyWith(
+                                          color: cs.onSurfaceVariant,
+                                          height: 1.3,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )),
+                        ],
+                      )
+                    : const SizedBox.shrink(),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            ],
+            // ── Interactive Actions (Chat & Reminders) ──────────────────────
+            if (user != null) ...[
+              Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: WanderlySpacing.sm,
-                      vertical: WanderlySpacing.xs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: cs.secondaryContainer,
-                      borderRadius: WanderlyRadius.extraSmall,
-                    ),
-                    child: Text(
-                      widget.place.category,
-                      style: tt.labelSmall
-                          ?.copyWith(color: cs.onSecondaryContainer),
-                    ),
-                  ),
-                  const SizedBox(height: WanderlySpacing.sm),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Text(widget.place.name,
-                            style: tt.headlineSmall),
-                      ),
-                      IconButton(
-                        icon: Icon(
-                          isFavorited
-                              ? Icons.favorite_rounded
-                              : Icons.favorite_border_rounded,
-                          color: isFavorited
-                              ? Colors.red
-                              : cs.onSurfaceVariant,
-                        ),
-                        onPressed: () => ref
-                            .read(favoritesNotifierProvider.notifier)
-                            .toggle(widget.place.id,
-                                currentlyFavorited: isFavorited),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: WanderlySpacing.xs),
-                  Row(
-                    children: [
-                      Icon(Icons.star_rounded, size: 18, color: cs.primary),
-                      const SizedBox(width: WanderlySpacing.xs),
-                      Text(
-                        widget.place.rating.toStringAsFixed(1),
-                        style: tt.bodyMedium
-                            ?.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                      if (widget.place.budgetRange.isNotEmpty) ...[
-                        const SizedBox(width: WanderlySpacing.sm),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: WanderlySpacing.xs,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: cs.surfaceContainerHigh,
-                            borderRadius: WanderlyRadius.extraSmall,
-                          ),
-                          child: Text(
-                            widget.place.budgetRange,
-                            style: tt.labelSmall
-                                ?.copyWith(color: cs.onSurfaceVariant),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  if (widget.place.description.isNotEmpty) ...[
-                    const SizedBox(height: WanderlySpacing.sm),
-                    TranslatedText(
-                      text: widget.place.description,
-                      targetLanguage: targetLanguage,
-                      style:
-                          tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                  const SizedBox(height: WanderlySpacing.lg),
-                  WanderlyButton(
-                    label: context.l10n.getDirections,
-                    onPressed: _launchDirections,
-                    width: double.infinity,
-                    leadingIcon:
-                        const Icon(Icons.directions_rounded, size: 18),
-                  ),
-                  if (isOwner) ...[
-                    const SizedBox(height: WanderlySpacing.sm),
-                    WanderlyButton(
-                      label: context.l10n.editPlace,
-                      variant: WanderlyButtonVariant.secondary,
-                      width: double.infinity,
-                      leadingIcon:
-                          const Icon(Icons.edit_rounded, size: 18),
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => AddPlaceScreen(place: widget.place),
-                        ),
-                      ),
-                    ),
-                  ],
-                  if (widget.place.creatorUid != null &&
-                      user != null &&
-                      widget.place.creatorUid != user.uid) ...[
-                    const SizedBox(height: WanderlySpacing.sm),
-                    WanderlyButton(
-                      label: context.l10n.messageOwner,
-                      variant: WanderlyButtonVariant.secondary,
-                      isLoading: _isStartingChat,
-                      width: double.infinity,
-                      leadingIcon: const Icon(
-                          Icons.chat_bubble_outline_rounded,
-                          size: 18),
-                      onPressed: () => _startChat(user),
-                    ),
-                  ],
-                  if (user != null) ...[
-                    const SizedBox(height: WanderlySpacing.sm),
-                    WanderlyButton(
-                      label: existingReminder == null
-                          ? context.l10n.addReminder
-                          : context.l10n.editReminder,
-                      variant: WanderlyButtonVariant.secondary,
-                      width: double.infinity,
+                  // Proximity Reminder Button
+                  Expanded(
+                    child: OutlinedButton.icon(
                       onPressed: isFavorited
                           ? () => _openReminderSheet(
-                                place: widget.place,
+                                place: place,
                                 userId: user.uid,
                                 reminder: existingReminder,
                               )
                           : null,
-                    ),
-                    if (!isFavorited) ...[
-                      const SizedBox(height: WanderlySpacing.xs),
-                      Text(
-                        context.l10n.saveToEnableReminders,
-                        style: tt.bodySmall
-                            ?.copyWith(color: cs.onSurfaceVariant),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: isFavorited ? const Color(0xFF00C853) : cs.onSurfaceVariant.withOpacity(0.5),
+                        side: BorderSide(
+                          color: isFavorited ? const Color(0xFF00C853) : cs.outlineVariant.withOpacity(0.5),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: WanderlyRadius.large,
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
-                    ],
+                      icon: Icon(
+                        existingReminder == null ? Icons.notifications_none_rounded : Icons.notifications_active_rounded,
+                        size: 18,
+                        color: isFavorited ? const Color(0xFF00C853) : cs.onSurfaceVariant.withOpacity(0.4),
+                      ),
+                      label: Text(
+                        existingReminder == null ? 'Set Reminder' : 'Edit Reminder',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: isFavorited ? const Color(0xFF00C853) : cs.onSurfaceVariant.withOpacity(0.5),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (place.creatorUid != user.uid) ...[
+                    const SizedBox(width: WanderlySpacing.sm),
+                    // Message Owner (Chat) Button
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _isStartingChat ? null : () => _startChat(user),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFF00C853),
+                          side: const BorderSide(color: Color(0xFF00C853)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: WanderlyRadius.large,
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        icon: _isStartingChat
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF00C853)),
+                                ),
+                              )
+                            : const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+                        label: const Text(
+                          'Chat',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
                   ],
                 ],
               ),
-            ),
-
-              if (widget.place.tips.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    WanderlySpacing.lg,
-                    0,
-                    WanderlySpacing.lg,
-                    WanderlySpacing.lg,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(context.l10n.localTips, style: tt.titleMedium),
-                      const SizedBox(height: WanderlySpacing.sm),
-                      for (final tip in widget.place.tips)
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: WanderlySpacing.xs,
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(Icons.check_circle_rounded,
-                                  size: 16, color: cs.primary),
-                              const SizedBox(width: WanderlySpacing.sm),
-                              Expanded(
-                                child: TranslatedText(
-                                  text: tip,
-                                  targetLanguage: targetLanguage,
-                                  style: tt.bodyMedium?.copyWith(
-                                    color: cs.onSurfaceVariant,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
+              if (!isFavorited) ...[
+                const SizedBox(height: 6),
+                Center(
+                  child: Text(
+                    '★ Save this place to enable proximity reminders',
+                    style: tt.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant.withOpacity(0.6),
+                      fontStyle: FontStyle.italic,
+                    ),
                   ),
                 ),
+              ],
+              const SizedBox(height: WanderlySpacing.md),
+            ],
+            const SizedBox(height: WanderlySpacing.md),
 
-            // ── Reviews ──────────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                WanderlySpacing.lg,
-                0,
-                WanderlySpacing.lg,
-                WanderlySpacing.xxl,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Divider(
-                    color: cs.outlineVariant.withAlpha(38),
-                    height: 1,
+            // ── View Details Action Button (Premium Green) ──────────────────
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: FilledButton(
+                onPressed: () {
+                  Navigator.of(context).pop(); // Dismiss summary sheet
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => PlaceDetailsScreen(place: place),
+                    ),
+                  );
+                },
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF00C853), // Premium green
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: WanderlyRadius.large,
                   ),
-                  const SizedBox(height: WanderlySpacing.lg),
-                  Text(context.l10n.reviews, style: tt.titleMedium),
-                  const SizedBox(height: WanderlySpacing.md),
-
-                  // ── Add review form ────────────────────────────────────
-                  if (user != null && existingReview != null &&
-                      _editingReview == null) ...[
-                    Text(
-                      context.l10n.youAlreadyReviewed,
-                      style: tt.bodySmall
-                          ?.copyWith(color: cs.onSurfaceVariant),
-                    ),
-                  ] else ...[
-                    if (_editingReview != null)
-                      Padding(
-                        padding:
-                            const EdgeInsets.only(bottom: WanderlySpacing.sm),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                context.l10n.editingYourReview,
-                                style: tt.labelLarge
-                                    ?.copyWith(color: cs.primary),
-                              ),
-                            ),
-                            WanderlyButton(
-                              label: context.l10n.cancel,
-                              variant: WanderlyButtonVariant.ghost,
-                              onPressed: _cancelEditReview,
-                            ),
-                          ],
-                        ),
-                      ),
-                    _StarSelector(
-                      value: _selectedStars,
-                      onChanged: (v) => setState(() => _selectedStars = v),
-                    ),
-                    const SizedBox(height: WanderlySpacing.sm),
-                    TextFormField(
-                      controller: _commentController,
-                      maxLines: 3,
-                      scrollPadding: EdgeInsets.only(
-                        bottom: MediaQuery.of(context).viewInsets.bottom +
-                            WanderlySpacing.xl,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: context.l10n.shareYourExperience,
-                      ),
-                    ),
-                    const SizedBox(height: WanderlySpacing.md),
-                    WanderlyButton(
-                      label: _editingReview == null
-                          ? context.l10n.submitReview
-                          : context.l10n.updateReview,
-                      isLoading: _isSubmitting,
-                      width: double.infinity,
-                      onPressed: user == null || !canCreateReview
-                          ? null
-                          : () => _submitReview(user),
-                    ),
-                  ],
-
-                  const SizedBox(height: WanderlySpacing.xl),
-
-                  // ── Review list ────────────────────────────────────────
-                  reviewsAsync.when(
-                    loading: () => const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(WanderlySpacing.lg),
-                        child: CircularProgressIndicator(),
-                      ),
-                    ),
-                    error: (_, __) => const SizedBox.shrink(),
-                    data: (reviews) => reviews.isEmpty
-                        ? Center(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: WanderlySpacing.lg),
-                              child: Text(
-                                context.l10n.beFirstToReview,
-                                style: tt.bodyMedium
-                                    ?.copyWith(color: cs.onSurfaceVariant),
-                              ),
-                            ),
-                          )
-                        : Column(
-                            children: [
-                              for (final review in reviews)
-                                _ReviewTile(
-                                  review: review,
-                                  canModify: review.userId == currentUserId,
-                                  targetLanguage: targetLanguage,
-                                  onEdit: () => _startEditReview(review),
-                                  onDelete: () => _deleteReview(review),
-                                ),
-                            ],
-                          ),
+                  elevation: 2,
+                ),
+                child: const Text(
+                  'View Details',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    letterSpacing: 0.3,
                   ),
-                ],
+                ),
               ),
             ),
           ],
@@ -603,148 +505,10 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
   }
 }
 
-// ─── Star selector ────────────────────────────────────────────────────────────
-
-class _StarSelector extends StatelessWidget {
-  const _StarSelector({required this.value, required this.onChanged});
-
-  final int value;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        for (int i = 1; i <= 5; i++)
-          GestureDetector(
-            onTap: () => onChanged(i),
-            child: Padding(
-              padding: const EdgeInsets.only(right: WanderlySpacing.xs),
-              child: Icon(
-                i <= value ? Icons.star_rounded : Icons.star_border_rounded,
-                color: i <= value ? cs.primary : cs.onSurfaceVariant,
-                size: 32,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-// ─── Single review tile ───────────────────────────────────────────────────────
-
-class _ReviewTile extends StatelessWidget {
-  const _ReviewTile({
-    required this.review,
-    required this.canModify,
-    required this.targetLanguage,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  final ReviewModel review;
-  final bool canModify;
-  final String targetLanguage;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: WanderlySpacing.md),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CircleAvatar(
-            radius: 18,
-            backgroundImage: review.userPhotoUrl != null
-                ? NetworkImage(review.userPhotoUrl!)
-                : null,
-            backgroundColor: cs.primaryContainer,
-            child: review.userPhotoUrl == null
-                ? Text(
-                    review.userName.isNotEmpty
-                        ? review.userName[0].toUpperCase()
-                        : '?',
-                    style: tt.labelMedium
-                        ?.copyWith(color: cs.onPrimaryContainer),
-                  )
-                : null,
-          ),
-          const SizedBox(width: WanderlySpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(review.userName, style: tt.labelLarge),
-                    ),
-                    if (canModify)
-                      PopupMenuButton<String>(
-                        onSelected: (value) {
-                          if (value == 'edit') {
-                            onEdit();
-                          } else if (value == 'delete') {
-                            onDelete();
-                          }
-                        },
-                        itemBuilder: (ctx) => [
-                          PopupMenuItem(
-                            value: 'edit',
-                            child: Text(ctx.l10n.edit),
-                          ),
-                          PopupMenuItem(
-                            value: 'delete',
-                            child: Text(ctx.l10n.delete),
-                          ),
-                        ],
-                        icon: Icon(
-                          Icons.more_vert_rounded,
-                          color: cs.onSurfaceVariant,
-                          size: 18,
-                        ),
-                      ),
-                  ],
-                ),
-                Row(
-                  children: [
-                    for (int i = 1; i <= 5; i++)
-                      Icon(
-                        i <= review.rating
-                            ? Icons.star_rounded
-                            : Icons.star_border_rounded,
-                        size: 14,
-                        color: i <= review.rating
-                            ? cs.primary
-                            : cs.outlineVariant,
-                      ),
-                  ],
-                ),
-                const SizedBox(height: WanderlySpacing.xs),
-                TranslatedText(
-                  text: review.comment,
-                  targetLanguage: targetLanguage,
-                  style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // ─── Place reminder sheet ───────────────────────────────────────────────────
 
-class _PlaceReminderSheet extends ConsumerStatefulWidget {
-  const _PlaceReminderSheet({
+class PlaceReminderSheet extends ConsumerStatefulWidget {
+  const PlaceReminderSheet({super.key, 
     required this.place,
     required this.userId,
     this.reminder,
@@ -755,11 +519,11 @@ class _PlaceReminderSheet extends ConsumerStatefulWidget {
   final PlaceReminder? reminder;
 
   @override
-  ConsumerState<_PlaceReminderSheet> createState() =>
-      _PlaceReminderSheetState();
+  ConsumerState<PlaceReminderSheet> createState() =>
+      PlaceReminderSheetState();
 }
 
-class _PlaceReminderSheetState extends ConsumerState<_PlaceReminderSheet> {
+class PlaceReminderSheetState extends ConsumerState<PlaceReminderSheet> {
   late ReminderTrigger _trigger;
   late double _radiusMeters;
   late bool _enabled;
@@ -786,7 +550,7 @@ class _PlaceReminderSheetState extends ConsumerState<_PlaceReminderSheet> {
     _enabled = reminder?.isActive ?? true;
     _noteController = TextEditingController(text: reminder?.message ?? '');
     _activeDays = reminder?.activeDays.toSet() ??
-      {1, 2, 3, 4, 5, 6, 7};
+        {1, 2, 3, 4, 5, 6, 7};
   }
 
   @override
@@ -890,7 +654,7 @@ class _PlaceReminderSheetState extends ConsumerState<_PlaceReminderSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Place Reminder', style: tt.titleLarge),
+            Text('Place Reminder', style: tt.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: WanderlySpacing.sm),
             Text(
               widget.place.name,
@@ -898,7 +662,7 @@ class _PlaceReminderSheetState extends ConsumerState<_PlaceReminderSheet> {
             ),
             const SizedBox(height: WanderlySpacing.lg),
             DropdownButtonFormField<ReminderTrigger>(
-              value: _trigger,
+              initialValue: _trigger,
               items: [
                 for (final trigger in ReminderTrigger.values)
                   DropdownMenuItem(
@@ -909,24 +673,29 @@ class _PlaceReminderSheetState extends ConsumerState<_PlaceReminderSheet> {
               onChanged: (value) {
                 if (value != null) setState(() => _trigger = value);
               },
-              decoration: const InputDecoration(labelText: 'Trigger'),
+              decoration: const InputDecoration(
+                labelText: 'Trigger Event',
+                border: OutlineInputBorder(),
+              ),
             ),
             const SizedBox(height: WanderlySpacing.md),
             Text(
               'Radius: ${_radiusMeters.toStringAsFixed(0)} m',
-              style: tt.labelLarge,
+              style: tt.labelLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
             Slider(
               value: _radiusMeters,
               min: 100,
               max: 2000,
               divisions: 19,
+              activeColor: const Color(0xFF00C853),
+              inactiveColor: const Color(0xFF00C853).withOpacity(0.2),
               label: '${_radiusMeters.toStringAsFixed(0)} m',
               onChanged: (value) =>
                   setState(() => _radiusMeters = value),
             ),
             const SizedBox(height: WanderlySpacing.md),
-            Text('Active days', style: tt.titleSmall),
+            Text('Active Days', style: tt.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: WanderlySpacing.sm),
             Wrap(
               spacing: WanderlySpacing.sm,
@@ -936,6 +705,8 @@ class _PlaceReminderSheetState extends ConsumerState<_PlaceReminderSheet> {
                   FilterChip(
                     label: Text(_dayLabels[i]),
                     selected: _activeDays.contains(i + 1),
+                    selectedColor: const Color(0xFF00C853).withOpacity(0.2),
+                    checkmarkColor: const Color(0xFF00C853),
                     onSelected: (selected) {
                       setState(() {
                         if (selected) {
@@ -956,8 +727,9 @@ class _PlaceReminderSheetState extends ConsumerState<_PlaceReminderSheet> {
             const SizedBox(height: WanderlySpacing.md),
             SwitchListTile.adaptive(
               value: _enabled,
+              activeColor: const Color(0xFF00C853),
               onChanged: (value) => setState(() => _enabled = value),
-              title: const Text('Enabled'),
+              title: const Text('Enable Reminder Notification', style: TextStyle(fontWeight: FontWeight.w500)),
               contentPadding: EdgeInsets.zero,
             ),
             const SizedBox(height: WanderlySpacing.lg),

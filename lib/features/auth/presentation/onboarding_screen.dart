@@ -18,21 +18,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   static const _slides = [
     _SlideData(
       icon: Icons.explore_rounded,
-      gradient: [Color(0xFF575B8C), Color(0xFFB4B7EE)],
+      gradient: [Color(0xFF00C853), Color(0xFF00E676)],
       title: 'Discover Hidden Gems',
       body:
           'Explore curated places loved by locals — from secret cafés to breathtaking viewpoints.',
     ),
     _SlideData(
       icon: Icons.forum_rounded,
-      gradient: [Color(0xFF72547A), Color(0xFFE8C3EF)],
+      gradient: [Color(0xFF00B0FF), Color(0xFF80D8FF)],
       title: 'Share Your Story',
       body:
           'Leave reviews, post photos, and connect with fellow travelers around the world.',
     ),
     _SlideData(
       icon: Icons.navigation_rounded,
-      gradient: [Color(0xFF5C5D72), Color(0xFFD3D2EB)],
+      gradient: [Color(0xFFFF9100), Color(0xFFFFD180)],
       title: 'Your Journey Awaits',
       body:
           'Let AI guide your next adventure — personalized recommendations, just for you.',
@@ -48,7 +48,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void _nextPage() {
     if (_currentPage < _slides.length - 1) {
       _pageController.nextPage(
-        duration: const Duration(milliseconds: 380),
+        duration: const Duration(milliseconds: 400),
         curve: Curves.easeInOutCubic,
       );
     } else {
@@ -64,89 +64,127 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
     return Scaffold(
       backgroundColor: cs.surface,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Skip button row
-            Align(
-              alignment: Alignment.centerRight,
-              child: AnimatedOpacity(
-                opacity: isLast ? 0 : 1,
-                duration: const Duration(milliseconds: 200),
-                child: TextButton(
-                  onPressed: isLast ? null : () => context.go('/login'),
-                  child: Text(
-                    'Skip',
-                    style: tt.labelLarge?.copyWith(color: cs.onSurfaceVariant),
-                  ),
-                ),
+      body: Stack(
+        children: [
+          // ── Premium background decorative glows ──
+          Positioned(
+            top: -150,
+            left: -150,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 500),
+              width: 380,
+              height: 380,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: _slides[_currentPage].gradient[0].withOpacity(0.06),
               ),
             ),
-
-            // Page view
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: _slides.length,
-                onPageChanged: (i) => setState(() => _currentPage = i),
-                itemBuilder: (context, index) {
-                  return _SlidePage(slide: _slides[index]);
-                },
+          ),
+          Positioned(
+            bottom: -100,
+            right: -100,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 500),
+              width: 350,
+              height: 350,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: _slides[_currentPage].gradient[1].withOpacity(0.04),
               ),
             ),
+          ),
 
-            // Bottom controls
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                WanderlySpacing.xxxl,
-                WanderlySpacing.xxl,
-                WanderlySpacing.xxxl,
-                WanderlySpacing.xxxl,
-              ),
-              child: Column(
-                children: [
-                  SmoothPageIndicator(
-                    controller: _pageController,
-                    count: _slides.length,
-                    effect: ExpandingDotsEffect(
-                      dotColor: cs.surfaceContainerHighest,
-                      activeDotColor: cs.primary,
-                      dotHeight: 8,
-                      dotWidth: 8,
-                      expansionFactor: 3,
-                      spacing: 6,
-                    ),
-                  ),
-                  const SizedBox(height: WanderlySpacing.xxxl),
-                  WanderlyButton(
-                    label: isLast ? 'Get Started' : 'Next',
-                    onPressed: _nextPage,
-                  ),
-                  const SizedBox(height: WanderlySpacing.lg),
-                  TextButton(
-                    onPressed: () => context.go('/login'),
-                    child: RichText(
-                      text: TextSpan(
-                        text: 'Already have an account? ',
-                        style: tt.bodyMedium?.copyWith(
-                            color: cs.onSurfaceVariant),
-                        children: [
-                          TextSpan(
-                            text: 'Log in',
-                            style: tt.bodyMedium?.copyWith(
-                              color: cs.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+          SafeArea(
+            child: Column(
+              children: [
+                // Skip button row
+                Padding(
+                  padding: const EdgeInsets.only(right: WanderlySpacing.md, top: WanderlySpacing.xs),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: AnimatedOpacity(
+                      opacity: isLast ? 0 : 1,
+                      duration: const Duration(milliseconds: 200),
+                      child: TextButton(
+                        onPressed: isLast ? null : () => context.go('/login'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: cs.onSurfaceVariant.withOpacity(0.7),
+                        ),
+                        child: const Text(
+                          'Skip',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+
+                // Page view
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: _slides.length,
+                    onPageChanged: (i) => setState(() => _currentPage = i),
+                    itemBuilder: (context, index) {
+                      return _SlidePage(slide: _slides[index]);
+                    },
+                  ),
+                ),
+
+                // Bottom controls
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    WanderlySpacing.xxxl,
+                    WanderlySpacing.xxl,
+                    WanderlySpacing.xxxl,
+                    WanderlySpacing.xxxl,
+                  ),
+                  child: Column(
+                    children: [
+                      SmoothPageIndicator(
+                        controller: _pageController,
+                        count: _slides.length,
+                        effect: ExpandingDotsEffect(
+                          dotColor: cs.surfaceContainerHighest,
+                          activeDotColor: _slides[_currentPage].gradient[0],
+                          dotHeight: 8,
+                          dotWidth: 8,
+                          expansionFactor: 3.5,
+                          spacing: 8,
+                        ),
+                      ),
+                      const SizedBox(height: WanderlySpacing.xxxl),
+                      WanderlyButton(
+                        label: isLast ? 'Get Started' : 'Next',
+                        onPressed: _nextPage,
+                      ),
+                      const SizedBox(height: WanderlySpacing.lg),
+                      TextButton(
+                        onPressed: () => context.go('/login'),
+                        child: RichText(
+                          text: TextSpan(
+                            text: 'Already have an account? ',
+                            style: tt.bodyMedium?.copyWith(
+                                color: cs.onSurfaceVariant),
+                            children: [
+                              TextSpan(
+                                text: 'Log in',
+                                style: tt.bodyMedium?.copyWith(
+                                  color: cs.primary,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -175,11 +213,12 @@ class _SlidePage extends StatelessWidget {
             slide.title,
             style: tt.headlineMedium?.copyWith(
               color: cs.onSurface,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.8,
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: WanderlySpacing.lg),
+          const SizedBox(height: WanderlySpacing.md),
           Text(
             slide.body,
             style: tt.bodyLarge?.copyWith(
@@ -206,30 +245,30 @@ class _SlideIllustration extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 240,
-      height: 240,
+      width: 250,
+      height: 250,
       child: Stack(
         alignment: Alignment.center,
         children: [
           Container(
-            width: 240,
-            height: 240,
+            width: 250,
+            height: 250,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: gradientColors[1].withAlpha(30),
+              color: gradientColors[1].withOpacity(0.08),
             ),
           ),
           Container(
-            width: 180,
-            height: 180,
+            width: 190,
+            height: 190,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: gradientColors[1].withAlpha(55),
+              color: gradientColors[1].withOpacity(0.12),
             ),
           ),
           Container(
-            width: 108,
-            height: 108,
+            width: 120,
+            height: 120,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(
@@ -239,13 +278,13 @@ class _SlideIllustration extends StatelessWidget {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: gradientColors[0].withAlpha(60),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
+                  color: gradientColors[0].withOpacity(0.4),
+                  blurRadius: 28,
+                  offset: const Offset(0, 10),
                 ),
               ],
             ),
-            child: Icon(icon, size: 52, color: Colors.white),
+            child: Icon(icon, size: 56, color: Colors.white),
           ),
         ],
       ),

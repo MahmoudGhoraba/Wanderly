@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:wanderly/core/services/location_service.dart';
 import 'package:wanderly/features/chatbot/data/chatbot_repository.dart';
 import 'package:wanderly/features/chatbot/domain/chat_message.dart';
 import 'package:wanderly/features/maps/data/place_repository.dart';
@@ -12,7 +14,7 @@ class Chatbot extends _$Chatbot {
   @override
   List<ChatMessage> build() => [
         ChatMessage(
-          text: "Hi! I'm Wanderly AI. Ask me which Cairo spots to visit and "
+          text: "Hi! I'm Wanderly AI. Ask me which spots to visit and "
               "I'll tailor suggestions to your taste.",
           isUser: false,
           timestamp: DateTime.now(),
@@ -34,10 +36,22 @@ class Chatbot extends _$Chatbot {
       final places = ref.read(rawPlacesProvider).valueOrNull ?? [];
       final user = ref.read(currentUserProvider).valueOrNull;
 
+      // Await the location future with a 2-second timeout, so it actually waits to fetch the GPS coordinates
+      // instead of immediately returning null if the future was in a loading state!
+      Position? position;
+      try {
+        position = await ref.read(userLocationProvider.future).timeout(
+              const Duration(seconds: 2),
+            );
+      } catch (_) {
+        position = null;
+      }
+
       final reply = await ref.read(chatbotRepositoryProvider).sendMessage(
             trimmed,
             places: places,
             user: user,
+            position: position,
           );
 
       // Replace the typing indicator with the real reply.
