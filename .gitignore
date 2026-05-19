@@ -166,5 +166,5 @@ node_modules/
 
 # --- Misc ---
 # Uncomment if you use environment files for secrets
-# .env
+.env
 # .env.*
